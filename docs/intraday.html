@@ -18,8 +18,9 @@
     }
     header { padding: 14px 4px 8px; }
     h1 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
     .nav-link { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 600; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .filters { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
     .filters::-webkit-scrollbar { display: none; }
     .chip {
@@ -64,7 +65,10 @@
   <header>
     <h1>
       盤中 15m BOS 雷達
-      <a class="nav-link" href="./index.html">← 盤前清單</a>
+      <div class="header-right">
+        <a class="nav-link" href="./bot.html">AI 模擬機器人 →</a>
+        <a class="nav-link" href="./index.html">← 盤前清單</a>
+      </div>
     </h1>
     <div class="meta" id="meta">載入中...</div>
   </header>
