@@ -4,7 +4,7 @@ on:
   schedule:
     # 台灣時間 週一至週五 早上 07:30 自動執行 (UTC 23:30 週日到週四)
     - cron: '30 23 * * 0-4'
-  workflow_dispatch: # 允許你在 GitHub 手動點按鈕測試
+  workflow_dispatch:
 
 permissions:
   contents: write
