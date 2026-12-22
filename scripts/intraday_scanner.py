@@ -111,15 +111,12 @@ def fetch_5m_bos_fib(code: str) -> dict | None:
         closes = [b[2] for b in bars]
         last_close = closes[-1]
 
-        # 前一段結構（排除最近 12 根 K 棒）
         prev_swing_high = max(highs[:-12])
         prev_swing_low = min(lows[:-12])
         recent_high = max(highs[-12:])
         recent_low = min(lows[-12:])
 
-        # 多頭 BOS：收盤站上前高
         bull_bos = recent_high > prev_swing_high and any(c > prev_swing_high for c in closes[-12:])
-        # 空頭 BOS：收盤跌破前低
         bear_bos = recent_low < prev_swing_low and any(c < prev_swing_low for c in closes[-12:])
 
         swing_high = max(highs[-24:])
@@ -128,13 +125,11 @@ def fetch_5m_bos_fib(code: str) -> dict | None:
         if diff <= 0:
             return None
 
-        # 多頭 Fib 0.70-0.79（0 在新高、1 在波段低點）
         bull_070 = swing_high - diff * 0.70
         bull_079 = swing_high - diff * 0.79
         in_bull_bos_zone = bull_bos and (bull_079 <= last_close <= bull_070)
         bull_bos_invalidated = bull_bos and (last_close < swing_low)
 
-        # 空頭 Fib 0.70-0.79（0 在新低、1 在波段高點）
         bear_070 = swing_low + diff * 0.70
         bear_079 = swing_low + diff * 0.79
         in_bear_bos_zone = bear_bos and (bear_070 <= last_close <= bear_079)
@@ -203,7 +198,6 @@ def evaluate_entry_plan(stock: dict, live: dict | None, bos_fib: dict | None, si
     meets_cost_gate = False
     reason = "等待 09:15 後結構突破與 0.70–0.79 回測確認"
 
-    # 若未達最低成交值門檻，直接觀察
     if trade_val < MIN_TRADE_VALUE_E:
         return {
             "code": stock["code"], "name": stock["name"], "fib_bias": bias,
@@ -215,10 +209,10 @@ def evaluate_entry_plan(stock: dict, live: dict | None, bos_fib: dict | None, si
             "target_1": round(target_1, 2) if target_1 else None,
             "target_2": round(target_2, 2) if target_2 else None,
             "expected_reward_pct": None, "meets_cost_gate": False,
+            "bos_fib": bos_fib,
             "reason": f"成交值 {trade_val} 億低於門檻 {MIN_TRADE_VALUE_E} 億，跳過避免滑價",
         }
 
-    # 1. 優先判定：09:15 後雙向 BOS + 0.70~0.79
     if signal_window_open and bos_fib:
         if bos_fib.get("bull_bos_invalidated") and not bos_fib.get("in_bear_bos_zone"):
             signal = "INVALIDATED"
@@ -265,7 +259,6 @@ def evaluate_entry_plan(stock: dict, live: dict | None, bos_fib: dict | None, si
                 signal_label = "空間不足成本"
                 reason = f"進入空頭 BOS 區但目標空間僅 {expected_reward_pct}%，不足以安全覆蓋 0.435% 成本"
 
-    # 2. 次要判定：日線斐波那契 0.5-0.618（若尚未觸發 BOS）
     if signal == "WATCH" and fib_618 and fib_786 and signal_window_open:
         if bias == "bull":
             stop_loss = fib_786 if not swing_low else min(fib_786, swing_low)
