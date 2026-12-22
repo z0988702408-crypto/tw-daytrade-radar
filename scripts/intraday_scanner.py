@@ -43,7 +43,6 @@ def fetch_mis_quotes(codes: list) -> dict:
     session = requests.Session()
     session.headers.update(HEADERS)
 
-    # 先打一次首頁取得 cookie
     try:
         session.get("https://mis.twse.com.tw/stock/index.jsp", timeout=10)
     except Exception:
@@ -60,12 +59,11 @@ def fetch_mis_quotes(codes: list) -> dict:
                 code = (item.get("c") or "").strip()
                 if not code:
                     continue
-                z = to_float(item.get("z"))  # 最新成交價
-                y = to_float(item.get("y"))  # 昨收
-                h = to_float(item.get("h"))  # 今日最高
-                l = to_float(item.get("l"))  # 今日最低
-                v = to_float(item.get("v"))  # 累計成交張數
-                # 盤中試撮或未成交時 z 可能是 '-'，改用最佳買賣中價或昨收備援
+                z = to_float(item.get("z"))
+                y = to_float(item.get("y"))
+                h = to_float(item.get("h"))
+                l = to_float(item.get("l"))
+                v = to_float(item.get("v"))
                 best_bid = to_float((item.get("b") or "").split("_")[0])
                 best_ask = to_float((item.get("a") or "").split("_")[0])
                 price = z
@@ -98,7 +96,6 @@ def evaluate_entry_plan(stock: dict, live: dict | None):
     swing_high = to_float(stock.get("fib_swing_high"))
     swing_low = to_float(stock.get("fib_swing_low"))
     ma5 = to_float(stock.get("ma5"))
-    ma20 = to_float(stock.get("ma20"))
 
     base_close = to_float(stock.get("close")) or 0.0
     prev_close = (live or {}).get("prev_close") or base_close
