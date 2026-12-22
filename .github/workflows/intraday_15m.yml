@@ -1,0 +1,35 @@
+name: Intraday Daytrade Scanner (Every 15m)
+
+on:
+  schedule:
+    # UTC 01:00-05:30 每 15 分鐘 = 台灣時間 09:00-13:30（週一至週五）
+    - cron: '*/15 1-5 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run 15m intraday scanner
+        run: python scripts/intraday_scanner.py
+
+      - name: Commit and push intraday.json
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add docs/intraday.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update 15m intraday signals" && git push)
