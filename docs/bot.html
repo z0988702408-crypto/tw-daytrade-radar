@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 策略模擬機器人</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px); background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif; }
+    header { padding:14px 4px 10px; display:flex; justify-content:space-between; align-items:center; }
+    h1 { margin:0; font-size:20px; }
+    a { color:var(--accent); font-size:13px; text-decoration:none; font-weight:600; }
+    .meta { font-size:12px; color:var(--muted); margin:0 4px 12px; }
+    .summary { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px; }
+    .box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .lbl { font-size:11px; color:var(--muted); }
+    .val { font-size:18px; font-weight:700; margin-top:4px; }
+    .up { color:var(--up); } .down { color:var(--down); }
+    h2 { font-size:15px; margin:14px 4px 8px; color:var(--accent); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
+    .row { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
+    .sub { font-size:11px; color:var(--muted); line-height:1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 模擬機器人</h1>
+    <a href="./intraday.html">← 盤中雷達</a>
+  </header>
+  <div class="meta" id="meta">載入中...</div>
+
+  <div class="summary" id="summary"></div>
+
+  <h2>持有中模擬倉位</h2>
+  <div id="positions"></div>
+
+  <h2>最近已平倉紀錄</h2>
+  <div id="history"></div>
+
+  <script>
+    function fmtMoney(v) {
+      if (v === null || v === undefined) return '-';
+      const s = v > 0 ? '+' : '';
+      return `${s}${Number(v).toLocaleString()} 元`;
+    }
+    async function load() {
+      try {
+        const res = await fetch('./paper_portfolio.json?t=' + Date.now());
+        const d = await res.json();
+        const sm = d.summary || {};
+        document.getElementById('meta').textContent = `最後更新：${d.updated_at || '-'} ｜ 初始資金：${Number(d.initial_capital).toLocaleString()} 元（已含 0.435% 成本）`;
+        document.getElementById('summary').innerHTML = `
+          <div class="box"><div class="lbl">累計淨損益 (${sm.return_pct ?? 0}%)</div><div class="val ${(sm.total_pnl||0)>=0?'up':'down'}">${fmtMoney(sm.total_pnl||0)}</div></div>
+          <div class="box"><div class="lbl">今日已實現</div><div class="val ${(sm.today_pnl||0)>=0?'up':'down'}">${fmtMoney(sm.today_pnl||0)}</div></div>
+          <div class="box"><div class="lbl">勝率</div><div class="val">${sm.win_rate ?? 0}%</div></div>
+          <div class="box"><div class="lbl">總交易筆數</div><div class="val">${sm.total_trades ?? 0} 筆</div></div>
+        `;
+        const pos = d.positions || [];
+        document.getElementById('positions').innerHTML = pos.length ? pos.map(p => `
+          <div class="card">
+            <div class="row"><b>${p.name} ${p.code}（${p.direction==='long'?'做多':'做空'}）</b><b class="${(p.unrealized_pnl||0)>=0?'up':'down'}">${fmtMoney(p.unrealized_pnl||0)}</b></div>
+            <div class="sub">${p.strategy} ｜ 進場 ${p.entry_price} → 現價 ${p.current_price} ｜ ${p.shares} 股<br>止損 ${p.stop_loss} ｜ 目標1 ${p.target_1??'-'} ｜ 目標2 ${p.target_2??'-'}</div>
+          </div>
+        `).join('') : '<div class="meta">目前無持有中倉位</div>';
+
+        const hist = (d.closed_trades || []).slice(0, 30);
+        document.getElementById('history').innerHTML = hist.length ? hist.map(t => `
+          <div class="card">
+            <div class="row"><b>${t.name} ${t.code}（${t.direction==='long'?'多':'空'}）</b><b class="${t.pnl>=0?'up':'down'}">${fmtMoney(t.pnl)}</b></div>
+            <div class="sub">${t.date} ${t.time} ｜ ${t.reason} ｜ ${t.entry_price} → ${t.exit_price}（${t.shares} 股）</div>
+          </div>
+        `).join('') : '<div class="meta">尚無平倉紀錄</div>';
+      } catch {
+        document.getElementById('meta').textContent = '尚未產生 paper_portfolio.json，請先執行 Workflow。';
+      }
+    }
+    load();
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>
