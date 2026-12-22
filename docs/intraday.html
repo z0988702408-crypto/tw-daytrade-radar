@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>盤中 15 分鐘進場雷達</title>
+  <style>
+    :root {
+      --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
+      --muted: #8b949e; --up: #ff5c5c; --down: #2ea043; --accent: #58a6ff; --gold: #d29922;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px);
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+    header { padding: 14px 4px 8px; }
+    h1 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .nav-link { color: var(--accent); font-size: 13px; text-decoration: none; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 20px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .card.ready { border-color: rgba(210, 153, 34, 0.7); }
+    .top { display: flex; justify-content: space-between; align-items: baseline; }
+    .title { font-size: 16px; font-weight: 700; }
+    .code { font-size: 13px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+    .up { color: var(--up); } .down { color: var(--down); }
+    .badge {
+      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px; background: #21262d; color: var(--text);
+    }
+    .badge.long { background: rgba(255,92,92,0.18); color: #ff9b9b; border: 1px solid rgba(255,92,92,0.45); }
+    .badge.short { background: rgba(88,166,255,0.18); color: #79c0ff; border: 1px solid rgba(88,166,255,0.45); }
+    .badge.bad { background: rgba(46,160,67,0.18); color: #7ee787; border: 1px solid rgba(46,160,67,0.45); }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px;
+    }
+    .cell span { display: block; font-size: 11px; color: var(--muted); }
+    .reason { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .copy-btn {
+      margin-top: 10px; width: 100%; background: #21262d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 13px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      盤中 15m 進場雷達
+      <a class="nav-link" href="./index.html">← 盤前清單</a>
+    </h1>
+    <div class="meta" id="meta">載入中...</div>
+  </header>
+
+  <div class="filters">
+    <button class="chip active" data-f="ready">🔥 符合進場</button>
+    <button class="chip" data-f="LONG_READY">📈 回檔多</button>
+    <button class="chip" data-f="SHORT_READY">📉 反彈空</button>
+    <button class="chip" data-f="all">全部標的</button>
+    <button class="chip" data-f="INVALIDATED">⚠️ 失效警示</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    let plans = [];
+    let filterMode = 'ready';
+
+    function fmtSigned(v) {
+      if (v === null || v === undefined) return '-';
+      return (v > 0 ? '+' : '') + v + '%';
+    }
+
+    async function load() {
+      try {
+        const res = await fetch('./intraday.json?t=' + Date.now());
+        const data = await res.json();
+        plans = data.plans || [];
+        document.getElementById('meta').textContent =
+          `更新：${data.updated_at} ｜ 盤中狀態：${data.market_open ? '開盤中' : '非盤中'} ｜ 符合進場：${data.ready_count} 檔`;
+        render();
+      } catch (e) {
+        document.getElementById('list').innerHTML = '<div class="meta">尚未產生 intraday.json，請先執行 Workflow。</div>';
+      }
+    }
+
+    function render() {
+      const list = plans.filter(p => {
+        if (filterMode === 'ready') return p.signal === 'LONG_READY' || p.signal === 'SHORT_READY';
+        if (filterMode === 'all') return true;
+        return p.signal === filterMode;
+      });
+
+      if (!list.length) {
+        document.getElementById('list').innerHTML = '<div class="meta" style="padding:32px 0;text-align:center;">目前沒有符合此條件的標的</div>';
+        return;
+      }
+
+      document.getElementById('list').innerHTML = list.map(p => {
+        const cls = p.pct_change > 0 ? 'up' : (p.pct_change < 0 ? 'down' : '');
+        const bCls = p.signal === 'LONG_READY' ? 'long' : (p.signal === 'SHORT_READY' ? 'short' : (p.signal === 'INVALIDATED' ? 'bad' : ''));
+        const isReady = p.signal === 'LONG_READY' || p.signal === 'SHORT_READY';
+        return `
+          <div class="card ${isReady ? 'ready' : ''}">
+            <div class="top">
+              <div class="title">${p.name}<span class="code">${p.code}</span></div>
+              <div><b class="${cls}">${p.price}</b> <span class="${cls}" style="font-size:12px;">${fmtSigned(p.pct_change)}</span></div>
+            </div>
+            <div class="badge ${bCls}">${p.signal_label}（距 0.618：${fmtSigned(p.dist_618_pct)}）</div>
+            <div class="grid">
+              <div class="cell"><span>進場參考價</span><b>${p.entry_price ?? '-'}</b></div>
+              <div class="cell"><span>止損點 (0.786/防線)</span><b class="down">${p.stop_loss ?? '-'}</b></div>
+              <div class="cell"><span>目標 1 (1.272)</span><b class="up">${p.target_1 ?? '-'}</b></div>
+              <div class="cell"><span>目標 2 (1.618)</span><b class="up">${p.target_2 ?? '-'}</b></div>
+            </div>
+            <div class="reason">${p.reason}</div>
+            <button class="copy-btn" onclick="copyPlan('${p.code}')">📋 複製進場/止損/目標備忘</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function copyPlan(code) {
+      const p = plans.find(x => x.code === code);
+      if (!p) return;
+      const text = [
+        `【${p.name} ${p.code}】${p.signal_label}`,
+        `現價：${p.price}（距 0.618：${fmtSigned(p.dist_618_pct)}）`,
+        `進場參考：${p.entry_price ?? '-'}`,
+        `止損點：${p.stop_loss ?? '-'}`,
+        `目標：1.272=${p.target_1 ?? '-'} / 1.618=${p.target_2 ?? '-'}`,
+        `紀律：到 1.272 先出一半、其餘移動停損`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('已複製：' + p.name + ' 下單備忘');
+      } catch {
+        alert(text);
+      }
+    }
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterMode = btn.dataset.f;
+        render();
+      });
+    });
+
+    load();
+    setInterval(load, 60000);
+  </script>
+</body>
+</html>
