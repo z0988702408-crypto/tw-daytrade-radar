@@ -2,8 +2,9 @@ name: Intraday Daytrade Scanner (Every 15m)
 
 on:
   schedule:
-    # UTC 01:00-05:30 每 15 分鐘 = 台灣時間 09:00-13:30（週一至週五）
-    - cron: '*/15 1-5 * * 1-5'
+    # UTC 01:15-05:30 每 15 分鐘 = 台灣時間 09:15-13:30（週一至週五）
+    - cron: '15,30,45 1 * * 1-5'
+    - cron: '*/15 2-5 * * 1-5'
   workflow_dispatch:
 
 permissions:
