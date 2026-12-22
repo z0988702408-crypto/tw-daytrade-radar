@@ -8,11 +8,17 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15"
 }
 
+COST_THRESHOLD_PCT = 0.435
+MIN_TRADE_VALUE_E = 5.0  # 億元
+MIN_AMPLITUDE_PCT = 2.0  # %
+
+
 def to_float(val):
     try:
         return float(str(val).replace(",", "").replace("+", "").replace("--", "0").strip())
     except Exception:
         return 0.0
+
 
 def get_twse_daytrade_whitelist():
     """取得證交所每日現股當沖交易標的（白名單，排除禁沖）"""
@@ -31,6 +37,7 @@ def get_twse_daytrade_whitelist():
         print("取得當沖白名單失敗:", e)
     return whitelist
 
+
 def get_twse_daily_quotes():
     """取得上市每日收盤行情"""
     url = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
@@ -40,6 +47,7 @@ def get_twse_daily_quotes():
     except Exception as e:
         print("取得收盤行情失敗:", e)
         return []
+
 
 def get_twse_daytrade_ratio(date_str):
     """取得上市當沖成交量"""
@@ -57,6 +65,7 @@ def get_twse_daytrade_ratio(date_str):
         print("取得當沖量失敗:", e)
     return ratios
 
+
 def calc_fibonacci_levels(highs, lows, closes, ma20):
     """以近 20 日波段高低點計算斐波那契回檔、黃金區間與延伸停利目標"""
     win_h = highs[-20:]
@@ -69,6 +78,7 @@ def calc_fibonacci_levels(highs, lows, closes, ma20):
     if diff <= 0:
         return {
             "fib_bias": "neutral",
+            "fib_swing_high": None, "fib_swing_low": None,
             "fib_382": None, "fib_500": None, "fib_618": None, "fib_786": None,
             "ext_1272": None, "ext_1618": None,
             "in_golden_zone": False, "fib_invalidated": False
@@ -111,6 +121,7 @@ def calc_fibonacci_levels(highs, lows, closes, ma20):
         "fib_invalidated": fib_invalidated
     }
 
+
 def get_stock_history_yahoo(code):
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.TW?range=2mo&interval=1d"
     try:
@@ -143,7 +154,11 @@ def get_stock_history_yahoo(code):
 
         is_above_ma5 = last_c >= ma5
         is_above_ma20 = last_c >= ma20
-        is_volume_breakout = (last_v > avg_v5 * 1.5) and (last_c > last_o) and ((last_c - prev_c) / prev_c >= 0.03)
+        is_volume_breakout = (
+            (last_v > avg_v5 * 1.5)
+            and (last_c > last_o)
+            and ((last_c - prev_c) / prev_c >= 0.03)
+        )
 
         fib = calc_fibonacci_levels(highs, lows, closes, ma20)
 
@@ -158,6 +173,7 @@ def get_stock_history_yahoo(code):
         }
     except Exception:
         return None
+
 
 def main():
     os.makedirs("docs", exist_ok=True)
@@ -183,14 +199,14 @@ def main():
         trade_val = to_float(item.get("TradeValue")) / 100_000_000
         trade_vol = to_float(item.get("TradeVolume"))
 
-        if close_p <= 0 or trade_val < 5:
+        if close_p <= 0 or trade_val < MIN_TRADE_VALUE_E:
             continue
 
         prev_close = close_p - change
         amplitude = ((high_p - low_p) / prev_close * 100) if prev_close > 0 else 0
         pct_change = (change / prev_close * 100) if prev_close > 0 else 0
 
-        if amplitude < 2.0:
+        if amplitude < MIN_AMPLITUDE_PCT:
             continue
 
         dt_vol = dt_vol_map.get(code, 0)
@@ -224,7 +240,8 @@ def main():
 
     output = {
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "cost_threshold": 0.435,
+        "cost_threshold": COST_THRESHOLD_PCT,
+        "min_trade_val": MIN_TRADE_VALUE_E,
         "stocks": top_candidates
     }
 
@@ -232,6 +249,7 @@ def main():
         json.dump(output, f, ensure_ascii=False, indent=2)
 
     print(f"完成！共產出 {len(top_candidates)} 檔候選股。")
+
 
 if __name__ == "__main__":
     main()
