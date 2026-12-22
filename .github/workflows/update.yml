@@ -1,0 +1,29 @@
+name: Daily Pre-Market Scan
+
+on:
+  schedule:
+    # 週一至週五 UTC 00:15 = 台灣時間 08:15 自動執行
+    - cron: '15 0 * * 1-5'
+  workflow_dispatch: # 允許手動一鍵觸發測試
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run stock screener
+        run: python build.py
+      - name: Commit and push updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add index.html
+          git commit -m "chore: update pre-market watchlist" || exit 0
+          git push
