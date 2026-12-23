@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI 策略模擬機器人</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; }
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; --gold:#d29922; }
     * { box-sizing:border-box; }
-    body { margin:0; padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px); background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif; }
-    header { padding:14px 4px 10px; display:flex; justify-content:space-between; align-items:center; }
+    body {
+      margin:0;
+      padding:16px 12px 28px;
+      padding-top:max(16px, env(safe-area-inset-top));
+      padding-bottom:calc(28px + env(safe-area-inset-bottom));
+      background:var(--bg); color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
+    }
+    header { padding:6px 4px 10px; display:flex; justify-content:space-between; align-items:center; }
     h1 { margin:0; font-size:20px; }
     a { color:var(--accent); font-size:13px; text-decoration:none; font-weight:600; }
     .meta { font-size:12px; color:var(--muted); margin:0 4px 12px; }
@@ -20,7 +27,11 @@
     h2 { font-size:15px; margin:14px 4px 8px; color:var(--accent); }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
     .row { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
-    .sub { font-size:11px; color:var(--muted); line-height:1.5; }
+    .sub { font-size:11px; color:var(--muted); line-height:1.55; }
+    .note {
+      background:rgba(210,153,34,0.12); border:1px solid rgba(210,153,34,0.4);
+      color:#f2cc60; border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.55; margin-top:8px;
+    }
   </style>
 </head>
 <body>
@@ -31,6 +42,9 @@
   <div class="meta" id="meta">載入中...</div>
 
   <div class="summary" id="summary"></div>
+
+  <h2>今日盤後統整</h2>
+  <div id="postMarket"></div>
 
   <h2>持有中模擬倉位</h2>
   <div id="positions"></div>
@@ -44,12 +58,58 @@
       const s = v > 0 ? '+' : '';
       return `${s}${Number(v).toLocaleString()} 元`;
     }
+
+    function fmtTrade(t) {
+      if (!t) return '無';
+      const dir = t.direction === 'long' ? '多' : '空';
+      return `${t.name} ${t.code}（${dir}）${fmtMoney(t.pnl)}`;
+    }
+
+    async function loadPostMarket() {
+      try {
+        const res = await fetch('./post_market.json?t=' + Date.now());
+        if (!res.ok) throw new Error('missing');
+        const pm = await res.json();
+        const reasons = Object.entries(pm.exit_reasons || {})
+          .map(([k, v]) => `${k} ${v} 筆`).join('、') || '無';
+        const longInfo = pm.by_direction && pm.by_direction.long
+          ? `多 ${pm.by_direction.long.trades} 筆（${fmtMoney(pm.by_direction.long.pnl)}）`
+          : '多 0 筆';
+        const shortInfo = pm.by_direction && pm.by_direction.short
+          ? `空 ${pm.by_direction.short.trades} 筆（${fmtMoney(pm.by_direction.short.pnl)}）`
+          : '空 0 筆';
+        const notesHtml = (pm.notes || []).length
+          ? `<div class="note">${pm.notes.map(n => `• ${n}`).join('<br>')}</div>`
+          : '';
+
+        document.getElementById('postMarket').innerHTML = `
+          <div class="card">
+            <div class="row">
+              <b>${pm.date} 結算（勝率 ${pm.win_rate}%｜盈虧比 ${pm.profit_factor ?? '-'}）</b>
+              <b class="${(pm.realized_pnl||0)>=0?'up':'down'}">${fmtMoney(pm.realized_pnl||0)}</b>
+            </div>
+            <div class="sub">
+              均盈 ${fmtMoney(pm.avg_win)} ｜ 均虧 ${fmtMoney(pm.avg_loss)} ｜ 未實現 ${fmtMoney(pm.unrealized_pnl)}<br>
+              最佳：${fmtTrade(pm.best_trade)} ｜ 最差：${fmtTrade(pm.worst_trade)}<br>
+              方向：${longInfo} / ${shortInfo} ｜ 出場：${reasons}<br>
+              統整時間：${pm.generated_at}
+            </div>
+            ${notesHtml}
+          </div>
+        `;
+      } catch {
+        document.getElementById('postMarket').innerHTML =
+          '<div class="meta">尚未產生 post_market.json（收盤 14:30 自動產出，或可手動執行 Post-Market Summary）。</div>';
+      }
+    }
+
     async function load() {
       try {
         const res = await fetch('./paper_portfolio.json?t=' + Date.now());
         const d = await res.json();
         const sm = d.summary || {};
-        document.getElementById('meta').textContent = `最後更新：${d.updated_at || '-'} ｜ 初始資金：${Number(d.initial_capital).toLocaleString()} 元（已含 0.435% 成本）`;
+        document.getElementById('meta').textContent =
+          `最後更新：${d.updated_at || '-'} ｜ 初始資金：${Number(d.initial_capital).toLocaleString()} 元（已含 0.435% 成本）`;
         document.getElementById('summary').innerHTML = `
           <div class="box"><div class="lbl">累計淨損益 (${sm.return_pct ?? 0}%)</div><div class="val ${(sm.total_pnl||0)>=0?'up':'down'}">${fmtMoney(sm.total_pnl||0)}</div></div>
           <div class="box"><div class="lbl">今日已實現</div><div class="val ${(sm.today_pnl||0)>=0?'up':'down'}">${fmtMoney(sm.today_pnl||0)}</div></div>
@@ -74,6 +134,7 @@
       } catch {
         document.getElementById('meta').textContent = '尚未產生 paper_portfolio.json，請先執行 Workflow。';
       }
+      await loadPostMarket();
     }
     load();
     setInterval(load, 60000);
