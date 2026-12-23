@@ -140,7 +140,6 @@ def get_stock_history_yahoo(code):
         if len(rows) < 20:
             return None
 
-        opens = [x[0] for x in rows]
         highs = [x[1] for x in rows]
         lows = [x[2] for x in rows]
         closes = [x[3] for x in rows]
@@ -232,4 +231,45 @@ def main():
             "close": round(close_p, 2),
             "pct_change": round(pct_change, 2),
             "amplitude": round(amplitude, 2),
-            "trade_val": round(trade_val
+            "trade_val": round(trade_val, 2),
+            "dt_ratio": dt_ratio,
+        })
+
+    candidates.sort(
+        key=lambda x: (x["trade_val"] * 0.6 + x["amplitude"] * 12.0),
+        reverse=True
+    )
+    top_candidates = candidates[:MAX_CANDIDATES]
+
+    for stock in top_candidates:
+        tech = get_stock_history_yahoo(stock["code"])
+        if tech:
+            stock.update(tech)
+        else:
+            stock.update({
+                "ma5": None, "ma20": None,
+                "above_ma5": False, "above_ma20": False,
+                "volume_breakout": False, "vol_ratio_5d": 0,
+                "fib_bias": "neutral", "in_golden_zone": False, "fib_invalidated": False
+            })
+        stock["daytrade_score"] = calc_daytrade_score(stock)
+        time.sleep(0.12)
+
+    top_candidates.sort(key=lambda x: x["daytrade_score"], reverse=True)
+
+    output = {
+        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "cost_threshold": COST_THRESHOLD_PCT,
+        "min_trade_val": MIN_TRADE_VALUE_E,
+        "max_candidates": MAX_CANDIDATES,
+        "stocks": top_candidates
+    }
+
+    with open("docs/data.json", "w", encoding="utf-8") as f:
+        json.dump(output, f, ensure_ascii=False, indent=2)
+
+    print(f"完成！共產出 {len(top_candidates)} 檔當沖候選股。")
+
+
+if __name__ == "__main__":
+    main()
