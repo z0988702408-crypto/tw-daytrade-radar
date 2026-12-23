@@ -6,10 +6,15 @@ TZ_TW = timezone(timedelta(hours=8))
 
 INITIAL_CAPITAL = 1_000_000      # 模擬初始資金：100 萬
 RISK_PER_TRADE_PCT = 0.01        # 單筆最大虧損：總資金 1% (1 萬元)
-MAX_OPEN_POSITIONS = 3           # 同時最多持有 3 檔
+MAX_OPEN_POSITIONS = 6           # 同時最多持有 6 檔，分散單一標的與軋空風險
 MAX_DAILY_LOSS_PCT = 0.02        # 單日最大虧損上限：2% (超過當日停止開新倉)
 COST_ROUND_TRIP_PCT = 0.00435    # 來回交易成本：0.435%
 FORCE_CLOSE_HHMM = 1315          # 13:15 後強制平倉不留倉
+
+HARD_STOP_PCT = 0.015            # 當沖硬停損上限：1.5%
+TARGET_1_PCT = 0.018             # 日內目標 1：1.8%（先出一半並將停損移至保本）
+TARGET_2_PCT = 0.032             # 日內目標 2：3.2%（剩餘全平）
+MAX_COUNTER_MOVE_PCT = 3.0       # 逆勢過濾：做空不追漲逾 +3%，做多不殺跌逾 -3%
 
 PORTFOLIO_PATH = "docs/paper_portfolio.json"
 INTRADAY_PATH = "docs/intraday.json"
@@ -44,6 +49,35 @@ def calc_pnl(pos, exit_price, shares):
     return round(gross - cost, 2)
 
 
+def clamp_intraday_levels(direction: str, entry: float, raw_stop: float | None):
+    """將停損收斂在 1.5% 硬上限內，並設定日內 1.8% / 3.2% 停利階梯"""
+    if direction == "long":
+        hard_stop = round(entry * (1 - HARD_STOP_PCT), 2)
+        stop_loss = max(raw_stop, hard_stop) if raw_stop else hard_stop
+        if stop_loss >= entry:
+            stop_loss = hard_stop
+        target_1 = round(entry * (1 + TARGET_1_PCT), 2)
+        target_2 = round(entry * (1 + TARGET_2_PCT), 2)
+    else:
+        hard_stop = round(entry * (1 + HARD_STOP_PCT), 2)
+        stop_loss = min(raw_stop, hard_stop) if raw_stop else hard_stop
+        if stop_loss <= entry:
+            stop_loss = hard_stop
+        target_1 = round(entry * (1 - TARGET_1_PCT), 2)
+        target_2 = round(entry * (1 - TARGET_2_PCT), 2)
+    return stop_loss, target_1, target_2
+
+
+def is_counter_trend_blocked(direction: str, pct_change: float | None) -> bool:
+    if pct_change is None:
+        return False
+    if direction == "short" and pct_change >= MAX_COUNTER_MOVE_PCT:
+        return True
+    if direction == "long" and pct_change <= -MAX_COUNTER_MOVE_PCT:
+        return True
+    return False
+
+
 def main():
     os.makedirs("docs", exist_ok=True)
     now_tw = datetime.now(TZ_TW)
@@ -70,12 +104,12 @@ def main():
         elif (direction == "long" and price <= pos["stop_loss"]) or (
             direction == "short" and price >= pos["stop_loss"]
         ):
-            exit_reason = "觸及止損" if not pos.get("half_closed") else "移動停損保本"
+            exit_reason = "1.5%硬停損" if not pos.get("half_closed") else "移動停損保本"
         elif pos.get("target_2") and (
             (direction == "long" and price >= pos["target_2"])
             or (direction == "short" and price <= pos["target_2"])
         ):
-            exit_reason = "達目標2(1.618)"
+            exit_reason = "達目標2(3.2%)"
         elif (not pos.get("half_closed")) and pos.get("target_1") and (
             (direction == "long" and price >= pos["target_1"])
             or (direction == "short" and price <= pos["target_1"])
@@ -99,7 +133,7 @@ def main():
                     "exit_price": price,
                     "shares": half_shares,
                     "pnl": pnl,
-                    "reason": "達目標1(出一半)",
+                    "reason": "達目標1(1.8%出一半)",
                 })
                 pos["shares"] -= half_shares
                 pos["half_closed"] = True
@@ -134,7 +168,7 @@ def main():
 
     portfolio["positions"] = still_open
 
-    # 2. 評估開新倉
+    # 2. 評估開新倉（優先挑符合訊號且未被逆勢過濾擋掉的當沖標的）
     daily_loss_limit = -portfolio["initial_capital"] * MAX_DAILY_LOSS_PCT
     can_open = (
         intraday.get("signal_window_open")
@@ -152,18 +186,27 @@ def main():
                 continue
             if not p.get("meets_cost_gate"):
                 continue
-            entry = p.get("entry_price")
-            stop = p.get("stop_loss")
-            if not entry or not stop or entry == stop:
-                continue
 
             direction = "long" if "LONG" in p["signal"] else "short"
-            risk_per_share = abs(entry - stop)
+            if is_counter_trend_blocked(direction, p.get("pct_change")):
+                continue
+
+            entry = p.get("entry_price")
+            if not entry or entry <= 0:
+                continue
+
+            stop_loss, target_1, target_2 = clamp_intraday_levels(direction, entry, p.get("stop_loss"))
+            risk_per_share = abs(entry - stop_loss)
+            if risk_per_share <= 0:
+                continue
+
             max_risk_money = portfolio["cash"] * RISK_PER_TRADE_PCT
             shares = int(max_risk_money // risk_per_share)
             if shares <= 0:
                 continue
-            max_shares_by_cash = int((portfolio["cash"] * 0.8) // entry)
+
+            # 單檔部位上限控制在可用現金的 35%，確保 6 檔可同時分散配置
+            max_shares_by_cash = int((portfolio["cash"] * 0.35) // entry)
             shares = min(shares, max_shares_by_cash)
             if shares <= 0:
                 continue
@@ -175,9 +218,9 @@ def main():
                 "strategy": p["signal_label"],
                 "entry_price": entry,
                 "current_price": p["price"],
-                "stop_loss": stop,
-                "target_1": p.get("target_1"),
-                "target_2": p.get("target_2"),
+                "stop_loss": stop_loss,
+                "target_1": target_1,
+                "target_2": target_2,
                 "shares": shares,
                 "half_closed": False,
                 "unrealized_pnl": 0.0,
