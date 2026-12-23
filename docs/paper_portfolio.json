@@ -8,13 +8,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 2112.5,
-      "current_price": 2145.0,
+      "current_price": 2077.5,
       "stop_loss": 2350.0,
       "target_1": 1853.92,
       "target_2": 1718.98,
       "shares": 42,
       "half_closed": false,
-      "unrealized_pnl": -1753.92,
+      "unrealized_pnl": 1087.24,
       "opened_at": "2026-12-23 09:30"
     },
     {
@@ -56,7 +56,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-23 10:37:15",
+  "updated_at": "2026-12-23 10:58:33",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
