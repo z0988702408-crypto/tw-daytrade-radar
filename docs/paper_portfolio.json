@@ -23,13 +23,13 @@
       "direction": "long",
       "strategy": "📈 回檔多 0.618",
       "entry_price": 222.25,
-      "current_price": 225.5,
+      "current_price": 219.25,
       "stop_loss": 201.0,
       "target_1": 244.25,
       "target_2": 256.01,
       "shares": 470,
       "half_closed": false,
-      "unrealized_pnl": 1069.79,
+      "unrealized_pnl": -1861.32,
       "opened_at": "2026-12-23 10:13"
     },
     {
@@ -38,13 +38,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 1162.5,
-      "current_price": 1260.0,
+      "current_price": 1135.0,
       "stop_loss": 1410.0,
       "target_1": 754.92,
       "target_2": 576.73,
       "shares": 40,
       "half_closed": false,
-      "unrealized_pnl": -4110.76,
+      "unrealized_pnl": 900.12,
       "opened_at": "2026-12-23 10:13"
     }
   ],
@@ -56,7 +56,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-23 12:21:05",
+  "updated_at": "2026-12-23 12:30:53",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
