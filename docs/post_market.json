@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23 16:31:32",
+  "trade_count": 3,
+  "win_count": 1,
+  "loss_count": 2,
+  "win_rate": 33.3,
+  "realized_pnl": -5248.59,
+  "unrealized_pnl": 0,
+  "daily_stats_pnl": -5248.59,
+  "avg_win": 1192.47,
+  "avg_loss": -3220.53,
+  "profit_factor": 0.19,
+  "best_trade": {
+    "date": "2026-12-23",
+    "time": "13:20",
+    "code": "2330",
+    "name": "台積電",
+    "direction": "short",
+    "strategy": "📉 反彈空 0.618",
+    "entry_price": 2112.5,
+    "exit_price": 2075.0,
+    "shares": 42,
+    "pnl": 1192.47,
+    "reason": "尾盤強平"
+  },
+  "worst_trade": {
+    "date": "2026-12-23",
+    "time": "13:20",
+    "code": "8996",
+    "name": "高力",
+    "direction": "short",
+    "strategy": "📉 反彈空 0.618",
+    "entry_price": 1162.5,
+    "exit_price": 1260.0,
+    "shares": 40,
+    "pnl": -4110.76,
+    "reason": "尾盤強平"
+  },
+  "exit_reasons": {
+    "尾盤強平": 3
+  },
+  "by_direction": {
+    "short": {
+      "trades": 2,
+      "pnl": -2918.29
+    },
+    "long": {
+      "trades": 1,
+      "pnl": -2330.3
+    }
+  },
+  "open_positions_count": 0,
+  "intraday_signal_counts": {
+    "WATCH": 80
+  },
+  "notes": [
+    "今日全部交易皆為尾盤強平，需檢視停損／停利是否仍偏寬。",
+    "最大單筆虧損來自 高力 8996（-4110.76 元），建議檢查逆勢過濾與硬停損。",
+    "當日盈虧比 0.19 低於 1.0，優先控制單筆回撤再放大倉位。"
+  ]
+}
