@@ -9,8 +9,9 @@ HEADERS = {
 }
 
 COST_THRESHOLD_PCT = 0.435
-MIN_TRADE_VALUE_E = 5.0  # 億元
-MIN_AMPLITUDE_PCT = 2.0  # %
+MIN_TRADE_VALUE_E = 5.0   # 億元
+MIN_AMPLITUDE_PCT = 2.0   # %
+MAX_CANDIDATES = 80       # 擴大盤前候選池，讓機器人有更多當沖標的可挑
 
 
 def to_float(val):
@@ -175,6 +176,19 @@ def get_stock_history_yahoo(code):
         return None
 
 
+def calc_daytrade_score(stock):
+    """綜合流動性、日內振幅、當沖比重與量能評估當沖適配度"""
+    val_score = min(stock.get("trade_val", 0.0) / 20.0, 2.5) * 20
+    amp = stock.get("amplitude", 0.0)
+    amp_score = 35.0 if 3.0 <= amp <= 9.5 else (20.0 if amp >= 2.0 else 0.0)
+    dt_ratio = stock.get("dt_ratio") or 0.0
+    dt_score = min(dt_ratio / 60.0, 1.0) * 20
+    vol_ratio = stock.get("vol_ratio_5d") or 0.0
+    vol_score = min(vol_ratio / 2.0, 1.25) * 15
+    fib_bonus = 10.0 if stock.get("in_golden_zone") else (5.0 if not stock.get("fib_invalidated") else 0.0)
+    return round(val_score + amp_score + dt_score + vol_score + fib_bonus, 2)
+
+
 def main():
     os.makedirs("docs", exist_ok=True)
     whitelist = get_twse_daytrade_whitelist()
@@ -218,38 +232,4 @@ def main():
             "close": round(close_p, 2),
             "pct_change": round(pct_change, 2),
             "amplitude": round(amplitude, 2),
-            "trade_val": round(trade_val, 2),
-            "dt_ratio": dt_ratio,
-        })
-
-    candidates.sort(key=lambda x: x["trade_val"], reverse=True)
-    top_candidates = candidates[:40]
-
-    for stock in top_candidates:
-        tech = get_stock_history_yahoo(stock["code"])
-        if tech:
-            stock.update(tech)
-        else:
-            stock.update({
-                "ma5": None, "ma20": None,
-                "above_ma5": False, "above_ma20": False,
-                "volume_breakout": False, "vol_ratio_5d": 0,
-                "fib_bias": "neutral", "in_golden_zone": False, "fib_invalidated": False
-            })
-        time.sleep(0.15)
-
-    output = {
-        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "cost_threshold": COST_THRESHOLD_PCT,
-        "min_trade_val": MIN_TRADE_VALUE_E,
-        "stocks": top_candidates
-    }
-
-    with open("docs/data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-
-    print(f"完成！共產出 {len(top_candidates)} 檔候選股。")
-
-
-if __name__ == "__main__":
-    main()
+            "trade_val": round(trade_val
