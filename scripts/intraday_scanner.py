@@ -360,7 +360,7 @@ def main():
     ready_signals = ("BOS_LONG_READY", "BOS_SHORT_READY", "LONG_READY", "SHORT_READY")
     output = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
-        "interval_minutes": 15,
+        "interval_minutes": 10,
         "signal_window_open": signal_window_open,
         "cost_threshold": COST_THRESHOLD_PCT,
         "min_trade_val": MIN_TRADE_VALUE_E,
