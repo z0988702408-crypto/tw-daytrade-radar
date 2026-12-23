@@ -1,7 +1,23 @@
 {
   "cash": 1000000,
   "initial_capital": 1000000,
-  "positions": [],
+  "positions": [
+    {
+      "code": "2330",
+      "name": "台積電",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 2112.5,
+      "current_price": 2112.5,
+      "stop_loss": 2350.0,
+      "target_1": 1853.92,
+      "target_2": 1718.98,
+      "shares": 42,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-23 09:30"
+    }
+  ],
   "closed_trades": [],
   "daily_stats": {
     "2026-12-23": {
@@ -10,7 +26,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-23 07:13:21",
+  "updated_at": "2026-12-23 09:30:22",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
