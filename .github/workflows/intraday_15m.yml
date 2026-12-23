@@ -1,12 +1,11 @@
-name: Intraday Daytrade Scanner (Every 15m)
+name: Intraday Daytrade Scanner (Every 10m)
 
 on:
-  schedule:
-    # UTC 01:20-05:30 每 10 分鐘 = 台灣時間 09:20-13:30（週一至週五）
-    - cron: '20,30,40,50 1 * * 1-5'
-    - cron: '*/10 2-4 * * 1-5'
-    - cron: '0,10,20,30 5 * * 1-5'
   workflow_dispatch: {}
+
+concurrency:
+  group: intraday-scanner
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -28,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run 15m intraday scanner
+      - name: Run 10m intraday scanner
         run: python scripts/intraday_scanner.py
 
       - name: Run paper trading bot
@@ -45,9 +44,8 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: update 15m intraday & paper bot"
+          git commit -m "chore: update 10m intraday & paper bot"
 
-          # 先 rebase 遠端最新變更，若遇衝突則以本次產出的 JSON 為準並重試最多 3 次
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main; then
               if git push origin HEAD:main; then
@@ -62,7 +60,7 @@ jobs:
             git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json 2>/dev/null || true
             git reset --soft origin/main
             git add docs/intraday.json docs/paper_portfolio.json
-            git commit -m "chore: update 15m intraday & paper bot"
+            git commit -m "chore: update 10m intraday & paper bot"
             sleep $((attempt * 2))
           done
 
