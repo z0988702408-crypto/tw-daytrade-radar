@@ -8,14 +8,44 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 2112.5,
-      "current_price": 2097.5,
+      "current_price": 2087.5,
       "stop_loss": 2350.0,
       "target_1": 1853.92,
       "target_2": 1718.98,
       "shares": 42,
       "half_closed": false,
-      "unrealized_pnl": 245.42,
+      "unrealized_pnl": 666.33,
       "opened_at": "2026-12-23 09:30"
+    },
+    {
+      "code": "2317",
+      "name": "鴻海",
+      "direction": "long",
+      "strategy": "📈 回檔多 0.618",
+      "entry_price": 222.25,
+      "current_price": 222.25,
+      "stop_loss": 201.0,
+      "target_1": 244.25,
+      "target_2": 256.01,
+      "shares": 470,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-23 10:13"
+    },
+    {
+      "code": "8996",
+      "name": "高力",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1162.5,
+      "current_price": 1162.5,
+      "stop_loss": 1410.0,
+      "target_1": 754.92,
+      "target_2": 576.73,
+      "shares": 40,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-23 10:13"
     }
   ],
   "closed_trades": [],
@@ -26,7 +56,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-23 10:02:35",
+  "updated_at": "2026-12-23 10:13:57",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
