@@ -2,11 +2,11 @@ name: Intraday Daytrade Scanner (Every 15m)
 
 on:
   schedule:
-    # UTC 01:10-05:30 每 10 分鐘 = 台灣時間 09:20-13:30（週一至週五）
-    - cron: '10,20,30,40,50 1 * * 1-5'
+    # UTC 01:20-05:30 每 10 分鐘 = 台灣時間 09:20-13:30（週一至週五）
+    - cron: '20,30,40,50 1 * * 1-5'
     - cron: '*/10 2-4 * * 1-5'
     - cron: '0,10,20,30 5 * * 1-5'
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,5 +38,33 @@ jobs:
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
           git add docs/intraday.json docs/paper_portfolio.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update 15m intraday & paper bot" && git push)
+          if git diff --quiet && git diff --staged --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: update 15m intraday & paper bot"
+
+          # 先 rebase 遠端最新變更，若遇衝突則以本次產出的 JSON 為準並重試最多 3 次
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main; then
+              if git push origin HEAD:main; then
+                echo "Pushed successfully on attempt ${attempt}."
+                exit 0
+              fi
+            fi
+
+            echo "Push conflict detected on attempt ${attempt}, resolving JSON conflicts..."
+            git rebase --abort 2>/dev/null || true
+            git fetch origin main
+            git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json 2>/dev/null || true
+            git reset --soft origin/main
+            git add docs/intraday.json docs/paper_portfolio.json
+            git commit -m "chore: update 15m intraday & paper bot"
+            sleep $((attempt * 2))
+          done
+
+          echo "Failed to push after 3 attempts."
+          exit 1
