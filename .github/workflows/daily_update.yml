@@ -34,7 +34,7 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git add docs/data.json
+          git add docs/data.json docs/data/data.json
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
@@ -55,7 +55,7 @@ jobs:
             git fetch origin main
             git checkout --theirs -- docs/data.json 2>/dev/null || true
             git reset --soft origin/main
-            git add docs/data.json
+            git add docs/data.json docs/data/data.json
             git commit -m "chore: update daily daytrade list"
             sleep $((attempt * 2))
           done
