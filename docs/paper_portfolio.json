@@ -1,5 +1,5 @@
 {
-  "label": "Bot-A 順勢結構",
+  "label": "Bot-C 防軋空保守組",
   "cash": 1000000,
   "initial_capital": 1000000,
   "positions": [],
@@ -11,7 +11,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-24 15:40:21",
+  "updated_at": "2026-12-24 15:45:22",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
