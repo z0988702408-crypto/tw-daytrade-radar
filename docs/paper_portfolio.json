@@ -1,5 +1,5 @@
 {
-  "cash": 962772.73,
+  "cash": 965673.36,
   "initial_capital": 1000000,
   "positions": [
     {
@@ -8,13 +8,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 204.5,
-      "current_price": 202.25,
+      "current_price": 201.75,
       "stop_loss": 207.57,
       "target_1": 200.82,
       "target_2": 197.96,
       "shares": 1702,
       "half_closed": false,
-      "unrealized_pnl": 2323.77,
+      "unrealized_pnl": 3176.62,
       "opened_at": "2026-12-24 09:21"
     },
     {
@@ -24,16 +24,29 @@
       "strategy": "📉 反彈空 0.618",
       "entry_price": 106.5,
       "current_price": 104.75,
-      "stop_loss": 108.1,
+      "stop_loss": 105.91,
       "target_1": 104.58,
       "target_2": 103.09,
-      "shares": 3238,
-      "half_closed": false,
+      "shares": 1619,
+      "half_closed": true,
       "unrealized_pnl": 4178.74,
       "opened_at": "2026-12-24 09:41"
     }
   ],
   "closed_trades": [
+    {
+      "date": "2026-12-24",
+      "time": "11:35",
+      "code": "4916",
+      "name": "事欣科",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 106.5,
+      "exit_price": 104.25,
+      "shares": 1619,
+      "pnl": 2900.63,
+      "reason": "達目標1(1.8%出一半)"
+    },
     {
       "date": "2026-12-24",
       "time": "10:51",
@@ -237,17 +250,17 @@
       "wins": 1
     },
     "2026-12-24": {
-      "realized_pnl": -31978.68,
-      "trades": 12,
-      "wins": 4
+      "realized_pnl": -29078.05,
+      "trades": 13,
+      "wins": 5
     }
   },
-  "updated_at": "2026-12-24 11:31:15",
+  "updated_at": "2026-12-24 11:35:55",
   "summary": {
-    "total_pnl": -37227.27,
-    "return_pct": -3.72,
-    "total_trades": 15,
-    "win_rate": 33.3,
-    "today_pnl": -31978.68
+    "total_pnl": -34326.64,
+    "return_pct": -3.43,
+    "total_trades": 16,
+    "win_rate": 37.5,
+    "today_pnl": -29078.05
   }
 }
