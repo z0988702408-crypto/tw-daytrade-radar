@@ -248,11 +248,16 @@ def match_bot_signal(
         return None, "bos_wait"
 
     if style == "fib":
-        if abs(dist_618) > 2.5:
+        if abs(dist_618) > 1.5:
             return None, "fib_too_far"
+        bias = str(stock.get("fib_bias") or "").lower()
         if 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+            if bias == "bear":
+                return None, "fib_bias_mismatch"
             return "long", "fib_long"
         if -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+            if bias == "bull":
+                return None, "fib_bias_mismatch"
             return "short", "fib_short"
         return None, "fib_wait"
 
