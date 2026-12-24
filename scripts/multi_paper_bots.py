@@ -59,9 +59,9 @@ BOT_CONFIGS = {
     },
 }
 
-MULTI_PATH = "docs/paper_bots.json"
-LEGACY_PATH = "docs/paper_portfolio.json"
-INTRADAY_PATH = "docs/intraday.json"
+MULTI_PATH = "docs/data/paper_bots.json"
+LEGACY_PATH = "docs/data/paper_portfolio.json"
+INTRADAY_PATH = "docs/data/intraday.json"
 
 
 def load_json(path, default):
