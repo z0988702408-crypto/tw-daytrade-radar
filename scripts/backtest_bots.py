@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
@@ -193,6 +192,13 @@ def match_signal_direction(
     return None, "below_threshold"
 
 
+def _calc_trade_pnl(side: str, entry_px: float, exit_px: float, qty: int) -> float:
+    try:
+        return float(calc_pnl(side, entry_px, exit_px, qty))
+    except TypeError:
+        return float(calc_pnl(side, entry_px, exit_px, qty, COST_ROUND_TRIP_PCT))
+
+
 def simulate_bot_on_bars(
     bot_id: str,
     cfg: Dict[str, Any],
@@ -249,13 +255,12 @@ def simulate_bot_on_bars(
                     skip_reasons["committee_veto"] += 1
                     continue
 
-                # 簡化模擬：在下一根或當根以停損/停利門檻計算收斂損益
                 qty = max(1, int((cash * 0.2 * size_mult) // max(c, 1.0)))
                 exit_px = c * (1 + tp_pct / 100.0) if side == "long" else c * (1 - tp_pct / 100.0)
                 if pct_from_open < -stop_pct:
                     exit_px = c * (1 - stop_pct / 100.0) if side == "long" else c * (1 + stop_pct / 100.0)
 
-                pnl = calc_pnl(side, c, exit_px, qty, COST_ROUND_TRIP_PCT)
+                pnl = _calc_trade_pnl(side, c, exit_px, qty)
                 cash += pnl
                 day_trades += 1
                 entered = True
