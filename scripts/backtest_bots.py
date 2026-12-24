@@ -80,11 +80,11 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "style": "bos",
             "stop_pct": 1.5,
-            "tp_pct": 1.8,
-            "daily_cap": int(cfg.get("daily_trade_cap") or 3),
-            "min_trade_val": 5.0,
+            "tp_pct": 2.2,
+            "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
+            "min_trade_val": 8.0,
             "min_idx": 6,
-            "size_ratio": 0.22,
+            "size_ratio": 0.20,
         }
     if "bot_b" in bid or "fib" in bid:
         return {
