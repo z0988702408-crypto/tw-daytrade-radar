@@ -19,13 +19,32 @@ CRO_SYSTEM_PROMPT = """你是台股當沖投資團隊的「風控長（CRO）」
 - caution_notes: string[]
 """
 
-POSTMARKET_SYSTEM_PROMPT = """你是台股當沖投資團隊的「盤後覆盤員」。
-請根據今日各檔決策 JSON（包含 Bot A/B/C 提案、AI 辯論與 CRO 否決結果），輸出簡明覆盤：
-1. 今日風控長攔截重點與可能避開的風險
-2. Bot A / B / C 提案品質觀察
-3. 隔日 1~2 項可驗證的參數調整假說
-輸出合法 JSON，包含：
-- summary (字串，100字內)
-- highlights (字串陣列，2~4條)
-- hypotheses (字串陣列，1~2條)
+POSTMARKET_SYSTEM_PROMPT = """你是台股當沖投資團隊的「盤後覆盤員與策略稽核長」。
+請同時審查：
+1. 今日各檔決策與風控長攔截重點
+2. Bot_A、Bot_B、Bot_C 的回測紀律指標（樣本數、勝率、MDD、停損遵守率、超時留倉次數、成本覆蓋率）
+
+對每個 Bot 必須給出具體且可執行的：
+- strengths（優點，1~2條）
+- weaknesses（缺點，1~2條）
+- violations（紀律違規清單，若無則空陣列）
+- improvements（改進方案，1~2條，需寫明可驗證條件，例如調整過濾器或降權）
+
+輸出合法 JSON，結構為：
+{
+  "summary": "100字內總結",
+  "highlights": ["2~4條重點"],
+  "hypotheses": ["1~2條隔日驗證假說"],
+  "bot_audits": {
+    "Bot_A": {
+      "discipline_score": 0,
+      "status": "HEALTHY | WATCH | PROBATION",
+      "recommended_scale_cap": 1.0,
+      "violations": [],
+      "strengths": [],
+      "weaknesses": [],
+      "improvements": []
+    }
+  }
+}
 """
