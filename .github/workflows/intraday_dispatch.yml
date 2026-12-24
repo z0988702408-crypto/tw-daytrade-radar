@@ -1,0 +1,34 @@
+name: Intraday AI Committee (External Cron)
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_file:
+        description: 'Bot A/B/C 提案 JSON 路徑（選填）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  run-intraday:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run Intraday Pipeline
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python run_pipeline.py --mode intraday --input "${{ inputs.input_file }}"
+      - name: Commit & Push Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/data/latest.json docs/committee.html
+          git diff --staged --quiet || (git commit -m "chore: intraday committee update" && git push)
