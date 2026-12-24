@@ -1,4 +1,4 @@
-name: Intraday Daytrade Scanner (Every 10m)
+name: Intraday Daytrade Scanner (Every 5m)
 
 on:
   workflow_dispatch: {}
@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run 10m intraday scanner
+      - name: Run 5m intraday scanner
         run: python scripts/intraday_scanner.py
 
       - name: Run paper trading bot
@@ -44,7 +44,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: update 10m intraday & paper bot"
+          git commit -m "chore: update 5m intraday & paper bot"
 
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main; then
@@ -60,7 +60,7 @@ jobs:
             git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json 2>/dev/null || true
             git reset --soft origin/main
             git add docs/intraday.json docs/paper_portfolio.json
-            git commit -m "chore: update 10m intraday & paper bot"
+            git commit -m "chore: update 5m intraday & paper bot"
             sleep $((attempt * 2))
           done
 
