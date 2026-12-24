@@ -74,7 +74,7 @@ def load_proposals_from_file(path: Path) -> List[BotProposal]:
 
 
 def load_backtest_records() -> List[dict]:
-    candidates = [BACKTEST_REPORT_PATH, Path("docs/backtest_report.json")]
+    candidates = [BACKTEST_REPORT_PATH, Path("docs/data/backtest_report.json")]
     for p in candidates:
         if not p.exists():
             continue
