@@ -1,0 +1,24 @@
+{
+  "label": "Bot-C 防軋空保守組",
+  "cash": 1000000,
+  "initial_capital": 1000000,
+  "positions": [],
+  "closed_trades": [],
+  "daily_stats": {
+    "2026-12-24": {
+      "realized_pnl": 0.0,
+      "trades": 0,
+      "wins": 0
+    }
+  },
+  "updated_at": "2026-12-24 15:59:32",
+  "summary": {
+    "total_pnl": 0,
+    "return_pct": 0.0,
+    "total_trades": 0,
+    "win_rate": 0.0,
+    "profit_factor": null,
+    "today_pnl": 0.0,
+    "max_drawdown_pct": 0.0
+  }
+}
