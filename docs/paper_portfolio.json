@@ -11,12 +11,14 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-24 14:45:28",
+  "updated_at": "2026-12-24 14:58:37",
   "summary": {
     "total_pnl": 0,
     "return_pct": 0.0,
     "total_trades": 0,
     "win_rate": 0.0,
-    "today_pnl": 0.0
+    "profit_factor": null,
+    "today_pnl": 0.0,
+    "max_drawdown_pct": 0.0
   }
 }
