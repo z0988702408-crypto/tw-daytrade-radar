@@ -53,6 +53,7 @@
     ul { margin: 6px 0; padding-left: 18px; }
     .actions { display: flex; gap: 8px; margin-top: 10px; }
     .review-box { border-left: 4px solid var(--accent); background: rgba(56,189,248,.08); }
+    .audit-item { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(15,23,42,.55); font-size: 0.8rem; }
     .empty { text-align: center; color: var(--muted); padding: 28px 12px; font-size: 0.86rem; }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
@@ -138,12 +139,26 @@
       if (!review) { box.innerHTML = ''; return; }
       const highlights = (review.highlights || []).map(x => `<li>${x}</li>`).join('');
       const hyps = (review.hypotheses || []).map(x => `<li>${x}</li>`).join('');
+      const audits = review.bot_audits || {};
+      const auditHtml = Object.keys(audits).map(k => {
+        const a = audits[k];
+        return `
+          <div class="audit-item">
+            <strong>${k}</strong> · 紀律分 ${a.discipline_score}（${a.status}，上限 ${a.recommended_scale_cap}x）
+            <div>✅ 優點：${(a.strengths || []).join('；') || '-'}</div>
+            <div>⚠️ 缺點：${(a.weaknesses || []).join('；') || '-'}</div>
+            ${(a.violations || []).length ? `<div>🚫 違規：${a.violations.join('；')}</div>` : ''}
+            <div>🔧 改進：${(a.improvements || []).join('；') || '-'}</div>
+          </div>`;
+      }).join('');
+
       box.innerHTML = `
         <div class="card review-box">
           <strong>盤後覆盤摘要</strong>
           <p style="margin:6px 0;font-size:0.86rem;">${review.summary || ''}</p>
           <ul>${highlights}</ul>
           ${hyps ? `<div class="meta">隔日驗證假說：</div><ul>${hyps}</ul>` : ''}
+          ${auditHtml}
         </div>`;
     }
 
