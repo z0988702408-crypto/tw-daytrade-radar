@@ -1,66 +1,21 @@
 {
-  "cash": 985477.42,
+  "cash": 971860.19,
   "initial_capital": 1000000,
   "positions": [
-    {
-      "code": "8039",
-      "name": "台虹",
-      "direction": "short",
-      "strategy": "⚡ BOS 空 0.70-0.79",
-      "entry_price": 116.5,
-      "current_price": 116.5,
-      "stop_loss": 118.25,
-      "target_1": 114.4,
-      "target_2": 112.77,
-      "shares": 2988,
-      "half_closed": false,
-      "unrealized_pnl": -1514.24,
-      "opened_at": "2026-12-24 09:21"
-    },
     {
       "code": "6271",
       "name": "同欣電",
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 204.5,
-      "current_price": 204.5,
+      "current_price": 204.75,
       "stop_loss": 207.57,
       "target_1": 200.82,
       "target_2": 197.96,
       "shares": 1702,
       "half_closed": false,
-      "unrealized_pnl": -1514.06,
+      "unrealized_pnl": -1940.48,
       "opened_at": "2026-12-24 09:21"
-    },
-    {
-      "code": "3443",
-      "name": "創意",
-      "direction": "short",
-      "strategy": "📉 反彈空 0.618",
-      "entry_price": 6200.0,
-      "current_price": 6200.0,
-      "stop_loss": 6200.0,
-      "target_1": 6088.4,
-      "target_2": 6001.6,
-      "shares": 28,
-      "half_closed": true,
-      "unrealized_pnl": 0.0,
-      "opened_at": "2026-12-24 09:31"
-    },
-    {
-      "code": "6669",
-      "name": "緯穎",
-      "direction": "short",
-      "strategy": "📉 反彈空 0.618",
-      "entry_price": 1587.5,
-      "current_price": 1587.5,
-      "stop_loss": 1587.5,
-      "target_1": 1558.92,
-      "target_2": 1536.7,
-      "shares": 108,
-      "half_closed": true,
-      "unrealized_pnl": 0.0,
-      "opened_at": "2026-12-24 09:31"
     },
     {
       "code": "8996",
@@ -68,13 +23,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 1135.0,
-      "current_price": 1135.0,
+      "current_price": 1147.5,
       "stop_loss": 1152.02,
       "target_1": 1114.57,
       "target_2": 1098.68,
       "shares": 303,
       "half_closed": false,
-      "unrealized_pnl": 0.0,
+      "unrealized_pnl": -5291.72,
       "opened_at": "2026-12-24 09:41"
     },
     {
@@ -83,17 +38,56 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 106.5,
-      "current_price": 106.5,
+      "current_price": 105.5,
       "stop_loss": 108.1,
       "target_1": 104.58,
       "target_2": 103.09,
       "shares": 3238,
       "half_closed": false,
-      "unrealized_pnl": 0.0,
+      "unrealized_pnl": 1744.96,
       "opened_at": "2026-12-24 09:41"
     }
   ],
   "closed_trades": [
+    {
+      "date": "2026-12-24",
+      "time": "09:51",
+      "code": "6669",
+      "name": "緯穎",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1587.5,
+      "exit_price": 1597.5,
+      "shares": 108,
+      "pnl": -1828.16,
+      "reason": "移動停損保本"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "09:51",
+      "code": "3443",
+      "name": "創意",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 6200.0,
+      "exit_price": 6352.5,
+      "shares": 28,
+      "pnl": -5034.45,
+      "reason": "移動停損保本"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "09:51",
+      "code": "8039",
+      "name": "台虹",
+      "direction": "short",
+      "strategy": "⚡ BOS 空 0.70-0.79",
+      "entry_price": 116.5,
+      "exit_price": 118.25,
+      "shares": 2988,
+      "pnl": -6754.62,
+      "reason": "1.5%硬停損"
+    },
     {
       "date": "2026-12-24",
       "time": "09:41",
@@ -245,17 +239,17 @@
       "wins": 1
     },
     "2026-12-24": {
-      "realized_pnl": -9273.99,
-      "trades": 8,
+      "realized_pnl": -22891.22,
+      "trades": 11,
       "wins": 4
     }
   },
-  "updated_at": "2026-12-24 09:41:49",
+  "updated_at": "2026-12-24 09:51:14",
   "summary": {
-    "total_pnl": -14522.58,
-    "return_pct": -1.45,
-    "total_trades": 11,
-    "win_rate": 45.5,
-    "today_pnl": -9273.99
+    "total_pnl": -28139.81,
+    "return_pct": -2.81,
+    "total_trades": 14,
+    "win_rate": 35.7,
+    "today_pnl": -22891.22
   }
 }
