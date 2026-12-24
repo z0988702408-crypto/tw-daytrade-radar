@@ -1,0 +1,32 @@
+name: Premarket AI Committee
+
+on:
+  schedule:
+    # 台灣時間 08:20 (UTC 00:20) 週一至週五
+    - cron: '20 0 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-premarket:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run Premarket Pipeline
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python run_pipeline.py --mode premarket
+      - name: Commit & Push Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/data/latest.json docs/committee.html
+          git diff --staged --quiet || (git commit -m "chore: premarket committee update" && git push)
