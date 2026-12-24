@@ -1,7 +1,98 @@
 {
   "cash": 994751.41,
   "initial_capital": 1000000,
-  "positions": [],
+  "positions": [
+    {
+      "code": "8039",
+      "name": "台虹",
+      "direction": "short",
+      "strategy": "⚡ BOS 空 0.70-0.79",
+      "entry_price": 116.5,
+      "current_price": 116.5,
+      "stop_loss": 118.25,
+      "target_1": 114.4,
+      "target_2": 112.77,
+      "shares": 2988,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    },
+    {
+      "code": "8996",
+      "name": "高力",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1135.0,
+      "current_price": 1135.0,
+      "stop_loss": 1152.02,
+      "target_1": 1114.57,
+      "target_2": 1098.68,
+      "shares": 306,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    },
+    {
+      "code": "3443",
+      "name": "創意",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 6030.0,
+      "current_price": 6030.0,
+      "stop_loss": 6120.45,
+      "target_1": 5921.46,
+      "target_2": 5837.04,
+      "shares": 57,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    },
+    {
+      "code": "4916",
+      "name": "事欣科",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 106.5,
+      "current_price": 106.5,
+      "stop_loss": 108.1,
+      "target_1": 104.58,
+      "target_2": 103.09,
+      "shares": 3269,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    },
+    {
+      "code": "6271",
+      "name": "同欣電",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 204.5,
+      "current_price": 204.5,
+      "stop_loss": 207.57,
+      "target_1": 200.82,
+      "target_2": 197.96,
+      "shares": 1702,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    },
+    {
+      "code": "6669",
+      "name": "緯穎",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1545.0,
+      "current_price": 1545.0,
+      "stop_loss": 1568.17,
+      "target_1": 1517.19,
+      "target_2": 1495.56,
+      "shares": 225,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:21"
+    }
+  ],
   "closed_trades": [
     {
       "date": "2026-12-23",
@@ -55,7 +146,7 @@
       "wins": 0
     }
   },
-  "updated_at": "2026-12-24 09:10:28",
+  "updated_at": "2026-12-24 09:21:39",
   "summary": {
     "total_pnl": -5248.59,
     "return_pct": -0.52,
