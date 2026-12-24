@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 22:55:22",
+  "generated_at": "2026-12-24 23:09:45",
   "cost_round_trip_pct": 0.43499999999999994,
   "symbols_count": 40,
   "offset": 0,
@@ -10,15 +10,15 @@
       "days_tested": 22,
       "total_trades": 30,
       "win_rate": 53.3,
-      "total_pnl": -19126.21,
+      "total_pnl": -19128.37,
       "return_pct": -1.91,
       "profit_factor": 0.6,
       "max_drawdown_pct": 3.78,
       "skip_reasons": {
         "price_cap": 22,
         "daily_trade_cap": 22,
-        "counter_trend_blocked": 1266,
-        "below_threshold": 821
+        "counter_trend_blocked": 1271,
+        "below_threshold": 815
       }
     },
     {
@@ -27,14 +27,14 @@
       "days_tested": 22,
       "total_trades": 61,
       "win_rate": 60.7,
-      "total_pnl": -24302.69,
+      "total_pnl": -24299.99,
       "return_pct": -2.43,
       "profit_factor": 0.7,
       "max_drawdown_pct": 4.71,
       "skip_reasons": {
         "price_cap": 27,
-        "below_threshold": 1344,
-        "counter_trend_blocked": 1604,
+        "below_threshold": 1341,
+        "counter_trend_blocked": 1606,
         "daily_trade_cap": 22
       }
     },
@@ -44,14 +44,14 @@
       "days_tested": 22,
       "total_trades": 61,
       "win_rate": 55.7,
-      "total_pnl": -38645.53,
-      "return_pct": -3.86,
+      "total_pnl": -38484.08,
+      "return_pct": -3.85,
       "profit_factor": 0.59,
       "max_drawdown_pct": 5.14,
       "skip_reasons": {
         "price_cap": 32,
-        "counter_trend_blocked": 2075,
-        "below_threshold": 1435,
+        "counter_trend_blocked": 2078,
+        "below_threshold": 1432,
         "daily_trade_cap": 22
       }
     }
