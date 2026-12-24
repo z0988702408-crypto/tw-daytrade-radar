@@ -4,9 +4,9 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 
 TZ_TW = timezone(timedelta(hours=8))
-PORTFOLIO_PATH = "docs/paper_portfolio.json"
-INTRADAY_PATH = "docs/intraday.json"
-OUT_PATH = "docs/post_market.json"
+PORTFOLIO_PATH = "docs/data/paper_portfolio.json"
+INTRADAY_PATH = "docs/data/intraday.json"
+OUT_PATH = "docs/data/post_market.json"
 
 
 def load_json(path, default):
