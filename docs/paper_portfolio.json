@@ -1,5 +1,5 @@
 {
-  "cash": 971860.19,
+  "cash": 962772.73,
   "initial_capital": 1000000,
   "positions": [
     {
@@ -8,29 +8,14 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 204.5,
-      "current_price": 203.25,
+      "current_price": 205.0,
       "stop_loss": 207.57,
       "target_1": 200.82,
       "target_2": 197.96,
       "shares": 1702,
       "half_closed": false,
-      "unrealized_pnl": 618.07,
+      "unrealized_pnl": -2366.91,
       "opened_at": "2026-12-24 09:21"
-    },
-    {
-      "code": "8996",
-      "name": "高力",
-      "direction": "short",
-      "strategy": "📉 反彈空 0.618",
-      "entry_price": 1135.0,
-      "current_price": 1147.5,
-      "stop_loss": 1152.02,
-      "target_1": 1114.57,
-      "target_2": 1098.68,
-      "shares": 303,
-      "half_closed": false,
-      "unrealized_pnl": -5291.72,
-      "opened_at": "2026-12-24 09:41"
     },
     {
       "code": "4916",
@@ -38,17 +23,30 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 106.5,
-      "current_price": 105.75,
+      "current_price": 106.5,
       "stop_loss": 108.1,
       "target_1": 104.58,
       "target_2": 103.09,
       "shares": 3238,
       "half_closed": false,
-      "unrealized_pnl": 933.7,
+      "unrealized_pnl": -1500.08,
       "opened_at": "2026-12-24 09:41"
     }
   ],
   "closed_trades": [
+    {
+      "date": "2026-12-24",
+      "time": "10:51",
+      "code": "8996",
+      "name": "高力",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1135.0,
+      "exit_price": 1160.0,
+      "shares": 303,
+      "pnl": -9087.46,
+      "reason": "1.5%硬停損"
+    },
     {
       "date": "2026-12-24",
       "time": "09:51",
@@ -239,17 +237,17 @@
       "wins": 1
     },
     "2026-12-24": {
-      "realized_pnl": -22891.22,
-      "trades": 11,
+      "realized_pnl": -31978.68,
+      "trades": 12,
       "wins": 4
     }
   },
-  "updated_at": "2026-12-24 10:46:50",
+  "updated_at": "2026-12-24 10:51:01",
   "summary": {
-    "total_pnl": -28139.81,
-    "return_pct": -2.81,
-    "total_trades": 14,
-    "win_rate": 35.7,
-    "today_pnl": -22891.22
+    "total_pnl": -37227.27,
+    "return_pct": -3.72,
+    "total_trades": 15,
+    "win_rate": 33.3,
+    "today_pnl": -31978.68
   }
 }
