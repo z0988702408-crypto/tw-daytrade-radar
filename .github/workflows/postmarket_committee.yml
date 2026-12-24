@@ -2,9 +2,9 @@ name: Postmarket AI Committee
 
 on:
   schedule:
-    # 台灣時間 14:35 (UTC 06:35) 週一至週五，避開原本 post_market.yml
+    # 台灣時間 14:35 (UTC 06:35) 週一至週五
     - cron: '35 6 * * 1-5'
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -13,20 +13,40 @@ jobs:
   run-postmarket-committee:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
       - name: Run Postmarket Committee
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
         run: python run_pipeline.py --mode postmarket
+
       - name: Commit & Push Snapshot
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
           git add data/ docs/data/latest.json
-          git diff --staged --quiet || (git commit -m "chore: postmarket committee review" && git push)
+          if git diff --staged --quiet; then
+            echo "No staged changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: postmarket committee review"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 2))
+          done
+          exit 1
