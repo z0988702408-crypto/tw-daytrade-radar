@@ -5,7 +5,7 @@ import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -80,7 +80,9 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "style": "bos",
             "stop_pct": 1.3,
-            "tp_pct": 2.2,
+            "tp_pct": 1.8,
+            "trail_trigger_pct": 1.2,
+            "trail_lock_pct": 0.2,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
             "min_trade_val": 8.0,
             "min_idx": 8,
@@ -90,7 +92,9 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "style": "fib",
             "stop_pct": 1.2,
-            "tp_pct": 2.2,
+            "tp_pct": 2.4,
+            "trail_trigger_pct": 0.0,
+            "trail_lock_pct": 0.0,
             "daily_cap": int(cfg.get("daily_trade_cap") or 2),
             "min_trade_val": 5.0,
             "min_idx": 4,
@@ -98,8 +102,10 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         }
     return {
         "style": "guard",
-        "stop_pct": 1.0,
-        "tp_pct": 1.5,
+        "stop_pct": 1.2,
+        "tp_pct": 1.8,
+        "trail_trigger_pct": 0.0,
+        "trail_lock_pct": 0.0,
         "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
         "min_trade_val": 8.0,
         "min_idx": 6,
@@ -132,7 +138,7 @@ class TradeCommitteeGate:
     ) -> Tuple[str, float, str]:
         if trade_val < 5.0:
             return "VETO", 0.0, "流動性不足"
-        if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.6:
+        if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.8:
             return "VETO", 0.0, "保守組防軋空攔截"
         if side == "long" and not bos_ok and pct_from_open < 0.8:
             return "VETO", 0.0, "做多缺 15m BOS 確認"
@@ -251,19 +257,17 @@ def match_bot_signal(
         if abs(dist_618) > 1.5:
             return None, "fib_too_far"
         bias = str(stock.get("fib_bias") or "").lower()
-        if 0.3 <= pct_from_open <= 1.3 and c >= or_low:
-            if bias == "bear":
-                return None, "fib_bias_mismatch"
+        if bias not in ("bull", "bear"):
+            return None, "fib_bias_neutral"
+        if bias == "bull" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
             return "long", "fib_long"
-        if -1.3 <= pct_from_open <= -0.3 and c <= or_high:
-            if bias == "bull":
-                return None, "fib_bias_mismatch"
+        if bias == "bear" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
             return "short", "fib_short"
-        return None, "fib_wait"
+        return None, "fib_bias_mismatch"
 
-    if c > or_high and 0.6 <= pct_from_open <= 1.8:
+    if c > or_high and pct_from_open >= 0.8:
         return "long", "guard_long"
-    if c < or_low and -1.8 <= pct_from_open <= -0.6:
+    if c < or_low and pct_from_open <= -0.8:
         return "short", "guard_short"
     return None, "guard_wait"
 
@@ -274,23 +278,43 @@ def resolve_exit_price(
     future_bars: List[Tuple[str, float, float, float, float]],
     stop_pct: float,
     tp_pct: float,
+    trail_trigger_pct: float = 0.0,
+    trail_lock_pct: float = 0.0,
 ) -> float:
     if side == "long":
         sl_px = entry_px * (1.0 - stop_pct / 100.0)
         tp_px = entry_px * (1.0 + tp_pct / 100.0)
+        trigger_px = entry_px * (1.0 + trail_trigger_pct / 100.0) if trail_trigger_pct > 0 else None
+        lock_px = entry_px * (1.0 + trail_lock_pct / 100.0)
+        trailing_active = False
+
         for _, _, h, l, _ in future_bars:
+            if trigger_px is not None and h >= trigger_px:
+                trailing_active = True
+                sl_px = max(sl_px, lock_px)
             if l <= sl_px:
                 return sl_px
             if h >= tp_px:
                 return tp_px
+            if trailing_active and l <= lock_px:
+                return lock_px
     else:
         sl_px = entry_px * (1.0 + stop_pct / 100.0)
         tp_px = entry_px * (1.0 - tp_pct / 100.0)
+        trigger_px = entry_px * (1.0 - trail_trigger_pct / 100.0) if trail_trigger_pct > 0 else None
+        lock_px = entry_px * (1.0 - trail_lock_pct / 100.0)
+        trailing_active = False
+
         for _, _, h, l, _ in future_bars:
+            if trigger_px is not None and l <= trigger_px:
+                trailing_active = True
+                sl_px = min(sl_px, lock_px)
             if h >= sl_px:
                 return sl_px
             if l <= tp_px:
                 return tp_px
+            if trailing_active and h >= lock_px:
+                return lock_px
     return future_bars[-1][4] if future_bars else entry_px
 
 
@@ -319,6 +343,8 @@ def simulate_bot_on_bars(
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
     stop_pct = float(profile["stop_pct"])
     tp_pct = float(profile["tp_pct"])
+    trail_trigger_pct = float(profile.get("trail_trigger_pct") or 0.0)
+    trail_lock_pct = float(profile.get("trail_lock_pct") or 0.0)
     daily_cap = int(profile["daily_cap"])
     price_cap = float(cfg.get("max_price") or 999999.0)
     min_trade_val = float(profile["min_trade_val"])
@@ -373,7 +399,15 @@ def simulate_bot_on_bars(
                     continue
 
                 qty = max(1, int((cash * size_ratio * size_mult) // max(c, 1.0)))
-                exit_px = resolve_exit_price(side, c, bars[idx + 1 :], stop_pct, tp_pct)
+                exit_px = resolve_exit_price(
+                    side,
+                    c,
+                    bars[idx + 1 :],
+                    stop_pct,
+                    tp_pct,
+                    trail_trigger_pct=trail_trigger_pct,
+                    trail_lock_pct=trail_lock_pct,
+                )
 
                 pnl = _calc_trade_pnl(side, c, exit_px, qty)
                 cash += pnl
