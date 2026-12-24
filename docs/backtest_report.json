@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 21:29:58",
+  "generated_at": "2026-12-24 22:51:57",
   "cost_round_trip_pct": 0.43499999999999994,
   "symbols_count": 40,
   "offset": 0,
@@ -33,8 +33,8 @@
       "max_drawdown_pct": 2.97,
       "skip_reasons": {
         "daily_trade_cap": 22,
-        "counter_trend_blocked": 1610,
-        "below_threshold": 1061,
+        "counter_trend_blocked": 1605,
+        "below_threshold": 1066,
         "price_cap": 15
       }
     },
@@ -44,9 +44,9 @@
       "days_tested": 22,
       "total_trades": 60,
       "win_rate": 56.7,
-      "total_pnl": -54889.24,
-      "return_pct": -5.49,
-      "profit_factor": 0.49,
+      "total_pnl": -55047.89,
+      "return_pct": -5.5,
+      "profit_factor": 0.48,
       "max_drawdown_pct": 6.21,
       "skip_reasons": {
         "counter_trend_blocked": 2306,
