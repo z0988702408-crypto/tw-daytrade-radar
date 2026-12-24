@@ -237,14 +237,15 @@
       }
     }
 
-    async function tryJson(path) {
-      try {
-        const res = await fetch(`${path}?t=${Date.now()}`);
-        if (!res.ok) return null;
-        return await res.json();
-      } catch {
-        return null;
+    async function tryJson(filename) {
+      const candidates = [`./data/${filename}`, `./${filename}`];
+      for (const path of candidates) {
+        try {
+          const res = await fetch(`${path}?t=${Date.now()}`);
+          if (res.ok) return { data: await res.json(), path };
+        } catch {}
       }
+      return null;
     }
 
     function normalizeBotName(raw) {
@@ -257,28 +258,30 @@
 
     async function loadAll() {
       syncActionsLink();
-      const [paperBots, portfolio, backtest] = await Promise.all([
-        tryJson('./data/paper_bots.json'),
-        tryJson('./data/paper_portfolio.json'),
-        tryJson('./data/backtest_report.json')
+      const [paperBotsRes, portfolioRes, backtestRes] = await Promise.all([
+        tryJson('paper_bots.json'),
+        tryJson('paper_portfolio.json'),
+        tryJson('backtest_report.json')
       ]);
-      renderBots(paperBots, portfolio);
-      renderBacktest(backtest);
+      renderBots(paperBotsRes, portfolioRes);
+      renderBacktest(backtestRes);
     }
 
-    function renderBots(paperBots, portfolio) {
+    function renderBots(paperBotsRes, portfolioRes) {
       const metaEl = document.getElementById('meta');
       const box = document.getElementById('botsBox');
-      const source = paperBots || portfolio;
+      const active = paperBotsRes || portfolioRes;
 
-      if (!source) {
+      if (!active) {
         metaEl.textContent = '尚未偵測到 paper_bots.json / paper_portfolio.json';
         box.innerHTML = '<div class="card meta">目前沒有即時模擬快照；可按上方「▶ 執行回測」觸發工作流產生報告。</div>';
         return;
       }
 
+      const source = active.data;
+      const portfolio = portfolioRes ? portfolioRes.data : null;
       const updated = source.updated_at || portfolio?.updated_at || '-';
-      metaEl.textContent = `更新：${String(updated).replace('T', ' ')}`;
+      metaEl.textContent = `來源：${active.path} · 更新：${String(updated).replace('T', ' ')}`;
 
       let bots = Array.isArray(source) ? source : (source.bots || source.items || []);
       if (!bots.length && portfolio && typeof portfolio === 'object') {
@@ -321,18 +324,19 @@
       renderBacktestList();
     }
 
-    function renderBacktest(backtest) {
+    function renderBacktest(backtestRes) {
       const btMeta = document.getElementById('btMeta');
       const box = document.getElementById('backtestBox');
 
-      if (!backtest) {
+      if (!backtestRes) {
         btMeta.textContent = '無 backtest_report.json';
-        box.innerHTML = '<div class="card meta">尚未找到 docs/data/backtest_report.json，可按上方「▶ 執行回測」或直接到 Actions 手動執行。</div>';
+        box.innerHTML = '<div class="card meta">尚未找到 backtest_report.json，可按上方「▶ 執行回測」或直接到 Actions 手動執行。</div>';
         return;
       }
 
+      const backtest = backtestRes.data;
       const updated = backtest.updated_at || backtest.generated_at || '-';
-      btMeta.textContent = `更新：${String(updated).replace('T', ' ')}`;
+      btMeta.textContent = `${backtestRes.path} · 更新：${String(updated).replace('T', ' ')}`;
 
       const rawList = Array.isArray(backtest)
         ? backtest
