@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 15:59:32",
+  "updated_at": "2026-12-24 23:02:25",
   "bots": {
     "bot_a_bos": {
       "label": "Bot-A 順勢結構",
@@ -14,7 +14,7 @@
           "wins": 0
         }
       },
-      "updated_at": "2026-12-24 15:59:32",
+      "updated_at": "2026-12-24 23:02:25",
       "summary": {
         "total_pnl": 0,
         "return_pct": 0.0,
@@ -38,7 +38,7 @@
           "wins": 0
         }
       },
-      "updated_at": "2026-12-24 15:59:32",
+      "updated_at": "2026-12-24 23:02:25",
       "summary": {
         "total_pnl": 0,
         "return_pct": 0.0,
@@ -62,7 +62,7 @@
           "wins": 0
         }
       },
-      "updated_at": "2026-12-24 15:59:32",
+      "updated_at": "2026-12-24 23:02:25",
       "summary": {
         "total_pnl": 0,
         "return_pct": 0.0,
