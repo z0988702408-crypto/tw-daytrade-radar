@@ -5,18 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI 機器人排行榜與歷史回測</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; }
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; --btn:#238636; --btn2:#21262d; }
     * { box-sizing:border-box; }
     body {
-      margin:0; padding:16px 12px 32px;
+      margin:0; padding:16px 12px 36px;
       padding-top:max(16px, env(safe-area-inset-top));
       background:var(--bg); color:var(--text);
       font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
     }
-    header { display:flex; justify-content:space-between; align-items:center; padding:4px 2px 10px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 2px 10px; flex-wrap:wrap; }
     h1 { margin:0; font-size:19px; }
-    a { color:var(--accent); text-decoration:none; font-size:13px; font-weight:600; margin-left:10px; }
-    .meta { font-size:12px; color:var(--muted); margin:0 2px 12px; }
+    .nav a { color:var(--accent); text-decoration:none; font-size:13px; font-weight:600; margin-left:10px; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:0 2px 10px; }
+    button, .link-btn {
+      border:1px solid var(--border); border-radius:10px; padding:9px 12px;
+      font-size:13px; font-weight:600; color:var(--text); background:var(--btn2);
+      cursor:pointer; text-decoration:none; display:inline-flex; align-items:center;
+    }
+    button.primary { background:var(--btn); border-color:#2ea043; color:#fff; }
+    button:disabled { opacity:0.55; cursor:not-allowed; }
+    .token-box {
+      display:none; background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:10px; margin:0 2px 12px; font-size:12px;
+    }
+    .token-box.show { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .token-box input {
+      flex:1; min-width:200px; padding:8px 10px; border-radius:8px;
+      border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;
+    }
+    .meta { font-size:12px; color:var(--muted); margin:0 2px 12px; line-height:1.5; }
     h2 { font-size:15px; margin:16px 2px 8px; color:var(--accent); }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
     .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
@@ -28,11 +45,25 @@
 <body>
   <header>
     <h1>AI 機器人排行榜</h1>
-    <div>
+    <div class="nav">
       <a href="./bot.html">單一機器人</a>
       <a href="./intraday.html">盤中雷達</a>
     </div>
   </header>
+
+  <div class="toolbar">
+    <button class="primary" id="btnBacktest" onclick="triggerBacktest()">▶ 執行歷史回測</button>
+    <button onclick="reloadAll()">↻ 重新整理</button>
+    <button onclick="toggleTokenBox()">🔑 Token 設定</button>
+    <a class="link-btn" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions/workflows/backtest.yml" target="_blank" rel="noopener">Actions 頁</a>
+  </div>
+
+  <div class="token-box" id="tokenBox">
+    <input type="password" id="ghTokenInput" placeholder="貼上 GitHub Fine-grained PAT（需 Actions: Read and write）" />
+    <button onclick="saveToken()">儲存</button>
+    <button onclick="clearToken()">清除</button>
+  </div>
+
   <div class="meta" id="meta">載入中...</div>
 
   <h2>即時模擬排行（含 0.435% 成本）</h2>
@@ -42,57 +73,153 @@
   <div id="backtestRank"></div>
 
   <script>
+    const OWNER = "z0988702408-crypto";
+    const REPO = "tw-daytrade-radar";
+    const WORKFLOW_FILE = "backtest.yml";
+    const TOKEN_KEY = "tw_radar_gh_pat";
+
     function fmtMoney(v) {
-      if (v === null || v === undefined) return '-';
-      return `${v > 0 ? '+' : ''}${Number(v).toLocaleString()} 元`;
+      if (v === null || v === undefined) return "-";
+      return `${v > 0 ? "+" : ""}${Number(v).toLocaleString()} 元`;
+    }
+
+    function toggleTokenBox() {
+      const box = document.getElementById("tokenBox");
+      box.classList.toggle("show");
+      document.getElementById("ghTokenInput").value = localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function saveToken() {
+      const val = document.getElementById("ghTokenInput").value.trim();
+      if (!val) return;
+      localStorage.setItem(TOKEN_KEY, val);
+      document.getElementById("tokenBox").classList.remove("show");
+      setStatus("已儲存 GitHub Token（僅存於本機瀏覽器）。");
+    }
+
+    function clearToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById("ghTokenInput").value = "";
+      setStatus("已清除 GitHub Token。");
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("meta");
+      const base = el.dataset.baseMeta || "";
+      el.textContent = base ? `${base} ｜ ${msg}` : msg;
+    }
+
+    async function triggerBacktest() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        document.getElementById("tokenBox").classList.add("show");
+        setStatus("尚未設定 Token：可先貼上 PAT 再按回測，或直接點右邊「Actions 頁」手動執行。");
+        return;
+      }
+
+      const btn = document.getElementById("btnBacktest");
+      btn.disabled = true;
+      const beforeGen = document.getElementById("backtestRank").dataset.generatedAt || "";
+      setStatus("正在觸發 Backtest Multi Bots...");
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main" })
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error(`GitHub API ${res.status}`);
+        }
+
+        setStatus("已送出回測任務，每 12 秒自動檢查新報告（約 1～2 分鐘）...");
+        let attempts = 0;
+        const timer = setInterval(async () => {
+          attempts += 1;
+          const updated = await loadBacktest(true);
+          if (updated && updated !== beforeGen) {
+            clearInterval(timer);
+            btn.disabled = false;
+            setStatus(`回測完成（${updated}）！`);
+          } else if (attempts >= 20) {
+            clearInterval(timer);
+            btn.disabled = false;
+            setStatus("仍在執行中，請稍後按「重新整理」。");
+          }
+        }, 12000);
+      } catch (err) {
+        btn.disabled = false;
+        setStatus(`觸發失敗（${err.message}），請檢查 Token 權限或改用「Actions 頁」。`);
+      }
     }
 
     async function loadLive() {
       try {
-        const res = await fetch('./paper_bots.json?t=' + Date.now());
+        const res = await fetch("./paper_bots.json?t=" + Date.now());
         const d = await res.json();
         const bots = Object.entries(d.bots || {}).map(([id, v]) => ({ id, label: v.label || id, ...(v.summary || {}) }));
         bots.sort((a, b) => (b.total_pnl || 0) - (a.total_pnl || 0));
-        document.getElementById('meta').textContent = `即時更新：${d.updated_at || '已清空，等待下一輪'}`;
-        document.getElementById('liveRank').innerHTML = bots.length ? bots.map((b, i) => `
+        const baseMeta = `即時更新：${d.updated_at || "已清空，等待下一輪"}`;
+        const metaEl = document.getElementById("meta");
+        metaEl.dataset.baseMeta = baseMeta;
+        metaEl.textContent = baseMeta;
+
+        document.getElementById("liveRank").innerHTML = bots.length ? bots.map((b, i) => `
           <div class="card">
             <div class="row">
               <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
-              <b class="${(b.total_pnl || 0) >= 0 ? 'up' : 'down'}">${fmtMoney(b.total_pnl || 0)}</b>
+              <b class="${(b.total_pnl || 0) >= 0 ? "up" : "down"}">${fmtMoney(b.total_pnl || 0)}</b>
             </div>
             <div class="sub">
-              報酬 ${b.return_pct ?? 0}% ｜ 勝率 ${b.win_rate ?? 0}% ｜ 盈虧比 ${b.profit_factor ?? '-'} ｜ 最大回撤 ${b.max_drawdown_pct ?? 0}% ｜ 交易 ${b.total_trades ?? 0} 筆
+              報酬 ${b.return_pct ?? 0}% ｜ 勝率 ${b.win_rate ?? 0}% ｜ 盈虧比 ${b.profit_factor ?? "-"} ｜ 最大回撤 ${b.max_drawdown_pct ?? 0}% ｜ 交易 ${b.total_trades ?? 0} 筆
             </div>
           </div>
-        `).join('') : '<div class="meta">尚無即時機器人紀錄。</div>';
+        `).join("") : '<div class="meta">尚無即時機器人紀錄。</div>';
       } catch {
-        document.getElementById('liveRank').innerHTML = '<div class="meta">尚未產生 paper_bots.json。</div>';
+        document.getElementById("liveRank").innerHTML = '<div class="meta">尚未產生 paper_bots.json。</div>';
       }
     }
 
-    async function loadBacktest() {
+    async function loadBacktest(returnGen = false) {
+      const box = document.getElementById("backtestRank");
       try {
-        const res = await fetch('./backtest_report.json?t=' + Date.now());
+        const res = await fetch("./backtest_report.json?t=" + Date.now());
         const d = await res.json();
         const list = d.leaderboard || [];
-        document.getElementById('backtestRank').innerHTML = list.length ? list.map((b, i) => `
+        box.dataset.generatedAt = d.generated_at || "";
+
+        box.innerHTML = list.length ? list.map((b, i) => `
           <div class="card">
             <div class="row">
               <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
-              <b class="${(b.total_pnl || 0) >= 0 ? 'up' : 'down'}">${fmtMoney(b.total_pnl || 0)}</b>
+              <b class="${(b.total_pnl || 0) >= 0 ? "up" : "down"}">${fmtMoney(b.total_pnl || 0)}</b>
             </div>
             <div class="sub">
-              回測樣本 ${d.symbols_count} 檔 / ${b.days_tested} 天 ｜ 勝率 ${b.win_rate}% ｜ 盈虧比 ${b.profit_factor ?? '-'} ｜ 最大回撤 ${b.max_drawdown_pct}% ｜ 交易 ${b.total_trades} 筆
+              回測樣本 ${d.symbols_count} 檔 / ${b.days_tested} 天 ｜ 勝率 ${b.win_rate}% ｜ 盈虧比 ${b.profit_factor ?? "-"} ｜ 最大回撤 ${b.max_drawdown_pct}% ｜ 交易 ${b.total_trades} 筆
             </div>
           </div>
-        `).join('') : '<div class="meta">尚無回測報告。</div>';
+        `).join("") : '<div class="meta">尚無回測報告。</div>';
+        return returnGen ? (d.generated_at || "") : true;
       } catch {
-        document.getElementById('backtestRank').innerHTML = '<div class="meta">尚未產生 backtest_report.json（可執行 scripts/backtest_bots.py 產出）。</div>';
+        box.innerHTML = '<div class="meta">尚未產生 backtest_report.json（可點上方「執行歷史回測」或「Actions 頁」產出）。</div>';
+        return returnGen ? "" : false;
       }
     }
 
-    loadLive();
-    loadBacktest();
+    async function reloadAll() {
+      await loadLive();
+      await loadBacktest();
+    }
+
+    reloadAll();
   </script>
 </body>
 </html>
