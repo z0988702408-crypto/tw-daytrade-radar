@@ -1,21 +1,25 @@
 {
-  "date": null,
-  "generated_at": null,
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24 15:42:51",
   "trade_count": 0,
   "win_count": 0,
   "loss_count": 0,
-  "win_rate": 0,
+  "win_rate": 0.0,
   "realized_pnl": 0,
   "unrealized_pnl": 0,
-  "daily_stats_pnl": 0,
-  "avg_win": 0,
-  "avg_loss": 0,
+  "daily_stats_pnl": 0.0,
+  "avg_win": 0.0,
+  "avg_loss": 0.0,
   "profit_factor": null,
   "best_trade": null,
   "worst_trade": null,
   "exit_reasons": {},
   "by_direction": {},
   "open_positions_count": 0,
-  "intraday_signal_counts": {},
-  "notes": ["已清空先前機器人紀錄，等待下一輪盤中或盤後統整產出。"]
+  "intraday_signal_counts": {
+    "WATCH": 80
+  },
+  "notes": [
+    "今日尚無已平倉紀錄（可能為休市、未觸發訊號或尚未執行）。"
+  ]
 }
