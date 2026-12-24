@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
@@ -80,9 +81,9 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         return {
             "style": "bos",
             "stop_pct": 1.3,
-            "tp_pct": 1.8,
-            "trail_trigger_pct": 1.2,
-            "trail_lock_pct": 0.2,
+            "tp_pct": 2.2,
+            "trail_trigger_pct": 0.0,
+            "trail_lock_pct": 0.0,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
             "min_trade_val": 8.0,
             "min_idx": 8,
@@ -118,12 +119,18 @@ class TradeCommitteeGate:
         self.mode = mode
         self.max_evals = max_evals
         self.eval_count = 0
+        self.gate_checks = 0
         self.cache: Dict[str, Tuple[str, float, str]] = {}
         self.stats = Counter()
         self.engine = (
             CommitteeEngine()
             if (CommitteeEngine is not None and mode in ("llm", "hybrid"))
             else None
+        )
+        self.llm_configured = bool(
+            os.getenv("LLM_API_KEY", "").strip()
+            and os.getenv("LLM_BASE_URL", "").strip()
+            and os.getenv("LLM_MODEL", "").strip()
         )
 
     def _cache_key(
@@ -175,21 +182,26 @@ class TradeCommitteeGate:
         pct_from_open: float,
         bos_ok: bool,
     ) -> Tuple[str, float, str]:
+        self.gate_checks += 1
         code = str(stock.get("code") or "")
         trade_val = float(stock.get("trade_val") or 0.0)
         key = self._cache_key(code, bot_id, side, pct_from_open, bos_ok)
 
         if key in self.cache:
             self.stats["cache_hits"] += 1
-            return self.cache[key]
+            res = self.cache[key]
+            self.stats[f"verdict_{res[0]}"] += 1
+            return res
 
         rule_v, rule_mult, rule_reason = self._rule_verdict(
             bot_id, side, pct_from_open, bos_ok, trade_val
         )
 
         if self.mode == "rule" or self.engine is None or BotProposal is None:
+            self.stats["rule_only"] += 1
             res = (rule_v, rule_mult, rule_reason)
         elif self.mode == "hybrid" and rule_v == "VETO":
+            self.stats["rule_veto_short_circuit"] += 1
             res = (rule_v, rule_mult, rule_reason)
         elif self.eval_count >= self.max_evals:
             self.stats["fallback_rule_cap"] += 1
@@ -215,6 +227,7 @@ class TradeCommitteeGate:
                 )
                 decision = self.engine.evaluate_group(run_id, [proposal])
                 v, mult, reason = self._extract_verdict(decision)
+                self.stats["engine_evals"] += 1
                 res = (v, mult, reason)
             except Exception as e:
                 self.stats["llm_errors"] += 1
@@ -484,6 +497,15 @@ def main() -> None:
         "offset": args.offset,
         "committee_gated": True,
         "committee_mode": args.committee_mode,
+        "committee_audit": {
+            "gate_checks": gate.gate_checks,
+            "engine_evals": gate.eval_count,
+            "max_evals": gate.max_evals,
+            "cache_entries": len(gate.cache),
+            "llm_configured": gate.llm_configured,
+            "fallback_rule_cap": int(gate.stats.get("fallback_rule_cap", 0)),
+            "rule_veto_short_circuit": int(gate.stats.get("rule_veto_short_circuit", 0)),
+        },
         "committee_stats": dict(gate.stats),
         "leaderboard": leaderboard,
     }
