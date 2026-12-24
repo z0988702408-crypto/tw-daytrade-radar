@@ -1,57 +1,57 @@
 {
-  "generated_at": "2026-12-24 22:51:57",
+  "generated_at": "2026-12-24 22:55:22",
   "cost_round_trip_pct": 0.43499999999999994,
   "symbols_count": 40,
   "offset": 0,
   "leaderboard": [
     {
-      "bot_id": "bot_a_bos",
-      "label": "Bot-A 順勢結構",
-      "days_tested": 22,
-      "total_trades": 63,
-      "win_rate": 63.5,
-      "total_pnl": -13578.64,
-      "return_pct": -1.36,
-      "profit_factor": 0.85,
-      "max_drawdown_pct": 3.62,
-      "skip_reasons": {
-        "price_cap": 25,
-        "counter_trend_blocked": 1827,
-        "daily_trade_cap": 22,
-        "below_threshold": 1433
-      }
-    },
-    {
       "bot_id": "bot_c_guard",
       "label": "Bot-C 防軋空保守組",
       "days_tested": 22,
-      "total_trades": 32,
-      "win_rate": 59.4,
-      "total_pnl": -13793.18,
-      "return_pct": -1.38,
-      "profit_factor": 0.69,
-      "max_drawdown_pct": 2.97,
+      "total_trades": 30,
+      "win_rate": 53.3,
+      "total_pnl": -19126.21,
+      "return_pct": -1.91,
+      "profit_factor": 0.6,
+      "max_drawdown_pct": 3.78,
       "skip_reasons": {
+        "price_cap": 22,
         "daily_trade_cap": 22,
-        "counter_trend_blocked": 1605,
-        "below_threshold": 1066,
-        "price_cap": 15
+        "counter_trend_blocked": 1266,
+        "below_threshold": 821
+      }
+    },
+    {
+      "bot_id": "bot_a_bos",
+      "label": "Bot-A 順勢結構",
+      "days_tested": 22,
+      "total_trades": 61,
+      "win_rate": 60.7,
+      "total_pnl": -24302.69,
+      "return_pct": -2.43,
+      "profit_factor": 0.7,
+      "max_drawdown_pct": 4.71,
+      "skip_reasons": {
+        "price_cap": 27,
+        "below_threshold": 1344,
+        "counter_trend_blocked": 1604,
+        "daily_trade_cap": 22
       }
     },
     {
       "bot_id": "bot_b_fib",
       "label": "Bot-B 斐波那契黃金區",
       "days_tested": 22,
-      "total_trades": 60,
-      "win_rate": 56.7,
-      "total_pnl": -55047.89,
-      "return_pct": -5.5,
-      "profit_factor": 0.48,
-      "max_drawdown_pct": 6.21,
+      "total_trades": 61,
+      "win_rate": 55.7,
+      "total_pnl": -38645.53,
+      "return_pct": -3.86,
+      "profit_factor": 0.59,
+      "max_drawdown_pct": 5.14,
       "skip_reasons": {
-        "counter_trend_blocked": 2306,
-        "price_cap": 29,
-        "below_threshold": 1442,
+        "price_cap": 32,
+        "counter_trend_blocked": 2075,
+        "below_threshold": 1435,
         "daily_trade_cap": 22
       }
     }
