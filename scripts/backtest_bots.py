@@ -1,9 +1,14 @@
 import json
 import os
+import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 import requests
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
 
 from multi_paper_bots import (
     BOT_CONFIGS,
@@ -45,20 +50,39 @@ def fetch_intraday_5m(code: str):
         return {}
 
 
+def match_signal_direction(signals, pct_from_open, counter_pct):
+    allow_long = any(s in signals for s in ("BOS_LONG_READY", "LONG_READY"))
+    allow_short = any(s in signals for s in ("BOS_SHORT_READY", "SHORT_READY"))
+    bos_only = bool(signals) and all(s.startswith("BOS_") for s in signals)
+    threshold = 1.0 if bos_only else 0.6
+
+    if allow_long and threshold <= pct_from_open < counter_pct:
+        return "long", "matched_long"
+    if allow_short and -counter_pct < pct_from_open <= -threshold:
+        return "short", "matched_short"
+
+    if pct_from_open >= counter_pct or pct_from_open <= -counter_pct:
+        return None, "counter_trend_blocked"
+    return None, "below_threshold"
+
+
 def simulate_bot_on_bars(cfg, stock_bars_by_day):
     cash = INITIAL_CAPITAL
     peak = INITIAL_CAPITAL
     max_dd_pct = 0.0
     trades = []
+    skip_reasons = Counter()
 
     all_days = sorted({d for _, _, day_map in stock_bars_by_day.values() for d in day_map.keys()})
     for day in all_days:
         day_trades = 0
-        day_pnl = 0.0
         traded_codes = set()
 
         for code, name, day_map in stock_bars_by_day.values():
-            if day_trades >= cfg["max_trades_day"] or code in traded_codes:
+            if day_trades >= cfg["max_trades_day"]:
+                skip_reasons["daily_trade_cap"] += 1
+                continue
+            if code in traded_codes:
                 continue
             bars = day_map.get(day, [])
             if len(bars) < 10:
@@ -81,12 +105,12 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
 
                 if entry is None and hhmm < 1300:
                     if o > cfg["max_price"]:
+                        skip_reasons["price_cap"] += 1
                         break
-                    if "LONG_READY" in cfg["signals"] and 0.6 <= pct_from_open < cfg["counter_pct"]:
-                        direction = "long"
-                    elif "SHORT_READY" in cfg["signals"] and -cfg["counter_pct"] < pct_from_open <= -0.6:
-                        direction = "short"
-                    else:
+
+                    direction, reason = match_signal_direction(cfg["signals"], pct_from_open, cfg["counter_pct"])
+                    if direction is None:
+                        skip_reasons[reason] += 1
                         continue
 
                     entry = c
@@ -123,7 +147,6 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
                         if half > 0:
                             pnl_half = calc_pnl(direction, entry, target_1, half)
                             cash += pnl_half
-                            day_pnl += pnl_half
                             trades.append(pnl_half)
                             shares -= half
                             half_closed = True
@@ -138,7 +161,6 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
                     if exit_price is not None:
                         pnl = calc_pnl(direction, entry, exit_price, shares)
                         cash += pnl
-                        day_pnl += pnl
                         trades.append(pnl)
                         day_trades += 1
                         entry = None
@@ -164,6 +186,7 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
         "return_pct": round(total_pnl / INITIAL_CAPITAL * 100, 2),
         "profit_factor": pf,
         "max_drawdown_pct": round(max_dd_pct, 2),
+        "skip_reasons": dict(skip_reasons),
     }
 
 
@@ -199,7 +222,7 @@ def main():
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"回測完成（{len(stock_bars_by_day)} 檔）：", [(r["bot_id"], r["total_pnl"], r["win_rate"]) for r in ranked])
+    print(f"回測完成（{len(stock_bars_by_day)} 檔）：", [(r["bot_id"], r["total_pnl"], r["win_rate"], r["total_trades"]) for r in ranked])
 
 
 if __name__ == "__main__":
