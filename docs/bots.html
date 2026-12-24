@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 機器人排行榜與歷史回測</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; padding:16px 12px 32px;
+      padding-top:max(16px, env(safe-area-inset-top));
+      background:var(--bg); color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
+    }
+    header { display:flex; justify-content:space-between; align-items:center; padding:4px 2px 10px; }
+    h1 { margin:0; font-size:19px; }
+    a { color:var(--accent); text-decoration:none; font-size:13px; font-weight:600; margin-left:10px; }
+    .meta { font-size:12px; color:var(--muted); margin:0 2px 12px; }
+    h2 { font-size:15px; margin:16px 2px 8px; color:var(--accent); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+    .sub { font-size:11px; color:var(--muted); line-height:1.55; }
+    .up { color:var(--up); } .down { color:var(--down); }
+    .badge { font-size:11px; padding:2px 6px; border-radius:6px; background:#21262d; color:var(--accent); margin-right:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 機器人排行榜</h1>
+    <div>
+      <a href="./bot.html">單一機器人</a>
+      <a href="./intraday.html">盤中雷達</a>
+    </div>
+  </header>
+  <div class="meta" id="meta">載入中...</div>
+
+  <h2>即時模擬排行（含 0.435% 成本）</h2>
+  <div id="liveRank"></div>
+
+  <h2>歷史 K 線回測排行</h2>
+  <div id="backtestRank"></div>
+
+  <script>
+    function fmtMoney(v) {
+      if (v === null || v === undefined) return '-';
+      return `${v > 0 ? '+' : ''}${Number(v).toLocaleString()} 元`;
+    }
+
+    async function loadLive() {
+      try {
+        const res = await fetch('./paper_bots.json?t=' + Date.now());
+        const d = await res.json();
+        const bots = Object.entries(d.bots || {}).map(([id, v]) => ({ id, label: v.label || id, ...(v.summary || {}) }));
+        bots.sort((a, b) => (b.total_pnl || 0) - (a.total_pnl || 0));
+        document.getElementById('meta').textContent = `即時更新：${d.updated_at || '已清空，等待下一輪'}`;
+        document.getElementById('liveRank').innerHTML = bots.length ? bots.map((b, i) => `
+          <div class="card">
+            <div class="row">
+              <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
+              <b class="${(b.total_pnl || 0) >= 0 ? 'up' : 'down'}">${fmtMoney(b.total_pnl || 0)}</b>
+            </div>
+            <div class="sub">
+              報酬 ${b.return_pct ?? 0}% ｜ 勝率 ${b.win_rate ?? 0}% ｜ 盈虧比 ${b.profit_factor ?? '-'} ｜ 最大回撤 ${b.max_drawdown_pct ?? 0}% ｜ 交易 ${b.total_trades ?? 0} 筆
+            </div>
+          </div>
+        `).join('') : '<div class="meta">尚無即時機器人紀錄。</div>';
+      } catch {
+        document.getElementById('liveRank').innerHTML = '<div class="meta">尚未產生 paper_bots.json。</div>';
+      }
+    }
+
+    async function loadBacktest() {
+      try {
+        const res = await fetch('./backtest_report.json?t=' + Date.now());
+        const d = await res.json();
+        const list = d.leaderboard || [];
+        document.getElementById('backtestRank').innerHTML = list.length ? list.map((b, i) => `
+          <div class="card">
+            <div class="row">
+              <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
+              <b class="${(b.total_pnl || 0) >= 0 ? 'up' : 'down'}">${fmtMoney(b.total_pnl || 0)}</b>
+            </div>
+            <div class="sub">
+              回測樣本 ${d.symbols_count} 檔 / ${b.days_tested} 天 ｜ 勝率 ${b.win_rate}% ｜ 盈虧比 ${b.profit_factor ?? '-'} ｜ 最大回撤 ${b.max_drawdown_pct}% ｜ 交易 ${b.total_trades} 筆
+            </div>
+          </div>
+        `).join('') : '<div class="meta">尚無回測報告。</div>';
+      } catch {
+        document.getElementById('backtestRank').innerHTML = '<div class="meta">尚未產生 backtest_report.json（可執行 scripts/backtest_bots.py 產出）。</div>';
+      }
+    }
+
+    loadLive();
+    loadBacktest();
+  </script>
+</body>
+</html>
