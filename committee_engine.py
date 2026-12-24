@@ -69,7 +69,9 @@ class CommitteeEngine:
         except Exception:
             return None
 
-    def _build_missing_submodel(self, field_info: Any, base_payload: Dict[str, Any]) -> Any:
+    def _build_missing_submodel(
+        self, field_info: Any, base_payload: Dict[str, Any], price_ref: float = 100.0
+    ) -> Any:
         annotation = getattr(field_info, "annotation", None)
         origin = getattr(annotation, "__origin__", None)
         if origin is not None:
@@ -91,7 +93,11 @@ class CommitteeEngine:
             elif sub_ann is int:
                 filled[k] = 0
             elif sub_ann is float:
-                filled[k] = 0.0
+                kl = k.lower()
+                if any(t in kl for t in ("price", "ref", "stop", "tp", "target", "entry")):
+                    filled[k] = round(price_ref, 2)
+                else:
+                    filled[k] = 0.0
             elif sub_ann is bool:
                 filled[k] = False
             elif getattr(sub_ann, "__origin__", None) is list:
@@ -99,7 +105,7 @@ class CommitteeEngine:
             elif getattr(sub_ann, "__origin__", None) is dict:
                 filled[k] = {}
             else:
-                filled[k] = self._build_missing_submodel(sub_info, {})
+                filled[k] = self._build_missing_submodel(sub_info, {}, price_ref=price_ref)
         return filled
 
     def _rule_evaluate(self, run_id: str, proposals: List[BotProposal]) -> CommitteeDecision:
@@ -133,9 +139,12 @@ class CommitteeEngine:
         else:
             verdict, size_mult, reason = "APPROVE", 1.0, "成本、流動性與結構皆符合門檻。"
 
-        entry = float(primary.entry_ref)
-        stop_loss = round(entry * (0.985 if primary.direction == "LONG" else 1.015), 2)
-        take_profit = round(entry * (1.018 if primary.direction == "LONG" else 0.982), 2)
+        raw_entry = _safe_float(primary.entry_ref, 0.0) or 0.0
+        entry = raw_entry if raw_entry > 0 else 100.0
+        is_long = primary.direction == "LONG"
+        stop_loss = round(entry * (0.985 if is_long else 1.015), 2)
+        partial_tp_1 = round(entry * (1.018 if is_long else 0.982), 2)
+        take_profit = round(entry * (1.022 if is_long else 0.978), 2)
 
         payload: Dict[str, Any] = {
             "run_id": run_id,
@@ -155,6 +164,9 @@ class CommitteeEngine:
             "deterministic_metrics": {
                 "run_id": run_id,
                 "symbol": primary.symbol,
+                "entry_ref": entry,
+                "hard_stop_loss": stop_loss,
+                "partial_tp_1": partial_tp_1,
                 "cost_pct": float(primary.cost_pct),
                 "fib_0618_dist_pct": float(primary.fib_0618_dist_pct),
                 "volume_ratio": float(primary.volume_ratio),
@@ -177,7 +189,9 @@ class CommitteeEngine:
         model_fields = getattr(CommitteeDecision, "model_fields", {})
         for req_key in ("deterministic_metrics", "scout_report", "debate"):
             if req_key in model_fields:
-                payload[req_key] = self._build_missing_submodel(model_fields[req_key], payload[req_key])
+                payload[req_key] = self._build_missing_submodel(
+                    model_fields[req_key], payload[req_key], price_ref=entry
+                )
 
         return CommitteeDecision.model_validate(payload)
 
