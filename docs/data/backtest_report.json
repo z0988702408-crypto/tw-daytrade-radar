@@ -1,66 +1,67 @@
 {
-  "generated_at": "2026-12-25 06:17:20",
+  "generated_at": "2026-12-25 06:22:46",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 8,
   "offset": 0,
   "committee_gated": true,
   "committee_mode": "hybrid",
   "committee_stats": {
-    "verdict_APPROVE": 69,
-    "verdict_REDUCE": 45,
-    "verdict_VETO": 3,
-    "cache_hits": 24
+    "verdict_APPROVE": 46,
+    "cache_hits": 56,
+    "verdict_VETO": 7,
+    "verdict_REDUCE": 5
   },
   "leaderboard": [
     {
       "bot_id": "bot_a_bos",
       "label": "Bot-A 順勢結構",
+      "style": "bos",
       "days_tested": 22,
-      "total_trades": 46,
-      "win_rate": 89.1,
-      "total_pnl": 82144.58,
-      "return_pct": 8.21,
-      "profit_factor": 6.91,
-      "max_drawdown_pct": 0.39,
+      "total_trades": 36,
+      "win_rate": 47.2,
+      "total_pnl": -9540.48,
+      "return_pct": -0.95,
+      "profit_factor": 0.84,
+      "max_drawdown_pct": 3.59,
       "skip_reasons": {
-        "price_cap": 79,
-        "below_threshold": 777,
-        "counter_trend_blocked": 1077,
-        "committee_veto": 1
+        "price_cap": 83,
+        "bos_wait": 710,
+        "counter_trend_blocked": 1322
       }
     },
     {
       "bot_id": "bot_b_fib",
       "label": "Bot-B 斐波那契黃金區",
+      "style": "fib",
       "days_tested": 22,
-      "total_trades": 46,
-      "win_rate": 89.1,
-      "total_pnl": 82144.58,
-      "return_pct": 8.21,
-      "profit_factor": 6.91,
-      "max_drawdown_pct": 0.39,
+      "total_trades": 39,
+      "win_rate": 30.8,
+      "total_pnl": -32768.16,
+      "return_pct": -3.28,
+      "profit_factor": 0.5,
+      "max_drawdown_pct": 3.97,
       "skip_reasons": {
-        "price_cap": 79,
-        "below_threshold": 777,
-        "counter_trend_blocked": 1077,
-        "committee_veto": 1
+        "price_cap": 59,
+        "fib_wait": 204,
+        "committee_veto": 23,
+        "counter_trend_blocked": 878
       }
     },
     {
       "bot_id": "bot_c_guard",
       "label": "Bot-C 防軋空保守組",
+      "style": "guard",
       "days_tested": 22,
-      "total_trades": 46,
-      "win_rate": 89.1,
-      "total_pnl": 82144.58,
-      "return_pct": 8.21,
-      "profit_factor": 6.91,
-      "max_drawdown_pct": 0.39,
+      "total_trades": 16,
+      "win_rate": 37.5,
+      "total_pnl": -12029.25,
+      "return_pct": -1.2,
+      "profit_factor": 0.41,
+      "max_drawdown_pct": 1.57,
       "skip_reasons": {
-        "price_cap": 79,
-        "below_threshold": 777,
-        "counter_trend_blocked": 1077,
-        "committee_veto": 1
+        "price_cap": 45,
+        "guard_wait": 446,
+        "counter_trend_blocked": 672
       }
     }
   ]
