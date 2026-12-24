@@ -1,49 +1,47 @@
 {
-  "run_id": "20261224_1601_postmarket",
+  "run_id": "20261224_1619_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-24T16:01:24",
+  "updated_at": "2026-12-24T16:19:16",
   "decisions": [
     {
-      "run_id": "20261224_1601_postmarket",
-      "timestamp": "2026-12-24T16:01:24",
-      "symbol": "2330",
-      "name": "台積電",
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "6446",
+      "name": "藥華藥",
       "source_bots": [
-        "Bot_A",
-        "Bot_B"
+        "Bot_A"
       ],
       "deterministic_metrics": {
         "direction": "LONG",
-        "entry_ref": 1000.0,
+        "entry_ref": 1229.43,
         "cost_pct": 0.435,
-        "fib_0618_dist_pct": -0.35,
-        "ma5": 996.0,
-        "ma20": 985.0,
-        "volume_ratio": 1.8,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 1309.0,
+        "ma20": 1261.0,
+        "volume_ratio": 5.25,
         "bos_confirmed": true,
-        "hard_stop_loss": 985.0,
-        "partial_tp_1": 1018.0,
-        "target_1272": 1025.0
+        "hard_stop_loss": 1210.99,
+        "partial_tp_1": 1251.56,
+        "target_1272": 1554.28
       },
       "scout_report": {
         "market_regime": "RISK_ON",
         "liquidity_ok": true,
         "flags": [
-          "15m BOS",
-          "夜盤偏多",
+          "均線多排",
           "量能突圍"
         ]
       },
       "debate": {
         "bull_points": [
-          "由 Bot_A, Bot_B 提出 LONG 訊號",
-          "0.618 距離 -0.35%，BOS=確認"
+          "由 Bot_A 提出 LONG 訊號",
+          "0.618 距離 +0.00%，BOS=確認"
         ],
         "bear_points": [
           "需扣除 0.435% 交易成本後評估淨報酬",
           "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
         ],
-        "invalidation_trigger": "觸及硬停損價 985.0 立即出場"
+        "invalidation_trigger": "觸及硬停損價 1210.99 立即出場"
       },
       "cro_decision": {
         "verdict": "REDUCE",
@@ -56,61 +54,254 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_1601_postmarket",
-      "timestamp": "2026-12-24T16:01:24",
-      "symbol": "2603",
-      "name": "長榮",
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "3596",
+      "name": "智易",
       "source_bots": [
-        "Bot_C"
+        "Bot_A"
       ],
       "deterministic_metrics": {
-        "direction": "SHORT",
-        "entry_ref": 210.0,
+        "direction": "LONG",
+        "entry_ref": 161.03,
         "cost_pct": 0.435,
-        "fib_0618_dist_pct": 1.42,
-        "ma5": null,
-        "ma20": null,
-        "volume_ratio": 0.9,
-        "bos_confirmed": false,
-        "hard_stop_loss": 213.15,
-        "partial_tp_1": 206.22,
-        "target_1272": null
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 176.0,
+        "ma20": 148.72,
+        "volume_ratio": 4.36,
+        "bos_confirmed": true,
+        "hard_stop_loss": 158.61,
+        "partial_tp_1": 163.93,
+        "target_1272": 228.67
       },
       "scout_report": {
-        "market_regime": "NEUTRAL",
-        "liquidity_ok": false,
+        "market_regime": "RISK_ON",
+        "liquidity_ok": true,
         "flags": [
-          "量縮觀望"
+          "均線多排",
+          "量能突圍"
         ]
       },
       "debate": {
         "bull_points": [
-          "由 Bot_C 提出 SHORT 訊號",
-          "0.618 距離 +1.42%，BOS=未確認"
+          "由 Bot_A 提出 LONG 訊號",
+          "0.618 距離 +0.00%，BOS=確認"
         ],
         "bear_points": [
           "需扣除 0.435% 交易成本後評估淨報酬",
           "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
         ],
-        "invalidation_trigger": "觸及硬停損價 213.15 立即出場"
+        "invalidation_trigger": "觸及硬停損價 158.61 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.5,
+        "veto_reasons": [],
+        "caution_notes": [
+          "離線/逾時安全模式：維持 1.5% 停損與 1.8% 分批停利"
+        ]
+      },
+      "fallback_used": true
+    },
+    {
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "8046",
+      "name": "南電",
+      "source_bots": [
+        "Bot_C"
+      ],
+      "deterministic_metrics": {
+        "direction": "SHORT",
+        "entry_ref": 676.83,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 500.4,
+        "ma20": 620.58,
+        "volume_ratio": 2.32,
+        "bos_confirmed": false,
+        "hard_stop_loss": 686.98,
+        "partial_tp_1": 664.65,
+        "target_1272": 329.28
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_C 提出 SHORT 訊號",
+          "0.618 距離 +0.00%，BOS=未確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 686.98 立即出場"
       },
       "cro_decision": {
         "verdict": "VETO",
         "position_scale": 0.0,
         "veto_reasons": [
-          "流動性不足，觸發硬性否決"
+          "15m BOS 尚未確認且未收到風控模型核准"
         ],
-        "caution_notes": [
-          "確定性護欄直接攔截，未交由 LLM 覆寫"
+        "caution_notes": []
+      },
+      "fallback_used": true
+    },
+    {
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "6285",
+      "name": "啟碁",
+      "source_bots": [
+        "Bot_A"
+      ],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 225.91,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 269.2,
+        "ma20": 223.03,
+        "volume_ratio": 1.42,
+        "bos_confirmed": false,
+        "hard_stop_loss": 222.52,
+        "partial_tp_1": 229.98,
+        "target_1272": 334.05
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": [
+          "均線多排"
         ]
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_A 提出 LONG 訊號",
+          "0.618 距離 +0.00%，BOS=未確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 222.52 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "VETO",
+        "position_scale": 0.0,
+        "veto_reasons": [
+          "15m BOS 尚未確認且未收到風控模型核准"
+        ],
+        "caution_notes": []
+      },
+      "fallback_used": true
+    },
+    {
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "2379",
+      "name": "瑞昱",
+      "source_bots": [
+        "Bot_A"
+      ],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 706.32,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 772.4,
+        "ma20": 718.3,
+        "volume_ratio": 1.18,
+        "bos_confirmed": false,
+        "hard_stop_loss": 695.73,
+        "partial_tp_1": 719.03,
+        "target_1272": 937.72
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": [
+          "均線多排"
+        ]
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_A 提出 LONG 訊號",
+          "0.618 距離 +0.00%，BOS=未確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 695.73 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "VETO",
+        "position_scale": 0.0,
+        "veto_reasons": [
+          "15m BOS 尚未確認且未收到風控模型核准"
+        ],
+        "caution_notes": []
+      },
+      "fallback_used": true
+    },
+    {
+      "run_id": "20261224_1619_postmarket",
+      "timestamp": "2026-12-24T16:19:16",
+      "symbol": "7765",
+      "name": "中華資安",
+      "source_bots": [
+        "Bot_A"
+      ],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 429.04,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": 575.8,
+        "ma20": 429.82,
+        "volume_ratio": 1.07,
+        "bos_confirmed": false,
+        "hard_stop_loss": 422.6,
+        "partial_tp_1": 436.76,
+        "target_1272": 783.26
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": [
+          "均線多排"
+        ]
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_A 提出 LONG 訊號",
+          "0.618 距離 +0.00%，BOS=未確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 422.6 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "VETO",
+        "position_scale": 0.0,
+        "veto_reasons": [
+          "15m BOS 尚未確認且未收到風控模型核准"
+        ],
+        "caution_notes": []
       },
       "fallback_used": true
     }
   ],
   "postmarket_review": {
-    "summary": "今日共審查 2 檔提案：通過 0、減碼 1、否決 1。",
+    "summary": "今日共審查 6 檔提案：通過 0、減碼 2、否決 4。",
     "highlights": [
-      "風控長成功攔截 1 筆不符合條件或結構未確認的提案",
+      "風控長成功攔截 4 筆不符合條件或結構未確認的提案",
       "已同步 Bot A / Bot B / Bot C 回測紀律基線評斷"
     ],
     "hypotheses": [
