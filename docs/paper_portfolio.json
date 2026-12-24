@@ -1,5 +1,5 @@
 {
-  "cash": 979299.99,
+  "cash": 985477.42,
   "initial_capital": 1000000,
   "positions": [
     {
@@ -8,43 +8,13 @@
       "direction": "short",
       "strategy": "⚡ BOS 空 0.70-0.79",
       "entry_price": 116.5,
-      "current_price": 115.25,
+      "current_price": 116.5,
       "stop_loss": 118.25,
       "target_1": 114.4,
       "target_2": 112.77,
       "shares": 2988,
       "half_closed": false,
-      "unrealized_pnl": 2228.88,
-      "opened_at": "2026-12-24 09:21"
-    },
-    {
-      "code": "8996",
-      "name": "高力",
-      "direction": "short",
-      "strategy": "📉 反彈空 0.618",
-      "entry_price": 1135.0,
-      "current_price": 1135.0,
-      "stop_loss": 1135.0,
-      "target_1": 1114.57,
-      "target_2": 1098.68,
-      "shares": 153,
-      "half_closed": true,
-      "unrealized_pnl": 0.0,
-      "opened_at": "2026-12-24 09:21"
-    },
-    {
-      "code": "4916",
-      "name": "事欣科",
-      "direction": "short",
-      "strategy": "📉 反彈空 0.618",
-      "entry_price": 106.5,
-      "current_price": 106.5,
-      "stop_loss": 106.5,
-      "target_1": 104.58,
-      "target_2": 103.09,
-      "shares": 1635,
-      "half_closed": true,
-      "unrealized_pnl": 0.0,
+      "unrealized_pnl": -1514.24,
       "opened_at": "2026-12-24 09:21"
     },
     {
@@ -53,13 +23,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 204.5,
-      "current_price": 201.25,
+      "current_price": 204.5,
       "stop_loss": 207.57,
       "target_1": 200.82,
       "target_2": 197.96,
       "shares": 1702,
       "half_closed": false,
-      "unrealized_pnl": 4029.47,
+      "unrealized_pnl": -1514.06,
       "opened_at": "2026-12-24 09:21"
     },
     {
@@ -69,11 +39,11 @@
       "strategy": "📉 反彈空 0.618",
       "entry_price": 6200.0,
       "current_price": 6200.0,
-      "stop_loss": 6293.0,
+      "stop_loss": 6200.0,
       "target_1": 6088.4,
       "target_2": 6001.6,
-      "shares": 55,
-      "half_closed": false,
+      "shares": 28,
+      "half_closed": true,
       "unrealized_pnl": 0.0,
       "opened_at": "2026-12-24 09:31"
     },
@@ -84,16 +54,98 @@
       "strategy": "📉 反彈空 0.618",
       "entry_price": 1587.5,
       "current_price": 1587.5,
-      "stop_loss": 1611.31,
+      "stop_loss": 1587.5,
       "target_1": 1558.92,
       "target_2": 1536.7,
-      "shares": 215,
-      "half_closed": false,
+      "shares": 108,
+      "half_closed": true,
       "unrealized_pnl": 0.0,
       "opened_at": "2026-12-24 09:31"
+    },
+    {
+      "code": "8996",
+      "name": "高力",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1135.0,
+      "current_price": 1135.0,
+      "stop_loss": 1152.02,
+      "target_1": 1114.57,
+      "target_2": 1098.68,
+      "shares": 303,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:41"
+    },
+    {
+      "code": "4916",
+      "name": "事欣科",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 106.5,
+      "current_price": 106.5,
+      "stop_loss": 108.1,
+      "target_1": 104.58,
+      "target_2": 103.09,
+      "shares": 3238,
+      "half_closed": false,
+      "unrealized_pnl": 0.0,
+      "opened_at": "2026-12-24 09:41"
     }
   ],
   "closed_trades": [
+    {
+      "date": "2026-12-24",
+      "time": "09:41",
+      "code": "6669",
+      "name": "緯穎",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1587.5,
+      "exit_price": 1545.0,
+      "shares": 107,
+      "pnl": 3818.49,
+      "reason": "達目標1(1.8%出一半)"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "09:41",
+      "code": "3443",
+      "name": "創意",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 6200.0,
+      "exit_price": 6030.0,
+      "shares": 27,
+      "pnl": 3871.79,
+      "reason": "達目標1(1.8%出一半)"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "09:41",
+      "code": "4916",
+      "name": "事欣科",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 106.5,
+      "exit_price": 106.5,
+      "shares": 1635,
+      "pnl": -757.45,
+      "reason": "移動停損保本"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "09:41",
+      "code": "8996",
+      "name": "高力",
+      "direction": "short",
+      "strategy": "📉 反彈空 0.618",
+      "entry_price": 1135.0,
+      "exit_price": 1135.0,
+      "shares": 153,
+      "pnl": -755.4,
+      "reason": "移動停損保本"
+    },
     {
       "date": "2026-12-24",
       "time": "09:31",
@@ -193,17 +245,17 @@
       "wins": 1
     },
     "2026-12-24": {
-      "realized_pnl": -15451.42,
-      "trades": 4,
-      "wins": 2
+      "realized_pnl": -9273.99,
+      "trades": 8,
+      "wins": 4
     }
   },
-  "updated_at": "2026-12-24 09:31:28",
+  "updated_at": "2026-12-24 09:41:49",
   "summary": {
-    "total_pnl": -20700.01,
-    "return_pct": -2.07,
-    "total_trades": 7,
-    "win_rate": 42.9,
-    "today_pnl": -15451.42
+    "total_pnl": -14522.58,
+    "return_pct": -1.45,
+    "total_trades": 11,
+    "win_rate": 45.5,
+    "today_pnl": -9273.99
   }
 }
