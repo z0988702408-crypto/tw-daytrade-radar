@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import sys
@@ -50,15 +51,15 @@ def fetch_intraday_5m(code: str):
         return {}
 
 
-def match_signal_direction(signals, pct_from_open, counter_pct):
+def match_signal_direction(signals, pct_from_open, counter_pct, c, or_high, or_low):
     allow_long = any(s in signals for s in ("BOS_LONG_READY", "LONG_READY"))
     allow_short = any(s in signals for s in ("BOS_SHORT_READY", "SHORT_READY"))
     bos_only = bool(signals) and all(s.startswith("BOS_") for s in signals)
-    threshold = 1.0 if bos_only else 0.6
+    threshold = 0.9 if bos_only else 0.7
 
-    if allow_long and threshold <= pct_from_open < counter_pct:
+    if allow_long and c > or_high and threshold <= pct_from_open < counter_pct:
         return "long", "matched_long"
-    if allow_short and -counter_pct < pct_from_open <= -threshold:
+    if allow_short and c < or_low and -counter_pct < pct_from_open <= -threshold:
         return "short", "matched_short"
 
     if pct_from_open >= counter_pct or pct_from_open <= -counter_pct:
@@ -81,14 +82,20 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
         for code, name, day_map in stock_bars_by_day.values():
             if day_trades >= cfg["max_trades_day"]:
                 skip_reasons["daily_trade_cap"] += 1
-                continue
+                break
             if code in traded_codes:
                 continue
             bars = day_map.get(day, [])
-            if len(bars) < 10:
+            if len(bars) < 12:
                 continue
 
             open_price = bars[0][1]
+            opening_bars = [b for b in bars if b[0] <= 930]
+            if not opening_bars:
+                continue
+            or_high = max(b[2] for b in opening_bars)
+            or_low = min(b[3] for b in opening_bars)
+
             entry = None
             direction = None
             shares = 0
@@ -108,7 +115,9 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
                         skip_reasons["price_cap"] += 1
                         break
 
-                    direction, reason = match_signal_direction(cfg["signals"], pct_from_open, cfg["counter_pct"])
+                    direction, reason = match_signal_direction(
+                        cfg["signals"], pct_from_open, cfg["counter_pct"], c, or_high, or_low
+                    )
                     if direction is None:
                         skip_reasons[reason] += 1
                         continue
@@ -191,9 +200,15 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--symbols-limit", type=int, default=40, help="回測候選股上限（<= 500 元）")
+    parser.add_argument("--offset", type=int, default=0, help="跳過前 N 檔做樣本外測試")
+    args = parser.parse_args()
+
     os.makedirs("docs", exist_ok=True)
     data = load_json(DATA_PATH, {"stocks": []})
-    stocks = [s for s in data.get("stocks", []) if s.get("close", 9999) <= 500][:20]
+    pool = [s for s in data.get("stocks", []) if s.get("close", 9999) <= 500]
+    stocks = pool[args.offset : args.offset + args.symbols_limit]
 
     stock_bars_by_day = {}
     for s in stocks:
@@ -217,12 +232,13 @@ def main():
         "generated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": COST_ROUND_TRIP_PCT * 100,
         "symbols_count": len(stock_bars_by_day),
+        "offset": args.offset,
         "leaderboard": ranked,
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    print(f"回測完成（{len(stock_bars_by_day)} 檔）：", [(r["bot_id"], r["total_pnl"], r["win_rate"], r["total_trades"]) for r in ranked])
+    print(f"回測完成（{len(stock_bars_by_day)} 檔，offset={args.offset}）：", [(r["bot_id"], r["total_pnl"], r["win_rate"], r["total_trades"]) for r in ranked])
 
 
 if __name__ == "__main__":
