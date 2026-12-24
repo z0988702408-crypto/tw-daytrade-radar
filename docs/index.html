@@ -29,9 +29,9 @@
     .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
     .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; color: var(--accent); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,.14); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(148,163,184,.14); gap: 10px; }
     .row:last-child { border-bottom: none; }
-    .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap; }
     .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
@@ -55,7 +55,7 @@
 
   <div class="kpis">
     <div class="kpi"><div class="lbl">觀察 / 候選檔數</div><div class="val" id="kpiCount">-</div></div>
-    <div class="kpi"><div class="lbl">交易成本基準</div><div class="val">0.435%</div></div>
+    <div class="kpi"><div class="lbl">交易成本基準</div><div class="val" id="kpiCost">0.435%</div></div>
   </div>
 
   <div class="card">
@@ -67,7 +67,10 @@
   </div>
 
   <div class="card">
-    <strong style="display:block;margin-bottom:6px;">清單快照</strong>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong>清單快照</strong>
+      <span class="meta" id="listSource">-</span>
+    </div>
     <div id="listBox"><div class="meta">尚無資料</div></div>
   </div>
 
@@ -81,10 +84,16 @@
   <script>
     async function tryJson(path) {
       try {
-        const r = await fetch(`${path}?t=${Date.now()}`);
+        const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) return null;
         return await r.json();
       } catch { return null; }
+    }
+
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '';
+      const n = Number(v);
+      return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
     }
 
     async function loadAll() {
@@ -94,15 +103,42 @@
         tryJson('./data/latest.json')
       ]);
 
-      const updated = postJson?.updated_at || dataJson?.updated_at || latestJson?.updated_at || '-';
+      const updated =
+        postJson?.updated_at ||
+        postJson?.generated_at ||
+        dataJson?.updated_at ||
+        latestJson?.updated_at ||
+        '-';
       document.getElementById('meta').textContent = `更新：${String(updated).replace('T', ' ')}`;
 
-      const review = postJson?.summary || postJson?.postmarket_review?.summary || dataJson?.summary || '已完成排程同步，可切換下方分頁查看盤中 15m BOS、多空機器人與 AI 委員會審查。';
+      const cost = dataJson?.cost_threshold ?? 0.435;
+      document.getElementById('kpiCost').textContent = `${Number(cost).toFixed(3)}%`;
+
+      const review =
+        postJson?.summary ||
+        postJson?.postmarket_review?.summary ||
+        dataJson?.summary ||
+        '已完成排程同步，可切換下方分頁查看盤中 15m BOS、多空機器人與 AI 委員會審查。';
       document.getElementById('summaryText').textContent = review;
 
-      const rawList = Array.isArray(dataJson) ? dataJson
-        : (dataJson?.items || dataJson?.candidates || dataJson?.watchlist || latestJson?.decisions || []);
+      let rawList = [];
+      let sourceLabel = '無來源';
+      if (Array.isArray(dataJson?.stocks) && dataJson.stocks.length) {
+        rawList = dataJson.stocks;
+        sourceLabel = `data.json · stocks (${dataJson.updated_at || '-'})`;
+      } else if (Array.isArray(dataJson)) {
+        rawList = dataJson;
+        sourceLabel = 'data.json';
+      } else if (Array.isArray(dataJson?.items || dataJson?.candidates || dataJson?.watchlist)) {
+        rawList = dataJson.items || dataJson.candidates || dataJson.watchlist;
+        sourceLabel = 'data.json';
+      } else if (Array.isArray(latestJson?.decisions)) {
+        rawList = latestJson.decisions;
+        sourceLabel = 'latest.json · fallback';
+      }
+
       document.getElementById('kpiCount').textContent = rawList.length;
+      document.getElementById('listSource').textContent = sourceLabel;
 
       const box = document.getElementById('listBox');
       if (!rawList.length) {
@@ -110,12 +146,17 @@
         return;
       }
 
-      box.innerHTML = rawList.slice(0, 12).map(item => {
-        const sym = item.symbol || item.code || '-';
+      box.innerHTML = rawList.slice(0, 20).map(item => {
+        const sym = item.code || item.symbol || '-';
         const name = item.name || item.stock_name || '';
-        const tag = item.cro_decision?.verdict || item.tag || item.direction || '觀察';
-        const price = item.entry_ref ?? item.deterministic_metrics?.entry_ref ?? item.price ?? item.close ?? '';
-        return `<div class="row"><div><strong>${sym} ${name}</strong><div class="meta">${price ? '參考價 ' + price : ''}</div></div><span class="tag">${tag}</span></div>`;
+        const price = item.close ?? item.price ?? item.entry_ref ?? item.deterministic_metrics?.entry_ref ?? '';
+        const pct = fmtPct(item.pct_change);
+        const pctCls = Number(item.pct_change) > 0 ? 'good' : (Number(item.pct_change) < 0 ? 'bad' : '');
+        const bias = item.fib_bias ? item.fib_bias.toUpperCase() : '';
+        const score = item.daytrade_score !== undefined ? `分 ${Number(item.daytrade_score).toFixed(1)}` : '';
+        const tag = item.cro_decision?.verdict || item.tag || item.direction || bias || '觀察';
+        const sub = [price ? `收盤 ${price}` : '', pct ? `<span class="${pctCls}">${pct}</span>` : '', score].filter(Boolean).join(' · ');
+        return `<div class="row"><div><strong>${sym} ${name}</strong><div class="meta">${sub}</div></div><span class="tag">${tag}</span></div>`;
       }).join('');
     }
 
