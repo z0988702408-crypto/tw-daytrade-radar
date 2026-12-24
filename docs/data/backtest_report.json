@@ -1,15 +1,25 @@
 {
-  "generated_at": "2026-12-25 07:37:49",
+  "generated_at": "2026-12-25 07:44:45",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 40,
   "offset": 0,
   "committee_gated": true,
   "committee_mode": "hybrid",
+  "committee_audit": {
+    "gate_checks": 110,
+    "engine_evals": 0,
+    "max_evals": 60,
+    "cache_entries": 53,
+    "llm_configured": false,
+    "fallback_rule_cap": 0,
+    "rule_veto_short_circuit": 0
+  },
   "committee_stats": {
-    "verdict_APPROVE": 41,
+    "rule_only": 53,
+    "verdict_APPROVE": 83,
     "cache_hits": 57,
-    "verdict_VETO": 7,
-    "verdict_REDUCE": 5
+    "verdict_VETO": 17,
+    "verdict_REDUCE": 10
   },
   "leaderboard": [
     {
@@ -18,11 +28,11 @@
       "style": "bos",
       "days_tested": 22,
       "total_trades": 27,
-      "win_rate": 33.3,
-      "total_pnl": -19256.62,
-      "return_pct": -1.93,
-      "profit_factor": 0.49,
-      "max_drawdown_pct": 2.72,
+      "win_rate": 40.7,
+      "total_pnl": -8717.13,
+      "return_pct": -0.87,
+      "profit_factor": 0.76,
+      "max_drawdown_pct": 2.44,
       "skip_reasons": {
         "price_cap": 346,
         "counter_trend_blocked": 6297,
