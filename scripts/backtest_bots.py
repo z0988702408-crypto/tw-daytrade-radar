@@ -361,6 +361,9 @@ def simulate_bot_on_bars(
                 if not side:
                     skip_reasons[reason] += 1
                     continue
+                if style == "bos" and not bool(stock.get("volume_breakout")):
+                    skip_reasons["bos_no_volume_breakout"] += 1
+                    continue
 
                 verdict, size_mult, gate_reason = gate.decide(
                     run_id, bot_id, stock, side, c, pct_from_open, bos_ok
