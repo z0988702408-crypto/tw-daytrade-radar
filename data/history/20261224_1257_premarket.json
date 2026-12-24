@@ -1,0 +1,111 @@
+{
+  "run_id": "20261224_1257_premarket",
+  "mode": "premarket",
+  "updated_at": "2026-12-24T12:57:03",
+  "decisions": [
+    {
+      "run_id": "20261224_1257_premarket",
+      "timestamp": "2026-12-24T12:57:03",
+      "symbol": "2330",
+      "name": "台積電",
+      "source_bots": [
+        "Bot_A",
+        "Bot_B"
+      ],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 1000.0,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": -0.35,
+        "ma5": 996.0,
+        "ma20": 985.0,
+        "volume_ratio": 1.8,
+        "bos_confirmed": true,
+        "hard_stop_loss": 985.0,
+        "partial_tp_1": 1018.0,
+        "target_1272": 1025.0
+      },
+      "scout_report": {
+        "market_regime": "RISK_ON",
+        "liquidity_ok": true,
+        "flags": [
+          "15m BOS",
+          "夜盤偏多",
+          "量能突圍"
+        ]
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_A, Bot_B 提出 LONG 訊號",
+          "0.618 距離 -0.35%，BOS=確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 985.0 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.5,
+        "veto_reasons": [],
+        "caution_notes": [
+          "離線/逾時安全模式：維持 1.5% 停損與 1.8% 分批停利"
+        ]
+      },
+      "fallback_used": true
+    },
+    {
+      "run_id": "20261224_1257_premarket",
+      "timestamp": "2026-12-24T12:57:03",
+      "symbol": "2603",
+      "name": "長榮",
+      "source_bots": [
+        "Bot_C"
+      ],
+      "deterministic_metrics": {
+        "direction": "SHORT",
+        "entry_ref": 210.0,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 1.42,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 0.9,
+        "bos_confirmed": false,
+        "hard_stop_loss": 213.15,
+        "partial_tp_1": 206.22,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": false,
+        "flags": [
+          "量縮觀望"
+        ]
+      },
+      "debate": {
+        "bull_points": [
+          "由 Bot_C 提出 SHORT 訊號",
+          "0.618 距離 +1.42%，BOS=未確認"
+        ],
+        "bear_points": [
+          "需扣除 0.435% 交易成本後評估淨報酬",
+          "未啟用 LLM 辯論或 API 逾時，請留意假突破風險"
+        ],
+        "invalidation_trigger": "觸及硬停損價 213.15 立即出場"
+      },
+      "cro_decision": {
+        "verdict": "VETO",
+        "position_scale": 0.0,
+        "veto_reasons": [
+          "流動性不足，觸發硬性否決"
+        ],
+        "caution_notes": [
+          "確定性護欄直接攔截，未交由 LLM 覆寫"
+        ]
+      },
+      "fallback_used": true
+    }
+  ],
+  "postmarket_review": null
+}
