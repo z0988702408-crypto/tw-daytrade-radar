@@ -51,7 +51,7 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
     max_dd_pct = 0.0
     trades = []
 
-    all_days = sorted({d for bars in stock_bars_by_day.values() for d in bars.keys()})
+    all_days = sorted({d for _, _, day_map in stock_bars_by_day.values() for d in day_map.keys()})
     for day in all_days:
         day_trades = 0
         day_pnl = 0.0
@@ -82,7 +82,6 @@ def simulate_bot_on_bars(cfg, stock_bars_by_day):
                 if entry is None and hhmm < 1300:
                     if o > cfg["max_price"]:
                         break
-                    # 簡化動能／回檔觸發：突破開盤價 >= 0.6% 順勢做多；跌破 <= -0.6% 順勢做空
                     if "LONG_READY" in cfg["signals"] and 0.6 <= pct_from_open < cfg["counter_pct"]:
                         direction = "long"
                     elif "SHORT_READY" in cfg["signals"] and -cfg["counter_pct"] < pct_from_open <= -0.6:
