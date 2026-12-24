@@ -21,6 +21,15 @@ STOCKS_DATA_PATH = Path("docs/data/data.json")
 BACKTEST_REPORT_PATH = Path("docs/data/backtest_report.json")
 
 
+def _safe_float(val: object, default: float = 0.0) -> float:
+    if val is None or val == "":
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
+
+
 def load_sample_proposals() -> List[BotProposal]:
     """預設範例資料；僅在無 --input 且無 docs/data/data.json 時作為保底。"""
     return [
@@ -76,7 +85,9 @@ def load_proposals_from_file(path: Path) -> List[BotProposal]:
     return [BotProposal.model_validate(item) for item in raw]
 
 
-def load_proposals_from_data_json(path: Path = STOCKS_DATA_PATH, limit: int = 6) -> List[BotProposal]:
+def load_proposals_from_data_json(
+    path: Path = STOCKS_DATA_PATH, limit: int = 6
+) -> List[BotProposal]:
     if not path.exists():
         return []
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -84,7 +95,11 @@ def load_proposals_from_data_json(path: Path = STOCKS_DATA_PATH, limit: int = 6)
     if not isinstance(stocks, list) or not stocks:
         return []
 
-    cost_pct = float(payload.get("cost_threshold", 0.435)) if isinstance(payload, dict) else 0.435
+    cost_pct = (
+        _safe_float(payload.get("cost_threshold"), 0.435)
+        if isinstance(payload, dict)
+        else 0.435
+    )
     proposals: List[BotProposal] = []
 
     for row in stocks[:limit]:
@@ -93,13 +108,14 @@ def load_proposals_from_data_json(path: Path = STOCKS_DATA_PATH, limit: int = 6)
         code = str(row.get("code") or row.get("symbol") or "").strip()
         if not code:
             continue
+
         bias = str(row.get("fib_bias") or "").lower()
         direction = "SHORT" if bias == "bear" else "LONG"
-        entry_ref = float(row.get("fib_618") or row.get("close") or 0.0)
+
+        entry_ref = _safe_float(row.get("fib_618") or row.get("close"), 0.0)
         if entry_ref <= 0:
             continue
 
-        vol_ratio = float(row.get("vol_ratio_5d") or 1.0)
         flags: List[str] = []
         if row.get("volume_breakout"):
             flags.append("量能突圍")
@@ -114,13 +130,13 @@ def load_proposals_from_data_json(path: Path = STOCKS_DATA_PATH, limit: int = 6)
                 direction=direction,
                 entry_ref=entry_ref,
                 cost_pct=cost_pct,
-                fib_0618_dist_pct=row.get("dist_618_pct"),
-                ma5=row.get("ma5"),
-                ma20=row.get("ma20"),
-                volume_ratio=vol_ratio,
+                fib_0618_dist_pct=_safe_float(row.get("dist_618_pct"), 0.0),
+                ma5=_safe_float(row.get("ma5"), entry_ref),
+                ma20=_safe_float(row.get("ma20"), entry_ref),
+                volume_ratio=_safe_float(row.get("vol_ratio_5d"), 1.0),
                 bos_confirmed=bool(row.get("volume_breakout")),
-                target_1272=row.get("ext_1272"),
-                liquidity_ok=float(row.get("trade_val") or 0.0) >= 5.0,
+                target_1272=_safe_float(row.get("ext_1272"), entry_ref * 1.025),
+                liquidity_ok=_safe_float(row.get("trade_val"), 0.0) >= 5.0,
                 flags=flags,
             )
         )
@@ -137,7 +153,14 @@ def load_backtest_records() -> List[dict]:
             if isinstance(payload, list):
                 return [x for x in payload if isinstance(x, dict)]
             if isinstance(payload, dict):
-                for key in ("leaderboard", "results", "runs", "bots", "history", "items"):
+                for key in (
+                    "leaderboard",
+                    "results",
+                    "runs",
+                    "bots",
+                    "history",
+                    "items",
+                ):
                     val = payload.get(key)
                     if isinstance(val, list):
                         return [x for x in val if isinstance(x, dict)]
