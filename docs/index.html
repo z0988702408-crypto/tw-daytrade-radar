@@ -2,466 +2,194 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>台股當沖盤前雷達</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI 投資團隊儀表板</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --up: #ff5c5c;
-      --down: #2ea043;
-      --accent: #58a6ff;
-      --gold: #d29922;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --approve: #22c55e;
+      --reduce: #f59e0b;
+      --veto: #ef4444;
+      --accent: #38bdf8;
     }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px 12px 28px;
-      padding-top: max(16px, env(safe-area-inset-top));
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
     }
-    header { padding: 6px 4px 10px; }
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
     }
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .nav-link {
-      color: var(--accent);
-      font-size: 13px;
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .banner {
-      background: rgba(210, 153, 34, 0.12);
-      border: 1px solid rgba(210, 153, 34, 0.4);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.55;
-      color: #f2cc60;
-      margin-bottom: 12px;
-    }
-    .filters {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      scrollbar-width: none;
-    }
-    .filters::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
+    h1 { font-size: 1.2rem; margin: 0; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .btn {
+      background: #334155;
       color: var(--text);
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #000;
-      font-weight: 600;
-    }
-    .sort-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      padding: 0 4px;
-    }
-    select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px;
-    }
+    .btn-danger { border-color: rgba(239,68,68,.5); color: #fca5a5; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
     .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .stock-title { font-size: 16px; font-weight: 700; }
-    .stock-code {
-      font-size: 13px;
-      color: var(--muted);
-      margin-left: 4px;
-      font-weight: 400;
+    .symbol { font-size: 1.05rem; font-weight: 700; }
+    .bots { font-size: 0.75rem; color: var(--accent); margin-left: 6px; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0b1120;
     }
-    .price-box { text-align: right; }
-    .price { font-size: 17px; font-weight: 700; }
-    .pct { font-size: 12px; margin-left: 4px; }
-    .up { color: var(--up); }
-    .down { color: var(--down); }
-    .metrics {
+    .APPROVE { background: var(--approve); }
+    .REDUCE { background: var(--reduce); }
+    .VETO { background: var(--veto); color: #fff; }
+    .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-    }
-    .m-label { font-size: 11px; color: var(--muted); }
-    .m-val { font-size: 14px; font-weight: 600; margin-top: 2px; }
-    .fib-box {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #0d1117;
-      border: 1px solid #21262d;
-      font-size: 11px;
-      line-height: 1.6;
-      color: var(--muted);
-    }
-    .fib-box b { color: var(--text); }
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      margin: 10px 0;
+      font-size: 0.8rem;
     }
-    .tag {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: #21262d;
-      color: var(--muted);
-    }
-    .tag.bull {
-      background: rgba(255, 92, 92, 0.16);
-      color: #ff8c8c;
-      border: 1px solid rgba(255, 92, 92, 0.35);
-    }
-    .tag.fire {
-      background: rgba(210, 153, 34, 0.22);
-      color: #ffd33d;
-      border: 1px solid rgba(210, 153, 34, 0.5);
-      font-weight: 600;
-    }
-    .tag.warn {
-      background: rgba(46, 160, 67, 0.16);
-      color: #7ee787;
-      border: 1px solid rgba(46, 160, 67, 0.4);
-    }
-    .copy-btn {
-      margin-top: 10px;
-      width: 100%;
-      background: #21262d;
-      color: var(--text);
-      border: 1px solid var(--border);
+    .stat {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 6px 8px;
       border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
     }
-    .copy-btn.copied {
-      background: rgba(46, 160, 67, 0.2);
-      border-color: rgba(46, 160, 67, 0.6);
-      color: #7ee787;
+    .stat label { display: block; font-size: 0.68rem; color: var(--muted); }
+    details {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
     }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 40px 0;
-      font-size: 14px;
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    ul { margin: 6px 0; padding-left: 18px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .review-box {
+      border-left: 4px solid var(--accent);
+      background: rgba(56, 189, 248, 0.08);
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>
-      台股當沖盤前雷達
-      <span class="header-right">
-        <span id="countBadge" style="font-size:13px;color:var(--accent);"></span>
-        <a class="nav-link" href="./intraday.html">盤中 15m →</a>
-      </span>
-    </h1>
-    <div class="meta" id="updatedAt">載入中...</div>
+    <div>
+      <h1>AI 投資委員會</h1>
+      <div class="meta" id="metaText">載入中...</div>
+    </div>
+    <button class="btn btn-danger" onclick="confirmReset()">重置本地狀態</button>
   </header>
 
-  <div class="banner">
-    ⏰ 訊號視窗：<b>09:15–13:30</b>（避開開盤雜訊）｜ 成交值門檻：<b>≥ 5 億</b> ｜ 成本門檻：<b>0.435%</b><br />
-    盤前看 <b>0.5–0.618</b>，盤中切到右上角看 <b>雙向 BOS 0.70–0.79</b>。
-  </div>
-
-  <div class="filters">
-    <button type="button" class="chip active" data-filter="all">全部</button>
-    <button type="button" class="chip" data-filter="pullback_long">📈 回檔多</button>
-    <button type="button" class="chip" data-filter="bounce_short">📉 反彈空</button>
-    <button type="button" class="chip" data-filter="golden">🎯 黃金區間</button>
-    <button type="button" class="chip" data-filter="breakout">🔥 爆量長紅</button>
-    <button type="button" class="chip" data-filter="ma5">站上 5MA</button>
-    <button type="button" class="chip" data-filter="ma20">站上 20MA</button>
-    <button type="button" class="chip" data-filter="invalidated">⚠️ 破 0.786</button>
-  </div>
-
-  <div class="sort-bar">
-    <span>排序方式</span>
-    <select id="sortSelect">
-      <option value="dist_618_abs">距離 0.618 絕對值 (近→遠)</option>
-      <option value="dist_618_signed">距 0.618 正負號 (低→高)</option>
-      <option value="dist_618_signed_desc">距 0.618 正負號 (高→低)</option>
-      <option value="trade_val">成交值 (大→小)</option>
-      <option value="amplitude">振幅 (大→小)</option>
-      <option value="pct_change">漲跌幅 (高→低)</option>
-      <option value="vol_ratio_5d">量比 (大→小)</option>
-    </select>
-  </div>
-
-  <div id="list"></div>
+  <div id="reviewContainer"></div>
+  <div id="cardsContainer"></div>
 
   <script>
-    let allStocks = [];
-    let currentFilter = 'all';
-
-    function getSignedDist618Pct(s) {
-      if (!s.fib_618 || s.fib_618 <= 0 || !s.close) return null;
-      return Number((((s.close - s.fib_618) / s.fib_618) * 100).toFixed(2));
-    }
-
-    function formatSignedPct(val) {
-      if (val === null || val === undefined) return '-';
-      return (val > 0 ? '+' : '') + val + '%';
-    }
-
-    function getDirectionClass(val) {
-      if (val > 0) return 'up';
-      if (val < 0) return 'down';
-      return '';
-    }
-
-    function getStopRef(s) {
-      if (s.fib_bias === 'bear') {
-        return s.fib_786 !== undefined && s.fib_786 !== null ? s.fib_786 : (s.fib_swing_high || '-');
-      }
-      return s.fib_786 !== undefined && s.fib_786 !== null ? s.fib_786 : (s.fib_swing_low || '-');
-    }
-
-    function buildMaTag(above, val, label) {
-      if (val === undefined || val === null) return '';
-      if (above) return '<span class="tag bull">站上 ' + label + ' (' + val + ')</span>';
-      return '<span class="tag">跌破 ' + label + ' (' + val + ')</span>';
-    }
-
     async function loadData() {
       try {
-        const res = await fetch('./data.json?t=' + Date.now());
+        const res = await fetch('./data/latest.json?t=' + Date.now());
         const data = await res.json();
-        const minTradeVal = data.min_trade_val !== undefined ? data.min_trade_val : 5;
-        const costThreshold = data.cost_threshold !== undefined ? data.cost_threshold : 0.435;
-        document.getElementById('updatedAt').textContent =
-          '資料更新：' + data.updated_at + '（成交值≥' + minTradeVal + '億，成本門檻' + costThreshold + '%）';
-        allStocks = data.stocks || [];
-        render();
+        document.getElementById('metaText').textContent =
+          `模式: ${data.mode} | 更新: ${data.updated_at.replace('T', ' ')}`;
+        renderReview(data.postmarket_review);
+        renderCards(data.decisions || []);
       } catch (e) {
-        document.getElementById('list').innerHTML =
-          '<div class="empty">尚未取得資料，請先至 GitHub Actions 手動執行一次。</div>';
+        document.getElementById('metaText').textContent = '無法讀取 latest.json';
       }
     }
 
-    function matchFilter(s) {
-      const dSigned = getSignedDist618Pct(s);
-      const nearZone = dSigned !== null && Math.abs(dSigned) <= 3;
-      if (currentFilter === 'pullback_long') {
-        return s.fib_bias === 'bull' && !s.fib_invalidated && (s.in_golden_zone || nearZone);
-      }
-      if (currentFilter === 'bounce_short') {
-        return s.fib_bias === 'bear' && !s.fib_invalidated && (s.in_golden_zone || nearZone);
-      }
-      if (currentFilter === 'golden') return Boolean(s.in_golden_zone);
-      if (currentFilter === 'breakout') return Boolean(s.volume_breakout);
-      if (currentFilter === 'ma5') return Boolean(s.above_ma5);
-      if (currentFilter === 'ma20') return Boolean(s.above_ma20);
-      if (currentFilter === 'invalidated') return Boolean(s.fib_invalidated);
-      return true;
+    function renderReview(review) {
+      const box = document.getElementById('reviewContainer');
+      if (!review) { box.innerHTML = ''; return; }
+      const highlights = (review.highlights || []).map(x => `<li>${x}</li>`).join('');
+      const hyps = (review.hypotheses || []).map(x => `<li>${x}</li>`).join('');
+      box.innerHTML = `
+        <div class="card review-box">
+          <strong>盤後覆盤摘要</strong>
+          <p style="margin:6px 0;font-size:0.86rem;">${review.summary}</p>
+          <ul>${highlights}</ul>
+          <div class="meta">隔日驗證假說：</div>
+          <ul>${hyps}</ul>
+        </div>`;
     }
 
-    function render() {
-      const sortKey = document.getElementById('sortSelect').value;
-      const filtered = allStocks.filter(matchFilter);
-
-      filtered.sort(function (a, b) {
-        if (sortKey.indexOf('dist_618') === 0) {
-          const da = getSignedDist618Pct(a);
-          const db = getSignedDist618Pct(b);
-          if (da === null && db === null) return 0;
-          if (da === null) return 1;
-          if (db === null) return -1;
-          if (sortKey === 'dist_618_abs') return Math.abs(da) - Math.abs(db);
-          if (sortKey === 'dist_618_signed') return da - db;
-          return db - da;
-        }
-        return (b[sortKey] || 0) - (a[sortKey] || 0);
-      });
-
-      document.getElementById('countBadge').textContent = filtered.length + ' 檔';
-      if (!filtered.length) {
-        document.getElementById('list').innerHTML = '<div class="empty">目前沒有符合此條件的標的</div>';
-        return;
-      }
-
-      document.getElementById('list').innerHTML = filtered.map(function (s) {
-        const cls = getDirectionClass(s.pct_change);
-        const sign = s.pct_change > 0 ? '+' : '';
-        let biasLabel = '中性';
-        if (s.fib_bias === 'bull') biasLabel = '多頭畫法';
-        if (s.fib_bias === 'bear') biasLabel = '空頭畫法';
-
-        const hasFib = s.fib_618 !== undefined && s.fib_618 !== null;
-        const dSigned = getSignedDist618Pct(s);
-        let posLabel = '-';
-        if (dSigned !== null) posLabel = dSigned >= 0 ? '高於 0.618' : '低於 0.618';
-        const dCls = dSigned === null ? '' : getDirectionClass(dSigned);
-        const stopRef = getStopRef(s);
-        const stopLabel = s.fib_bias === 'bear' ? '空單停損參考' : '多單停損參考';
-        const goldenText = s.fib_bias === 'bear' ? '反彈空觀察' : '回檔多觀察';
-
-        const fibSection = hasFib
-          ? '<div class="fib-box">' +
-              '<div><b>斐波那契（' + biasLabel + '）</b>：0.382=' + s.fib_382 + ' ｜ 0.5=' + s.fib_500 + ' ｜ <b>0.618=' + s.fib_618 + '</b> ｜ 0.786=' + s.fib_786 + '</div>' +
-              '<div><b>延伸停利</b>：1.272=' + s.ext_1272 + ' ｜ 1.618=' + s.ext_1618 + ' ｜ <b>' + stopLabel + '</b>：' + stopRef + '</div>' +
-            '</div>' +
-            '<button type="button" class="copy-btn" data-code="' + s.code + '" onclick="copyMemo(this)">📋 複製下單備忘（0.618 / 停損 / 1.272）</button>'
-          : '';
-
-        const tags = [
-          s.in_golden_zone ? '<span class="tag fire">🎯 黃金區間 (' + goldenText + ')</span>' : '',
-          s.fib_invalidated ? '<span class="tag warn">⚠️ 破 0.786 警示</span>' : '',
-          s.volume_breakout ? '<span class="tag fire">🔥 爆量長紅</span>' : '',
-          buildMaTag(s.above_ma5, s.ma5, '5MA'),
-          buildMaTag(s.above_ma20, s.ma20, '20MA')
-        ].join('');
-
-        return (
-          '<div class="card">' +
-            '<div class="card-top">' +
-              '<div class="stock-title">' + s.name + '<span class="stock-code">' + s.code + '</span></div>' +
-              '<div class="price-box">' +
-                '<span class="price ' + cls + '">' + s.close + '</span>' +
-                '<span class="pct ' + cls + '">' + sign + s.pct_change + '%</span>' +
-              '</div>' +
-            '</div>' +
-            '<div class="metrics">' +
-              '<div><div class="m-label">成交值</div><div class="m-val">' + s.trade_val + ' 億</div></div>' +
-              '<div>' +
-                '<div class="m-label">距 0.618</div>' +
-                '<div class="m-val ' + dCls + '">' + formatSignedPct(dSigned) + '</div>' +
-                '<div class="m-label">' + posLabel + '</div>' +
-              '</div>' +
-              '<div><div class="m-label">振幅 / 量比</div><div class="m-val">' + s.amplitude + '% / ' + (s.vol_ratio_5d || '-') + 'x</div></div>' +
-            '</div>' +
-            fibSection +
-            '<div class="tags">' + tags + '</div>' +
-          '</div>'
-        );
+    function renderCards(decisions) {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = decisions.map((d, idx) => {
+        const m = d.deterministic_metrics;
+        const c = d.cro_decision;
+        const bulls = (d.debate.bull_points || []).map(x => `<li>🟢 ${x}</li>`).join('');
+        const bears = (d.debate.bear_points || []).map(x => `<li>🔴 ${x}</li>`).join('');
+        const vetos = (c.veto_reasons || []).map(x => `<li>⚠️ ${x}</li>`).join('');
+        const scaleLabel = c.verdict === 'REDUCE' ? `REDUCE ${c.position_scale}x` : c.verdict;
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <span class="symbol">${d.symbol} ${d.name}</span>
+                <span class="bots">${d.source_bots.join(' / ')}</span>
+              </div>
+              <span class="badge ${c.verdict}">${scaleLabel}</span>
+            </div>
+            <div class="grid">
+              <div class="stat"><label>方向 / 參考價</label>${m.direction} ${m.entry_ref}</div>
+              <div class="stat"><label>硬停損 (-1.5%)</label>${m.hard_stop_loss}</div>
+              <div class="stat"><label>分批停利 (+1.8%)</label>${m.partial_tp_1}</div>
+              <div class="stat"><label>0.618 距離</label>${m.fib_0618_dist_pct}%</div>
+              <div class="stat"><label>成本門檻</label>${m.cost_pct}%</div>
+              <div class="stat"><label>15m BOS</label>${m.bos_confirmed ? '✅ 確認' : '❌ 未確認'}</div>
+            </div>
+            <details>
+              <summary>AI 委員會辯論與失效條件</summary>
+              <ul>${bulls}${bears}${vetos}</ul>
+              <div class="meta">失效條件：${d.debate.invalidation_trigger}</div>
+            </details>
+            <div class="actions">
+              <button class="btn" onclick='copyMemo(${JSON.stringify(d)})'>複製下單備忘錄</button>
+            </div>
+          </div>`;
       }).join('');
     }
 
-    async function copyMemo(btn) {
-      const s = allStocks.find(function (item) { return item.code === btn.dataset.code; });
-      if (!s) return;
-      const dSigned = getSignedDist618Pct(s);
-      const posLabel = dSigned === null
-        ? '-'
-        : (dSigned >= 0 ? '高於 ' + formatSignedPct(dSigned) : '低於 ' + formatSignedPct(dSigned));
-      let actionLabel = '觀察';
-      if (s.fib_bias === 'bear') actionLabel = '反彈空觀察';
-      if (s.fib_bias === 'bull') actionLabel = '回檔多觀察';
-      const stopRef = getStopRef(s);
+    function copyMemo(d) {
+      const m = d.deterministic_metrics;
+      const c = d.cro_decision;
+      const text = `[AI委員會] ${d.symbol} ${d.name} | ${m.direction} ${m.entry_ref} | 停損 ${m.hard_stop_loss} | 停利 ${m.partial_tp_1} | 決議 ${c.verdict} (${c.position_scale}x) | 失效: ${d.debate.invalidation_trigger}`;
+      navigator.clipboard.writeText(text).then(() => alert('已複製下單備忘錄'));
+    }
 
-      const memoText = [
-        '【' + s.name + ' ' + s.code + '】' + actionLabel,
-        '現價：' + s.close + '（距 0.618：' + posLabel + '）',
-        '0.618 觀察區：' + (s.fib_618 != null ? s.fib_618 : '-') + '（0.5：' + (s.fib_500 != null ? s.fib_500 : '-') + '）',
-        '停損參考(0.786)：' + stopRef,
-        '停利目標：1.272=' + (s.ext_1272 != null ? s.ext_1272 : '-') + ' / 1.618=' + (s.ext_1618 != null ? s.ext_1618 : '-'),
-        '紀律：09:15 後確認再進場，到1.272先出一半'
-      ].join('\n');
-
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(memoText);
-        ok = true;
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = memoText;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {
-          ok = document.execCommand('copy');
-        } catch (err) {
-          ok = false;
-        }
-        document.body.removeChild(ta);
-      }
-
-      if (ok) {
-        const orig = btn.textContent;
-        btn.textContent = '✓ 已複製下單備忘';
-        btn.classList.add('copied');
-        setTimeout(function () {
-          btn.textContent = orig;
-          btn.classList.remove('copied');
-        }, 1800);
-      } else {
-        alert(memoText);
+    function confirmReset() {
+      if (confirm('確定要重置本地快取狀態嗎？')) {
+        localStorage.clear();
+        location.reload();
       }
     }
 
-    document.querySelectorAll('.chip').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.querySelectorAll('.chip').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        render();
-      });
-    });
-
-    document.getElementById('sortSelect').addEventListener('change', render);
     loadData();
   </script>
 </body>
