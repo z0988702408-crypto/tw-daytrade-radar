@@ -1,0 +1,303 @@
+{
+  "run_id": "20261224_2313_postmarket",
+  "mode": "postmarket",
+  "updated_at": "2026-12-24T23:13:08",
+  "decisions": [
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "6446",
+      "name": "藥華藥",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 1229.43,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 5.25,
+        "bos_confirmed": false,
+        "hard_stop_loss": 1210.99,
+        "partial_tp_1": 1251.56,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "APPROVE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    },
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "3596",
+      "name": "智易",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 161.03,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 4.36,
+        "bos_confirmed": false,
+        "hard_stop_loss": 158.61,
+        "partial_tp_1": 163.93,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "APPROVE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    },
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "8046",
+      "name": "南電",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 676.83,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 2.32,
+        "bos_confirmed": false,
+        "hard_stop_loss": 686.98,
+        "partial_tp_1": 664.65,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    },
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "6285",
+      "name": "啟碁",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 225.91,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 1.42,
+        "bos_confirmed": false,
+        "hard_stop_loss": 222.52,
+        "partial_tp_1": 229.98,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    },
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "2379",
+      "name": "瑞昱",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 706.32,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 1.18,
+        "bos_confirmed": false,
+        "hard_stop_loss": 695.73,
+        "partial_tp_1": 719.03,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    },
+    {
+      "run_id": "20261224_2313_postmarket",
+      "timestamp": "2026-12-24T23:13:08",
+      "symbol": "7765",
+      "name": "中華資安",
+      "source_bots": [],
+      "deterministic_metrics": {
+        "direction": "LONG",
+        "entry_ref": 429.04,
+        "cost_pct": 0.435,
+        "fib_0618_dist_pct": 0.0,
+        "ma5": null,
+        "ma20": null,
+        "volume_ratio": 1.07,
+        "bos_confirmed": false,
+        "hard_stop_loss": 422.6,
+        "partial_tp_1": 436.76,
+        "target_1272": null
+      },
+      "scout_report": {
+        "market_regime": "NEUTRAL",
+        "liquidity_ok": true,
+        "flags": []
+      },
+      "debate": {
+        "bull_points": [],
+        "bear_points": [],
+        "invalidation_trigger": ""
+      },
+      "cro_decision": {
+        "verdict": "REDUCE",
+        "position_scale": 0.0,
+        "veto_reasons": [],
+        "caution_notes": []
+      },
+      "fallback_used": false
+    }
+  ],
+  "postmarket_review": {
+    "counts": {
+      "APPROVE": 2,
+      "REDUCE": 4,
+      "VETO": 0
+    },
+    "summary_lines": [
+      "今日共審查 6 檔提案：通過 2、減碼 4、否決 0。",
+      "風控長成功攔截 0 筆不符合條件或結構未確認的提案",
+      "已同步 Bot A / Bot B / Bot C 回測紀律基線評斷"
+    ],
+    "backtest_review": {
+      "bots": [
+        {
+          "bot_id": "bot_a_bos",
+          "discipline_score": 100,
+          "status": "HEALTHY",
+          "max_multiplier": 1.0,
+          "trades": 27,
+          "win_rate": 40.7,
+          "profit_factor": 0.76,
+          "max_drawdown_pct": 2.44,
+          "strengths": [
+            "已累積回測紀錄（勝率：40.7%，27 筆）",
+            "回測期間未檢出明顯停損或留倉違規"
+          ],
+          "weaknesses": [
+            "回測最大回撤（MDD）：2.44%",
+            "獲利因子（PF 0.76）仍低於 1.0"
+          ],
+          "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
+        },
+        {
+          "bot_id": "bot_b_fib",
+          "discipline_score": 100,
+          "status": "HEALTHY",
+          "max_multiplier": 1.0,
+          "trades": 44,
+          "win_rate": 43.2,
+          "profit_factor": 0.83,
+          "max_drawdown_pct": 1.67,
+          "strengths": [
+            "已累積回測紀錄（勝率：43.2%，44 筆）",
+            "回測期間未檢出明顯停損或留倉違規"
+          ],
+          "weaknesses": [
+            "回測最大回撤（MDD）：1.67%",
+            "獲利因子（PF 0.83）仍低於 1.0"
+          ],
+          "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
+        },
+        {
+          "bot_id": "bot_c_guard",
+          "discipline_score": 100,
+          "status": "HEALTHY",
+          "max_multiplier": 1.0,
+          "trades": 22,
+          "win_rate": 40.9,
+          "profit_factor": 0.45,
+          "max_drawdown_pct": 1.84,
+          "strengths": [
+            "已累積回測紀錄（勝率：40.9%，22 筆）",
+            "回測期間未檢出明顯停損或留倉違規"
+          ],
+          "weaknesses": [
+            "回測最大回撤（MDD）：1.84%",
+            "獲利因子（PF 0.45）仍低於 1.0"
+          ],
+          "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
+        }
+      ],
+      "hypothesis": "對紀律分數最低的 Bot 限制 0.5x 倉位觀察 5 個交易日，比較淨損益與 MDD 變化"
+    }
+  }
+}
