@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-25 06:33:38",
+  "generated_at": "2026-12-25 06:49:25",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 40,
   "offset": 0,
   "committee_gated": true,
   "committee_mode": "hybrid",
   "committee_stats": {
-    "verdict_APPROVE": 73,
-    "cache_hits": 64,
+    "verdict_APPROVE": 42,
+    "cache_hits": 56,
     "verdict_VETO": 7,
     "verdict_REDUCE": 5
   },
@@ -17,16 +17,17 @@
       "label": "Bot-A 順勢結構",
       "style": "bos",
       "days_tested": 22,
-      "total_trades": 66,
-      "win_rate": 43.9,
-      "total_pnl": -37910.79,
-      "return_pct": -3.79,
-      "profit_factor": 0.68,
-      "max_drawdown_pct": 4.38,
+      "total_trades": 27,
+      "win_rate": 44.4,
+      "total_pnl": -6703.93,
+      "return_pct": -0.67,
+      "profit_factor": 0.83,
+      "max_drawdown_pct": 2.54,
       "skip_reasons": {
-        "price_cap": 171,
-        "bos_wait": 1085,
-        "counter_trend_blocked": 2098
+        "price_cap": 346,
+        "bos_wait": 4361,
+        "counter_trend_blocked": 6556,
+        "bos_no_volume_breakout": 1509
       }
     },
     {
