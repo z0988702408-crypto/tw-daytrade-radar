@@ -2,284 +2,99 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI 機器人排行榜與歷史回測</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 模擬機器人</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; --btn:#238636; --btn2:#21262d; --warn:#9e6a03; }
-    * { box-sizing:border-box; }
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --pos: #22c55e; --neg: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin:0; padding:16px 12px 36px;
-      padding-top:max(16px, env(safe-area-inset-top));
-      background:var(--bg); color:var(--text);
-      font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 2px 10px; flex-wrap:wrap; }
-    h1 { margin:0; font-size:19px; }
-    .nav a { color:var(--accent); text-decoration:none; font-size:13px; font-weight:600; margin-left:10px; }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:0 2px 10px; }
-    button, .link-btn {
-      border:1px solid var(--border); border-radius:10px; padding:9px 12px;
-      font-size:13px; font-weight:600; color:var(--text); background:var(--btn2);
-      cursor:pointer; text-decoration:none; display:inline-flex; align-items:center;
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 1.18rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      background: rgba(239,68,68,.12); color: #fca5a5; border: 1px solid rgba(239,68,68,.45);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
-    button.primary { background:var(--btn); border-color:#2ea043; color:#fff; }
-    button.warn { background:#2d210b; border-color:var(--warn); color:#f2cc60; }
-    button:disabled { opacity:0.55; cursor:not-allowed; }
-    .token-box {
-      display:none; background:var(--card); border:1px solid var(--border);
-      border-radius:12px; padding:10px; margin:0 2px 12px; font-size:12px;
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .pnl { font-size: 1.05rem; font-weight: 800; }
+    .pos { color: var(--pos); } .neg { color: var(--neg); }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
-    .token-box.show { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .token-box input {
-      flex:1; min-width:200px; padding:8px 10px; border-radius:8px;
-      border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;
-    }
-    .meta { font-size:12px; color:var(--muted); margin:0 2px 12px; line-height:1.5; }
-    h2 { font-size:15px; margin:16px 2px 8px; color:var(--accent); }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
-    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
-    .sub { font-size:11px; color:var(--muted); line-height:1.55; }
-    .up { color:var(--up); } .down { color:var(--down); }
-    .badge { font-size:11px; padding:2px 6px; border-radius:6px; background:#21262d; color:var(--accent); margin-right:6px; }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab span { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+    .tab.active { color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
-    <h1>AI 機器人排行榜</h1>
-    <div class="nav">
-      <a href="./bot.html">單一機器人</a>
-      <a href="./intraday.html">盤中雷達</a>
+    <div>
+      <h1>模擬機器人 · Bot A / B / C</h1>
+      <div class="meta" id="meta">載入中...</div>
     </div>
+    <button class="btn" onclick="resetLocal()">確認重置</button>
   </header>
 
-  <div class="toolbar">
-    <button class="primary" id="btnBacktest" onclick="triggerBacktest()">▶ 執行歷史回測</button>
-    <button class="warn" id="btnResetSeed" onclick="triggerResetSeed(this)">♻ 初始化重置</button>
-    <button onclick="reloadAll()">↻ 重新整理</button>
-    <button onclick="toggleTokenBox()">🔑 Token 設定</button>
-    <a class="link-btn" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions/workflows/backtest.yml" target="_blank" rel="noopener">Actions 頁</a>
-  </div>
+  <div id="botsBox"></div>
 
-  <div class="token-box" id="tokenBox">
-    <input type="password" id="ghTokenInput" placeholder="貼上 GitHub Fine-grained PAT（需 Actions: Read and write）" />
-    <button onclick="saveToken()">儲存</button>
-    <button onclick="clearToken()">清除</button>
-  </div>
-
-  <div class="meta" id="meta">載入中...</div>
-
-  <h2>即時模擬排行（含 0.435% 成本）</h2>
-  <div id="liveRank"></div>
-
-  <h2>歷史 K 線回測排行</h2>
-  <div id="backtestRank"></div>
+  <nav class="tabbar">
+    <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
+    <a class="tab" href="./intraday.html"><span>⚡</span>盤中</a>
+    <a class="tab active" href="./bots.html"><span>🤖</span>機器人</a>
+    <a class="tab" href="./committee.html"><span>🧠</span>委員會</a>
+  </nav>
 
   <script>
-    const OWNER = "z0988702408-crypto";
-    const REPO = "tw-daytrade-radar";
-    const BACKTEST_WORKFLOW_FILE = "backtest.yml";
-    const INTRADAY_WORKFLOW_FILE = "intraday_15m.yml";
-    const TOKEN_KEY = "tw_radar_gh_pat";
-
-    function fmtMoney(v) {
-      if (v === null || v === undefined) return "-";
-      return `${v > 0 ? "+" : ""}${Number(v).toLocaleString()} 元`;
-    }
-
-    function toggleTokenBox() {
-      const box = document.getElementById("tokenBox");
-      box.classList.toggle("show");
-      document.getElementById("ghTokenInput").value = localStorage.getItem(TOKEN_KEY) || "";
-    }
-
-    function saveToken() {
-      const val = document.getElementById("ghTokenInput").value.trim();
-      if (!val) return;
-      localStorage.setItem(TOKEN_KEY, val);
-      document.getElementById("tokenBox").classList.remove("show");
-      setStatus("已儲存 GitHub Token（僅存於本機瀏覽器）。");
-    }
-
-    function clearToken() {
-      localStorage.removeItem(TOKEN_KEY);
-      document.getElementById("ghTokenInput").value = "";
-      setStatus("已清除 GitHub Token。");
-    }
-
-    function setStatus(msg) {
-      const el = document.getElementById("meta");
-      const base = el.dataset.baseMeta || "";
-      el.textContent = base ? `${base} ｜ ${msg}` : msg;
-    }
-
-    async function triggerBacktest() {
-      const token = localStorage.getItem(TOKEN_KEY);
-      if (!token) {
-        document.getElementById("tokenBox").classList.add("show");
-        setStatus("尚未設定 Token：可先貼上 PAT 再按回測，或直接點右邊「Actions 頁」手動執行。");
-        return;
-      }
-
-      const btn = document.getElementById("btnBacktest");
-      btn.disabled = true;
-      const beforeGen = document.getElementById("backtestRank").dataset.generatedAt || "";
-      setStatus("正在觸發 Backtest Multi Bots...");
-
+    async function load() {
       try {
-        const res = await fetch(
-          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${BACKTEST_WORKFLOW_FILE}/dispatches`,
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${token}`,
-              "Accept": "application/vnd.github+json",
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ ref: "main" })
-          }
-        );
-
-        if (!res.ok) {
-          throw new Error(`GitHub API ${res.status}`);
+        const res = await fetch(`./data/paper_bots.json?t=${Date.now()}`);
+        const json = await res.json();
+        document.getElementById('meta').textContent = `更新：${String(json.updated_at || '-').replace('T', ' ')}`;
+        const bots = Array.isArray(json) ? json : (json.bots || json.items || []);
+        const box = document.getElementById('botsBox');
+        if (!bots.length) {
+          box.innerHTML = '<div class="card meta">尚未找到 paper_bots.json 機器人紀錄</div>';
+          return;
         }
-
-        setStatus("已送出回測任務，每 12 秒自動檢查新報告（約 1～2 分鐘）...");
-        let attempts = 0;
-        const timer = setInterval(async () => {
-          attempts += 1;
-          const updated = await loadBacktest(true);
-          if (updated && updated !== beforeGen) {
-            clearInterval(timer);
-            btn.disabled = false;
-            setStatus(`回測完成（${updated}）！`);
-          } else if (attempts >= 20) {
-            clearInterval(timer);
-            btn.disabled = false;
-            setStatus("仍在執行中，請稍後按「重新整理」。");
-          }
-        }, 12000);
-      } catch (err) {
-        btn.disabled = false;
-        setStatus(`觸發失敗（${err.message}），請檢查 Token 權限或改用「Actions 頁」。`);
-      }
-    }
-
-    async function triggerResetSeed(btnEl) {
-      const token = localStorage.getItem(TOKEN_KEY);
-      if (!token) {
-        document.getElementById("tokenBox").classList.add("show");
-        setStatus("尚未設定 Token：請先貼上 PAT 再按初始化重置。");
-        return;
-      }
-
-      const firstOk = confirm(
-        "【二次確認 1/2】初始化重置會清空 Bot-A / Bot-B / Bot-C 所有模擬紀錄與損益，且無法復原。確定繼續？"
-      );
-      if (!firstOk) {
-        setStatus("已取消初始化重置。");
-        return;
-      }
-
-      const secondInput = prompt(
-        "【二次確認 2/2】請輸入大寫 RESET 確認清空並重設為 0 元基準："
-      );
-      if (secondInput !== "RESET") {
-        setStatus("未輸入 RESET，已取消初始化重置。");
-        return;
-      }
-
-      const btn = btnEl || document.getElementById("btnResetSeed");
-      btn.disabled = true;
-      setStatus("正在送出初始化重置...");
-
-      try {
-        const res = await fetch(
-          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${INTRADAY_WORKFLOW_FILE}/dispatches`,
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${token}`,
-              "Accept": "application/vnd.github+json",
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              ref: "main",
-              inputs: { reset_seed: true }
-            })
-          }
-        );
-
-        if (!res.ok) {
-          throw new Error(`GitHub API ${res.status}`);
-        }
-
-        setStatus("已送出初始化重置，約 30～60 秒後按「重新整理」確認歸零。");
-      } catch (err) {
-        setStatus(`初始化失敗（${err.message}），請確認 PAT 權限與 workflow 檔名。`);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function loadLive() {
-      try {
-        const res = await fetch("./paper_bots.json?t=" + Date.now());
-        const d = await res.json();
-        const bots = Object.entries(d.bots || {}).map(([id, v]) => ({ id, label: v.label || id, ...(v.summary || {}) }));
-        bots.sort((a, b) => (b.total_pnl || 0) - (a.total_pnl || 0));
-        const baseMeta = `即時更新：${d.updated_at || "已清空，等待下一輪"}`;
-        const metaEl = document.getElementById("meta");
-        metaEl.dataset.baseMeta = baseMeta;
-        metaEl.textContent = baseMeta;
-
-        document.getElementById("liveRank").innerHTML = bots.length ? bots.map((b, i) => `
-          <div class="card">
-            <div class="row">
-              <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
-              <b class="${(b.total_pnl || 0) >= 0 ? "up" : "down"}">${fmtMoney(b.total_pnl || 0)}</b>
-            </div>
-            <div class="sub">
-              報酬 ${b.return_pct ?? 0}% ｜ 勝率 ${b.win_rate ?? 0}% ｜ 盈虧比 ${b.profit_factor ?? "-"} ｜ 最大回撤 ${b.max_drawdown_pct ?? 0}% ｜ 交易 ${b.total_trades ?? 0} 筆
-            </div>
-          </div>
-        `).join("") : '<div class="meta">尚無即時機器人紀錄。</div>';
+        box.innerHTML = bots.map(b => {
+          const id = b.bot_id || b.id || b.name || 'Bot';
+          const pnl = Number(b.pnl_pct ?? b.return_pct ?? b.pnl ?? 0);
+          const cls = pnl >= 0 ? 'pos' : 'neg';
+          const sign = pnl >= 0 ? '+' : '';
+          return `
+            <div class="card">
+              <div class="top">
+                <strong>${id}</strong>
+                <span class="pnl ${cls}">${sign}${pnl.toFixed(2)}%</span>
+              </div>
+              <div class="meta" style="margin-top:6px;">交易次數：${b.trades ?? b.count ?? '-'} · 勝率：${b.win_rate ?? '-'}</div>
+            </div>`;
+        }).join('');
       } catch {
-        document.getElementById("liveRank").innerHTML = '<div class="meta">尚未產生 paper_bots.json。</div>';
+        document.getElementById('meta').textContent = '無法讀取 paper_bots.json';
       }
     }
 
-    async function loadBacktest(returnGen = false) {
-      const box = document.getElementById("backtestRank");
-      try {
-        const res = await fetch("./backtest_report.json?t=" + Date.now());
-        const d = await res.json();
-        const list = d.leaderboard || [];
-        box.dataset.generatedAt = d.generated_at || "";
-
-        box.innerHTML = list.length ? list.map((b, i) => `
-          <div class="card">
-            <div class="row">
-              <div><span class="badge">#${i + 1}</span><b>${b.label}</b></div>
-              <b class="${(b.total_pnl || 0) >= 0 ? "up" : "down"}">${fmtMoney(b.total_pnl || 0)}</b>
-            </div>
-            <div class="sub">
-              回測樣本 ${d.symbols_count} 檔 / ${b.days_tested} 天 ｜ 勝率 ${b.win_rate}% ｜ 盈虧比 ${b.profit_factor ?? "-"} ｜ 最大回撤 ${b.max_drawdown_pct}% ｜ 交易 ${b.total_trades} 筆
-            </div>
-          </div>
-        `).join("") : '<div class="meta">尚無回測報告。</div>';
-        return returnGen ? (d.generated_at || "") : true;
-      } catch {
-        box.innerHTML = '<div class="meta">尚未產生 backtest_report.json（可點上方「執行歷史回測」或「Actions 頁」產出）。</div>';
-        return returnGen ? "" : false;
+    function resetLocal() {
+      if (confirm('確定要清除本機快取並重新載入嗎？')) {
+        localStorage.clear();
+        location.reload();
       }
     }
 
-    async function reloadAll() {
-      await loadLive();
-      await loadBacktest();
-    }
-
-    reloadAll();
+    load();
   </script>
 </body>
 </html>
