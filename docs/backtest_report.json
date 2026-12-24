@@ -1,57 +1,58 @@
 {
-  "generated_at": "2026-12-24 15:45:42",
+  "generated_at": "2026-12-24 15:59:55",
   "cost_round_trip_pct": 0.43499999999999994,
-  "symbols_count": 20,
+  "symbols_count": 40,
+  "offset": 0,
   "leaderboard": [
-    {
-      "bot_id": "bot_b_fib",
-      "label": "Bot-B 斐波那契黃金區",
-      "days_tested": 22,
-      "total_trades": 90,
-      "win_rate": 67.8,
-      "total_pnl": 2188.69,
-      "return_pct": 0.22,
-      "profit_factor": 1.02,
-      "max_drawdown_pct": 2.88,
-      "skip_reasons": {
-        "counter_trend_blocked": 687,
-        "price_cap": 16,
-        "daily_trade_cap": 374,
-        "below_threshold": 63
-      }
-    },
     {
       "bot_id": "bot_a_bos",
       "label": "Bot-A 順勢結構",
       "days_tested": 22,
-      "total_trades": 80,
-      "win_rate": 60.0,
-      "total_pnl": -16072.46,
-      "return_pct": -1.61,
-      "profit_factor": 0.86,
-      "max_drawdown_pct": 2.96,
+      "total_trades": 63,
+      "win_rate": 63.5,
+      "total_pnl": -13578.64,
+      "return_pct": -1.36,
+      "profit_factor": 0.85,
+      "max_drawdown_pct": 3.62,
       "skip_reasons": {
-        "price_cap": 15,
-        "counter_trend_blocked": 600,
-        "daily_trade_cap": 378,
-        "below_threshold": 59
+        "price_cap": 25,
+        "counter_trend_blocked": 1827,
+        "daily_trade_cap": 22,
+        "below_threshold": 1433
       }
     },
     {
       "bot_id": "bot_c_guard",
       "label": "Bot-C 防軋空保守組",
       "days_tested": 22,
-      "total_trades": 41,
-      "win_rate": 46.3,
-      "total_pnl": -45682.42,
-      "return_pct": -4.57,
-      "profit_factor": 0.45,
-      "max_drawdown_pct": 4.57,
+      "total_trades": 32,
+      "win_rate": 59.4,
+      "total_pnl": -13793.18,
+      "return_pct": -1.38,
+      "profit_factor": 0.69,
+      "max_drawdown_pct": 2.97,
       "skip_reasons": {
-        "counter_trend_blocked": 551,
-        "price_cap": 7,
-        "below_threshold": 142,
-        "daily_trade_cap": 397
+        "daily_trade_cap": 22,
+        "counter_trend_blocked": 1605,
+        "below_threshold": 1066,
+        "price_cap": 15
+      }
+    },
+    {
+      "bot_id": "bot_b_fib",
+      "label": "Bot-B 斐波那契黃金區",
+      "days_tested": 22,
+      "total_trades": 60,
+      "win_rate": 56.7,
+      "total_pnl": -55047.89,
+      "return_pct": -5.5,
+      "profit_factor": 0.48,
+      "max_drawdown_pct": 6.21,
+      "skip_reasons": {
+        "counter_trend_blocked": 2306,
+        "price_cap": 29,
+        "below_threshold": 1442,
+        "daily_trade_cap": 22
       }
     }
   ]
