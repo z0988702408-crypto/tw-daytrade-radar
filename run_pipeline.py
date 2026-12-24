@@ -71,12 +71,17 @@ def _sync_cro_scale(decision: CommitteeDecision) -> None:
     if cro is None:
         return
     verdict = str(getattr(cro, "verdict", "APPROVE") or "APPROVE").upper()
-    mult = getattr(cro, "size_multiplier", None)
-    if mult is None:
-        mult = 0.0 if verdict == "VETO" else (0.5 if verdict == "REDUCE" else 1.0)
-        cro.size_multiplier = float(mult)
-    if hasattr(cro, "position_scale"):
-        cro.position_scale = float(mult)
+    default_scale = 0.0 if verdict == "VETO" else (0.5 if verdict == "REDUCE" else 1.0)
+    raw_scale = getattr(cro, "position_scale", None)
+    if raw_scale is None:
+        raw_scale = getattr(cro, "size_multiplier", None)
+    scale = float(default_scale if raw_scale is None else raw_scale)
+
+    fields = getattr(type(cro), "model_fields", {})
+    if "position_scale" in fields:
+        cro.position_scale = scale
+    if "size_multiplier" in fields:
+        cro.size_multiplier = scale
 
 
 def _decision_to_dict(decision: CommitteeDecision, run_id: str, ts_iso: str) -> Dict[str, Any]:
@@ -88,12 +93,14 @@ def _decision_to_dict(decision: CommitteeDecision, run_id: str, ts_iso: str) -> 
     cro = raw.get("cro_decision")
     if isinstance(cro, dict):
         verdict = str(cro.get("verdict") or "APPROVE").upper()
-        mult = cro.get("size_multiplier")
-        if mult is None:
-            mult = 0.0 if verdict == "VETO" else (0.5 if verdict == "REDUCE" else 1.0)
+        scale = cro.get("position_scale")
+        if scale is None:
+            scale = cro.get("size_multiplier")
+        if scale is None:
+            scale = 0.0 if verdict == "VETO" else (0.5 if verdict == "REDUCE" else 1.0)
         cro["verdict"] = verdict
-        cro["size_multiplier"] = float(mult)
-        cro["position_scale"] = float(mult)
+        cro["position_scale"] = float(scale)
+        cro["size_multiplier"] = float(scale)
         cro.setdefault("veto_reasons", [] if verdict != "VETO" else [cro.get("reason") or "風控否決"])
         cro.setdefault("caution_notes", [] if not cro.get("reason") else [str(cro.get("reason"))])
 
