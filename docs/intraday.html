@@ -2,191 +2,146 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>盤中 15 分鐘 BOS 進場雷達</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 盤中掃描</title>
   <style>
     :root {
-      --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
-      --muted: #8b949e; --up: #ff5c5c; --down: #2ea043; --accent: #58a6ff; --gold: #d29922;
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --long: #22c55e; --short: #f97316;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px);
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header { padding: 14px 4px 8px; }
-    h1 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .nav-link { color: var(--accent); font-size: 13px; text-decoration: none; font-weight: 600; }
-    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .filters { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
-    .filters::-webkit-scrollbar { display: none; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h1 { font-size: 1.18rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .search {
+      width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.88rem; margin-bottom: 10px; outline: none;
+    }
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
     .chip {
-      flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); border-radius: 20px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
-    .chip.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 10px;
+    .chip.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; color: #0b1120; }
+    .LONG { background: var(--long); } .SHORT { background: var(--short); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.8rem; }
+    .stat { background: rgba(11,17,32,.55); padding: 7px 8px; border-radius: 8px; }
+    .stat label { display: block; font-size: 0.68rem; color: var(--muted); }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
-    .card.ready { border-color: rgba(210, 153, 34, 0.8); }
-    .top { display: flex; justify-content: space-between; align-items: baseline; }
-    .title { font-size: 16px; font-weight: 700; }
-    .code { font-size: 13px; color: var(--muted); margin-left: 4px; font-weight: 400; }
-    .up { color: var(--up); } .down { color: var(--down); }
-    .badge {
-      display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700;
-      padding: 3px 8px; border-radius: 6px; background: #21262d; color: var(--text);
-    }
-    .badge.long { background: rgba(255,92,92,0.18); color: #ff9b9b; border: 1px solid rgba(255,92,92,0.45); }
-    .badge.short { background: rgba(88,166,255,0.18); color: #79c0ff; border: 1px solid rgba(88,166,255,0.45); }
-    .badge.bad { background: rgba(46,160,67,0.18); color: #7ee787; border: 1px solid rgba(46,160,67,0.45); }
-    .grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px;
-    }
-    .cell span { display: block; font-size: 11px; color: var(--muted); }
-    .bos-info {
-      margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: #0d1117;
-      border: 1px solid #21262d; font-size: 11px; color: var(--muted); line-height: 1.5;
-    }
-    .reason { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-    .copy-btn {
-      margin-top: 10px; width: 100%; background: #21262d; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 13px; font-weight: 600;
-      cursor: pointer;
-    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab span { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+    .tab.active { color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
-    <h1>
-      盤中 15m BOS 雷達
-      <div class="header-right">
-        <a class="nav-link" href="./bot.html">AI 模擬機器人 →</a>
-        <a class="nav-link" href="./index.html">← 盤前清單</a>
-      </div>
-    </h1>
-    <div class="meta" id="meta">載入中...</div>
+    <div>
+      <h1>盤中掃描 · 15m BOS</h1>
+      <div class="meta" id="meta">載入中...</div>
+    </div>
+    <span class="meta">停損 1.5% / 停利 1.8%</span>
   </header>
 
+  <input id="searchInput" class="search" type="search" placeholder="搜尋股票代號或名稱..." oninput="render()" />
+
   <div class="filters">
-    <button class="chip active" data-f="ready">🔥 符合進場</button>
-    <button class="chip" data-f="BOS_LONG_READY">⚡ BOS 多</button>
-    <button class="chip" data-f="BOS_SHORT_READY">⚡ BOS 空</button>
-    <button class="chip" data-f="LONG_READY">📈 回檔多</button>
-    <button class="chip" data-f="SHORT_READY">📉 反彈空</button>
-    <button class="chip" data-f="all">全部標的</button>
-    <button class="chip" data-f="INVALIDATED">⚠️ 失效警示</button>
+    <button class="chip active" data-dir="ALL" onclick="setDir('ALL')">全部</button>
+    <button class="chip" data-dir="LONG" onclick="setDir('LONG')">做多 LONG</button>
+    <button class="chip" data-dir="SHORT" onclick="setDir('SHORT')">做空 SHORT</button>
+    <button class="chip" data-dir="BOS" onclick="setDir('BOS')">僅 BOS 確認</button>
   </div>
 
   <div id="list"></div>
 
-  <script>
-    let plans = [];
-    let filterMode = 'ready';
-    const READY_SET = new Set(['BOS_LONG_READY', 'BOS_SHORT_READY', 'LONG_READY', 'SHORT_READY']);
+  <nav class="tabbar">
+    <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
+    <a class="tab active" href="./intraday.html"><span>⚡</span>盤中</a>
+    <a class="tab" href="./bots.html"><span>🤖</span>機器人</a>
+    <a class="tab" href="./committee.html"><span>🧠</span>委員會</a>
+  </nav>
 
-    function fmtSigned(v) {
-      if (v === null || v === undefined) return '-';
-      return (v > 0 ? '+' : '') + v + '%';
+  <script>
+    let rows = [];
+    let dirFilter = 'ALL';
+
+    function setDir(d) {
+      dirFilter = d;
+      document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.dir === d));
+      render();
     }
 
     async function load() {
       try {
-        const res = await fetch('./intraday.json?t=' + Date.now());
-        const data = await res.json();
-        plans = data.plans || [];
-        document.getElementById('meta').textContent =
-          `更新：${data.updated_at} ｜ 09:15視窗：${data.signal_window_open ? '開啟中' : '未開啟'} ｜ 符合進場：${data.ready_count} 檔 ｜ 成本門檻：${data.cost_threshold ?? 0.435}%`;
+        const res = await fetch(`./data/intraday.json?t=${Date.now()}`);
+        const json = await res.json();
+        document.getElementById('meta').textContent = `更新：${String(json.updated_at || '-').replace('T', ' ')}`;
+        rows = Array.isArray(json) ? json : (json.items || json.signals || json.candidates || []);
         render();
-      } catch (e) {
-        document.getElementById('list').innerHTML = '<div class="meta">尚未產生 intraday.json，請先執行 Workflow。</div>';
+      } catch {
+        document.getElementById('meta').textContent = '尚未讀取到 intraday.json';
       }
     }
 
     function render() {
-      const list = plans.filter(p => {
-        if (filterMode === 'ready') return READY_SET.has(p.signal);
-        if (filterMode === 'all') return true;
-        return p.signal === filterMode;
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = rows.filter(r => {
+        const sym = String(r.symbol || r.code || '').toLowerCase();
+        const name = String(r.name || r.stock_name || '').toLowerCase();
+        const dir = String(r.direction || r.side || 'LONG').toUpperCase();
+        const bos = Boolean(r.bos_confirmed || r.bos);
+        if (q && !sym.includes(q) && !name.includes(q)) return false;
+        if (dirFilter === 'LONG' && dir !== 'LONG') return false;
+        if (dirFilter === 'SHORT' && dir !== 'SHORT') return false;
+        if (dirFilter === 'BOS' && !bos) return false;
+        return true;
       });
 
-      if (!list.length) {
-        document.getElementById('list').innerHTML = '<div class="meta" style="padding:32px 0;text-align:center;">目前沒有符合此條件的標的</div>';
+      const el = document.getElementById('list');
+      if (!filtered.length) {
+        el.innerHTML = '<div class="card meta">符合條件的標的為 0 檔</div>';
         return;
       }
 
-      document.getElementById('list').innerHTML = list.map(p => {
-        const cls = p.pct_change > 0 ? 'up' : (p.pct_change < 0 ? 'down' : '');
-        const bCls = (p.signal === 'BOS_LONG_READY' || p.signal === 'LONG_READY')
-          ? 'long'
-          : ((p.signal === 'BOS_SHORT_READY' || p.signal === 'SHORT_READY')
-            ? 'short'
-            : (p.signal === 'INVALIDATED' ? 'bad' : ''));
-        const isReady = READY_SET.has(p.signal);
-        const bf = p.bos_fib;
-
+      el.innerHTML = filtered.map(r => {
+        const dir = String(r.direction || r.side || 'LONG').toUpperCase();
+        const entry = Number(r.entry_ref || r.price || r.close || 0);
+        const sl = entry ? (dir === 'LONG' ? (entry * 0.985).toFixed(2) : (entry * 1.015).toFixed(2)) : '-';
+        const tp = entry ? (dir === 'LONG' ? (entry * 1.018).toFixed(2) : (entry * 0.982).toFixed(2)) : '-';
+        const fib = r.fib_0618_dist_pct ?? r.fib_618_dist ?? '-';
+        const bos = Boolean(r.bos_confirmed || r.bos);
         return `
-          <div class="card ${isReady ? 'ready' : ''}">
+          <div class="card">
             <div class="top">
-              <div class="title">${p.name}<span class="code">${p.code}</span></div>
-              <div><b class="${cls}">${p.price}</b> <span class="${cls}" style="font-size:12px;">${fmtSigned(p.pct_change)}</span></div>
+              <strong>${r.symbol || r.code} ${r.name || ''}</strong>
+              <span class="badge ${dir}">${dir}</span>
             </div>
-            <div class="badge ${bCls}">${p.signal_label} ｜ 成交值 ${p.trade_val ?? '-'} 億 ｜ 空間 ${p.expected_reward_pct !== null && p.expected_reward_pct !== undefined ? p.expected_reward_pct + '%' : '-'}</div>
             <div class="grid">
-              <div class="cell"><span>進場參考價</span><b>${p.entry_price ?? '-'}</b></div>
-              <div class="cell"><span>止損點</span><b class="down">${p.stop_loss ?? '-'}</b></div>
-              <div class="cell"><span>目標 1 (前高低/1.272)</span><b class="up">${p.target_1 ?? '-'}</b></div>
-              <div class="cell"><span>目標 2 (延伸)</span><b class="up">${p.target_2 ?? '-'}</b></div>
+              <div class="stat"><label>參考價</label>${entry || '-'}</div>
+              <div class="stat"><label>硬停損 (-1.5%)</label>${sl}</div>
+              <div class="stat"><label>分批停利 (+1.8%)</label>${tp}</div>
+              <div class="stat"><label>0.618 距離</label>${fib}%</div>
+              <div class="stat"><label>15m BOS</label>${bos ? '✅ 確認' : '⏳ 觀察'}</div>
+              <div class="stat"><label>成本門檻</label>${r.cost_pct || 0.435}%</div>
             </div>
-            ${bf ? `
-              <div class="bos-info">
-                5m 多 BOS 0.70–0.79：${bf.bull_079}–${bf.bull_070}（前高 ${bf.bos_prev_high}）<br>
-                5m 空 BOS 0.70–0.79：${bf.bear_070}–${bf.bear_079}（前低 ${bf.bos_prev_low}）
-              </div>
-            ` : ''}
-            <div class="reason">${p.reason}</div>
-            <button class="copy-btn" onclick="copyPlan('${p.code}')">📋 複製進場/止損/目標備忘</button>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
-    async function copyPlan(code) {
-      const p = plans.find(x => x.code === code);
-      if (!p) return;
-      const text = [
-        `【${p.name} ${p.code}】${p.signal_label}`,
-        `現價：${p.price}（成交值：${p.trade_val ?? '-'} 億）`,
-        `進場參考：${p.entry_price ?? '-'}`,
-        `止損點：${p.stop_loss ?? '-'}`,
-        `目標 1：${p.target_1 ?? '-'} / 目標 2：${p.target_2 ?? '-'}`,
-        `預期空間：${p.expected_reward_pct ?? '-'}%（成本門檻 0.435%）`,
-        `紀律：09:15 後確認訊號，到目標1先出一半`
-      ].join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-        alert('已複製：' + p.name + ' 下單備忘');
-      } catch {
-        alert(text);
-      }
-    }
-
-    document.querySelectorAll('.chip').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        filterMode = btn.dataset.f;
-        render();
-      });
-    });
-
     load();
-    setInterval(load, 60000);
   </script>
 </body>
 </html>
