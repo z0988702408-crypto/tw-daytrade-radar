@@ -29,7 +29,7 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
-        run: python scripts/backtest_bots.py --committee-mode hybrid --limit-symbols 8 --max-evals 30
+        run: python scripts/backtest_bots.py --committee-mode hybrid --limit-symbols 40 --max-evals 60
 
       - name: Commit and push backtest report
         run: |
