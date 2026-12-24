@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>台股雷達 · 模擬機器人</title>
+  <title>台股雷達 · 模擬機器人與歷史試跑</title>
   <style>
     :root {
       --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
       --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
-      --pos: #22c55e; --neg: #ef4444;
+      --pos: #22c55e; --neg: #ef4444; --warn: #f59e0b;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -16,17 +16,35 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h1 { font-size: 1.18rem; margin: 0; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 16px 0 8px; }
     .meta { font-size: 0.74rem; color: var(--muted); }
     .btn {
       background: rgba(239,68,68,.12); color: #fca5a5; border: 1px solid rgba(239,68,68,.45);
-      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex: 0 0 auto;
     }
+    .btn-ghost {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .chip {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .pnl { font-size: 1.05rem; font-weight: 800; }
     .pos { color: var(--pos); } .neg { color: var(--neg); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 0.78rem; }
+    .stat { background: rgba(11,17,32,.55); padding: 7px 8px; border-radius: 8px; }
+    .stat label { display: block; font-size: 0.68rem; color: var(--muted); }
+    details { margin-top: 8px; background: rgba(11,17,32,.45); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .run-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,.14); font-size: 0.78rem; }
+    .run-row:last-child { border-bottom: none; }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -44,10 +62,27 @@
       <h1>模擬機器人 · Bot A / B / C</h1>
       <div class="meta" id="meta">載入中...</div>
     </div>
-    <button class="btn" onclick="resetLocal()">確認重置</button>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-ghost" onclick="loadAll()">重整</button>
+      <button class="btn" onclick="resetLocal()">確認重置</button>
+    </div>
   </header>
 
   <div id="botsBox"></div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h2>歷史試跑（Backtest）</h2>
+    <span class="meta" id="btMeta">-</span>
+  </div>
+
+  <div class="filters" id="btFilters">
+    <button class="chip active" data-bot="ALL" onclick="setBotFilter('ALL')">全部</button>
+    <button class="chip" data-bot="Bot_A" onclick="setBotFilter('Bot_A')">Bot A</button>
+    <button class="chip" data-bot="Bot_B" onclick="setBotFilter('Bot_B')">Bot B</button>
+    <button class="chip" data-bot="Bot_C" onclick="setBotFilter('Bot_C')">Bot C</button>
+  </div>
+
+  <div id="backtestBox"></div>
 
   <nav class="tabbar">
     <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
@@ -57,34 +92,163 @@
   </nav>
 
   <script>
-    async function load() {
+    let btRecords = [];
+    let botFilter = 'ALL';
+
+    async function tryJson(path) {
       try {
-        const res = await fetch(`./data/paper_bots.json?t=${Date.now()}`);
-        const json = await res.json();
-        document.getElementById('meta').textContent = `更新：${String(json.updated_at || '-').replace('T', ' ')}`;
-        const bots = Array.isArray(json) ? json : (json.bots || json.items || []);
-        const box = document.getElementById('botsBox');
-        if (!bots.length) {
-          box.innerHTML = '<div class="card meta">尚未找到 paper_bots.json 機器人紀錄</div>';
-          return;
-        }
-        box.innerHTML = bots.map(b => {
-          const id = b.bot_id || b.id || b.name || 'Bot';
-          const pnl = Number(b.pnl_pct ?? b.return_pct ?? b.pnl ?? 0);
-          const cls = pnl >= 0 ? 'pos' : 'neg';
-          const sign = pnl >= 0 ? '+' : '';
-          return `
-            <div class="card">
-              <div class="top">
-                <strong>${id}</strong>
-                <span class="pnl ${cls}">${sign}${pnl.toFixed(2)}%</span>
-              </div>
-              <div class="meta" style="margin-top:6px;">交易次數：${b.trades ?? b.count ?? '-'} · 勝率：${b.win_rate ?? '-'}</div>
-            </div>`;
-        }).join('');
+        const res = await fetch(`${path}?t=${Date.now()}`);
+        if (!res.ok) return null;
+        return await res.json();
       } catch {
-        document.getElementById('meta').textContent = '無法讀取 paper_bots.json';
+        return null;
       }
+    }
+
+    function normalizeBotName(raw) {
+      const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (s.includes('BOTA') || s === 'A') return 'Bot_A';
+      if (s.includes('BOTB') || s === 'B') return 'Bot_B';
+      if (s.includes('BOTC') || s.includes('BOTD') || s === 'C' || s === 'D') return 'Bot_C';
+      return raw || 'Bot';
+    }
+
+    async function loadAll() {
+      const [paperBots, portfolio, backtest] = await Promise.all([
+        tryJson('./data/paper_bots.json'),
+        tryJson('./data/paper_portfolio.json'),
+        tryJson('./data/backtest_report.json')
+      ]);
+
+      renderBots(paperBots, portfolio);
+      renderBacktest(backtest);
+    }
+
+    function renderBots(paperBots, portfolio) {
+      const metaEl = document.getElementById('meta');
+      const box = document.getElementById('botsBox');
+      const source = paperBots || portfolio;
+
+      if (!source) {
+        metaEl.textContent = '尚未偵測到 paper_bots.json / paper_portfolio.json';
+        box.innerHTML = '<div class="card meta">目前沒有即時模擬快照，下方仍可查看歷史試跑紀錄（若已產生 backtest_report.json）。</div>';
+        return;
+      }
+
+      const updated = source.updated_at || portfolio?.updated_at || '-';
+      metaEl.textContent = `更新：${String(updated).replace('T', ' ')}`;
+
+      let bots = Array.isArray(source) ? source : (source.bots || source.items || []);
+      if (!bots.length && portfolio && typeof portfolio === 'object') {
+        const mapObj = portfolio.bots || portfolio.positions_by_bot;
+        if (mapObj && typeof mapObj === 'object') {
+          bots = Object.entries(mapObj).map(([k, v]) => ({ bot_id: k, ...(v || {}) }));
+        }
+      }
+
+      if (!bots.length) {
+        box.innerHTML = '<div class="card meta">檔案已讀取，但尚無機器人明細。</div>';
+        return;
+      }
+
+      box.innerHTML = bots.map(b => {
+        const id = normalizeBotName(b.bot_id || b.id || b.name);
+        const pnl = Number(b.pnl_pct ?? b.return_pct ?? b.realized_pnl_pct ?? b.pnl ?? 0);
+        const cls = pnl >= 0 ? 'pos' : 'neg';
+        const sign = pnl >= 0 ? '+' : '';
+        return `
+          <div class="card">
+            <div class="top">
+              <strong>${id}</strong>
+              <span class="pnl ${cls}">${sign}${pnl.toFixed(2)}%</span>
+            </div>
+            <div class="grid">
+              <div class="stat"><label>交易次數</label>${b.trades ?? b.count ?? '-'}</div>
+              <div class="stat"><label>勝率</label>${b.win_rate ?? '-'}</div>
+              <div class="stat"><label>最大回撤</label>${b.max_drawdown ?? b.mdd ?? '-'}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setBotFilter(bot) {
+      botFilter = bot;
+      document.querySelectorAll('#btFilters .chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.bot === bot);
+      });
+      renderBacktestList();
+    }
+
+    function renderBacktest(backtest) {
+      const btMeta = document.getElementById('btMeta');
+      const box = document.getElementById('backtestBox');
+
+      if (!backtest) {
+        btMeta.textContent = '無 backtest_report.json';
+        box.innerHTML = '<div class="card meta">尚未找到 docs/data/backtest_report.json，可先執行 Backtest Multi Bots 工作流。</div>';
+        return;
+      }
+
+      const updated = backtest.updated_at || backtest.generated_at || '-';
+      btMeta.textContent = `更新：${String(updated).replace('T', ' ')}`;
+
+      const rawList = Array.isArray(backtest)
+        ? backtest
+        : (backtest.results || backtest.runs || backtest.bots || backtest.history || backtest.items || []);
+
+      if (Array.isArray(rawList)) {
+        btRecords = rawList.map(r => ({
+          ...r,
+          bot_norm: normalizeBotName(r.bot_id || r.bot || r.strategy || r.name)
+        }));
+      } else {
+        btRecords = [];
+      }
+
+      renderBacktestList();
+    }
+
+    function renderBacktestList() {
+      const box = document.getElementById('backtestBox');
+      const filtered = botFilter === 'ALL'
+        ? btRecords
+        : btRecords.filter(r => r.bot_norm === botFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card meta">此篩選條件下沒有歷史試跑紀錄。</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(r => {
+        const pnl = Number(r.pnl_pct ?? r.total_return_pct ?? r.return_pct ?? r.pnl ?? 0);
+        const cls = pnl >= 0 ? 'pos' : 'neg';
+        const sign = pnl >= 0 ? '+' : '';
+        const runs = Array.isArray(r.runs || r.trades_history || r.episodes)
+          ? (r.runs || r.trades_history || r.episodes).slice(0, 10)
+          : [];
+
+        return `
+          <div class="card">
+            <div class="top">
+              <strong>${r.bot_norm} <span class="meta">${r.period || r.range || r.run_id || ''}</span></strong>
+              <span class="pnl ${cls}">${sign}${pnl.toFixed(2)}%</span>
+            </div>
+            <div class="grid">
+              <div class="stat"><label>試跑筆數</label>${r.trades ?? r.samples ?? runs.length ?? '-'}</div>
+              <div class="stat"><label>勝率</label>${r.win_rate ?? '-'}</div>
+              <div class="stat"><label>MDD</label>${r.max_drawdown ?? r.mdd ?? '-'}</div>
+            </div>
+            ${runs.length ? `
+              <details>
+                <summary>查看近期試跑明細（${runs.length} 筆）</summary>
+                ${runs.map(item => {
+                  const itemPnl = Number(item.pnl_pct ?? item.return_pct ?? item.pnl ?? 0);
+                  const itemCls = itemPnl >= 0 ? 'pos' : 'neg';
+                  return `<div class="run-row"><span>${item.date || item.run_id || item.symbol || '-'}</span><span class="${itemCls}">${itemPnl >= 0 ? '+' : ''}${itemPnl.toFixed(2)}%</span></div>`;
+                }).join('')}
+              </details>` : ''}
+          </div>`;
+      }).join('');
     }
 
     function resetLocal() {
@@ -94,7 +258,7 @@
       }
     }
 
-    load();
+    loadAll();
   </script>
 </body>
 </html>
