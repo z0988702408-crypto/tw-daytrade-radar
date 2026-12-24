@@ -1,11 +1,11 @@
 {
-  "run_id": "20261224_2233_postmarket",
+  "run_id": "20261224_2249_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-24T22:33:58",
+  "updated_at": "2026-12-24T22:49:41",
   "decisions": [
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "6446",
       "name": "藥華藥",
       "source_bots": [
@@ -54,8 +54,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "3596",
       "name": "智易",
       "source_bots": [
@@ -104,8 +104,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "8046",
       "name": "南電",
       "source_bots": [
@@ -151,8 +151,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "6285",
       "name": "啟碁",
       "source_bots": [
@@ -200,8 +200,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [
@@ -249,8 +249,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_2233_postmarket",
-      "timestamp": "2026-12-24T22:33:58",
+      "run_id": "20261224_2249_postmarket",
+      "timestamp": "2026-12-24T22:49:41",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [
@@ -315,7 +315,7 @@
         "recommended_scale_cap": 1.0,
         "violations": [],
         "strengths": [
-          "已累積回測紀錄（勝率：43.9）",
+          "已累積回測紀錄（勝率：44.4）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
@@ -361,16 +361,16 @@
       }
     },
     "backtest_review": {
-      "headline": "回測最佳獲利因子為 Bot_B（PF 0.83，MDD 1.67%）。",
+      "headline": "回測最佳獲利因子為 Bot_A（PF 0.83，MDD 2.54%）。",
       "bots": [
         {
           "bot_id": "Bot_A",
           "label": "Bot-A 順勢結構",
-          "total_trades": 66,
-          "win_rate": 43.9,
-          "profit_factor": 0.68,
-          "return_pct": -3.79,
-          "max_drawdown_pct": 4.38,
+          "total_trades": 27,
+          "win_rate": 44.4,
+          "profit_factor": 0.83,
+          "return_pct": -0.67,
+          "max_drawdown_pct": 2.54,
           "discipline_score": 100,
           "status": "HEALTHY",
           "recommended_scale_cap": 1.0
@@ -401,7 +401,7 @@
         }
       ],
       "recommendations": [
-        "Bot_A 獲利因子 0.68 < 1.0（報酬 -3.79%），建議收緊 09:15 後 BOS 確認與成本覆蓋門檻，暫維持 1.0x 權重。",
+        "Bot_A 獲利因子 0.83 < 1.0（報酬 -0.67%），建議收緊 09:15 後 BOS 確認與成本覆蓋門檻，暫維持 1.0x 權重。",
         "Bot_B 獲利因子 0.83 < 1.0（報酬 -1.08%），建議收緊 09:15 後 BOS 確認與成本覆蓋門檻，暫維持 1.0x 權重。",
         "Bot_C 獲利因子 0.45 < 1.0（報酬 -1.48%），建議收緊 09:15 後 BOS 確認與成本覆蓋門檻，暫維持 1.0x 權重。"
       ]
