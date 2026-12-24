@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 import requests
@@ -11,7 +12,6 @@ from schemas import BotProposal, CommitteeDecision, CroDecision
 try:
     from schemas import AgentOpinion  # type: ignore
 except ImportError:
-    from dataclasses import dataclass
 
     @dataclass
     class AgentOpinion:  # type: ignore
@@ -69,72 +69,117 @@ class CommitteeEngine:
         except Exception:
             return None
 
+    def _build_missing_submodel(self, field_info: Any, base_payload: Dict[str, Any]) -> Any:
+        annotation = getattr(field_info, "annotation", None)
+        origin = getattr(annotation, "__origin__", None)
+        if origin is not None:
+            return base_payload
+        model_fields = getattr(annotation, "model_fields", None)
+        if not isinstance(model_fields, dict):
+            return base_payload
+
+        filled: Dict[str, Any] = {}
+        for k, sub_info in model_fields.items():
+            if k in base_payload:
+                filled[k] = base_payload[k]
+                continue
+            if not sub_info.is_required():
+                continue
+            sub_ann = getattr(sub_info, "annotation", None)
+            if sub_ann is str:
+                filled[k] = ""
+            elif sub_ann is int:
+                filled[k] = 0
+            elif sub_ann is float:
+                filled[k] = 0.0
+            elif sub_ann is bool:
+                filled[k] = False
+            elif getattr(sub_ann, "__origin__", None) is list:
+                filled[k] = []
+            elif getattr(sub_ann, "__origin__", None) is dict:
+                filled[k] = {}
+            else:
+                filled[k] = self._build_missing_submodel(sub_info, {})
+        return filled
+
     def _rule_evaluate(self, run_id: str, proposals: List[BotProposal]) -> CommitteeDecision:
         primary = proposals[0]
-        opinions: List[AgentOpinion] = []
-
-        score_tech = 75.0 if primary.bos_confirmed else 52.0
-        if abs(primary.fib_0618_dist_pct) <= 1.5:
-            score_tech += 10.0
-        opinions.append(
-            AgentOpinion(
-                agent_name="技術結構分析師",
-                stance="BULL" if primary.direction == "LONG" else "BEAR",
-                confidence=min(95.0, score_tech),
-                rationale=(
+        opinions = [
+            {
+                "agent_name": "技術結構分析師",
+                "stance": "BULL" if primary.direction == "LONG" else "BEAR",
+                "confidence": min(
+                    95.0,
+                    (75.0 if primary.bos_confirmed else 52.0)
+                    + (10.0 if abs(primary.fib_0618_dist_pct) <= 1.5 else 0.0),
+                ),
+                "rationale": (
                     f"618 偏離 {primary.fib_0618_dist_pct:+.2f}%，"
                     f"{'已確認 BOS' if primary.bos_confirmed else 'BOS 未確認'}。"
                 ),
-            )
-        )
-
-        liq_ok = bool(primary.liquidity_ok) and primary.volume_ratio >= 1.0
-        opinions.append(
-            AgentOpinion(
-                agent_name="量能流動性研究員",
-                stance="BULL" if liq_ok else "NEUTRAL",
-                confidence=80.0 if liq_ok else 45.0,
-                rationale=f"量比 {primary.volume_ratio:.2f}x，流動性{'充足' if liq_ok else '偏弱'}。",
-            )
-        )
+            },
+            {
+                "agent_name": "量能流動性研究員",
+                "stance": "BULL" if (primary.liquidity_ok and primary.volume_ratio >= 1.0) else "NEUTRAL",
+                "confidence": 80.0 if (primary.liquidity_ok and primary.volume_ratio >= 1.0) else 45.0,
+                "rationale": f"量比 {primary.volume_ratio:.2f}x，流動性{'充足' if primary.liquidity_ok else '偏弱'}。",
+            },
+        ]
 
         if not primary.liquidity_ok:
-            verdict = "VETO"
-            size_mult = 0.0
-            reason = "流動性未達門檻，風控否決。"
+            verdict, size_mult, reason = "VETO", 0.0, "流動性未達門檻，風控否決。"
         elif not primary.bos_confirmed:
-            verdict = "REDUCE"
-            size_mult = 0.5
-            reason = "結構尚未完全確認，建議 0.5x 試單。"
+            verdict, size_mult, reason = "REDUCE", 0.5, "結構尚未完全確認，建議 0.5x 試單。"
         else:
-            verdict = "APPROVE"
-            size_mult = 1.0
-            reason = "成本、流動性與結構皆符合門檻。"
+            verdict, size_mult, reason = "APPROVE", 1.0, "成本、流動性與結構皆符合門檻。"
 
         entry = float(primary.entry_ref)
-        if primary.direction == "LONG":
-            stop_loss = round(entry * 0.985, 2)
-            take_profit = round(entry * 1.018, 2)
-        else:
-            stop_loss = round(entry * 1.015, 2)
-            take_profit = round(entry * 0.982, 2)
+        stop_loss = round(entry * (0.985 if primary.direction == "LONG" else 1.015), 2)
+        take_profit = round(entry * (1.018 if primary.direction == "LONG" else 0.982), 2)
 
-        return CommitteeDecision(
-            run_id=run_id,
-            symbol=primary.symbol,
-            name=primary.name,
-            direction=primary.direction,
-            bot_id=primary.bot_id,
-            opinions=opinions,
-            cro_decision=CroDecision(
-                verdict=verdict,
-                size_multiplier=size_mult,
-                entry_ref=entry,
-                stop_loss=stop_loss,
-                take_profit=take_profit,
-                reason=reason,
-            ),
-        )
+        payload: Dict[str, Any] = {
+            "run_id": run_id,
+            "symbol": primary.symbol,
+            "name": primary.name,
+            "direction": primary.direction,
+            "bot_id": primary.bot_id,
+            "opinions": opinions,
+            "cro_decision": {
+                "verdict": verdict,
+                "size_multiplier": size_mult,
+                "entry_ref": entry,
+                "stop_loss": stop_loss,
+                "take_profit": take_profit,
+                "reason": reason,
+            },
+            "deterministic_metrics": {
+                "run_id": run_id,
+                "symbol": primary.symbol,
+                "cost_pct": float(primary.cost_pct),
+                "fib_0618_dist_pct": float(primary.fib_0618_dist_pct),
+                "volume_ratio": float(primary.volume_ratio),
+                "liquidity_ok": bool(primary.liquidity_ok),
+            },
+            "scout_report": {
+                "run_id": run_id,
+                "symbol": primary.symbol,
+                "summary": f"{primary.name or primary.symbol} {primary.direction} 候選",
+                "caution_notes": [],
+            },
+            "debate": {
+                "run_id": run_id,
+                "symbol": primary.symbol,
+                "consensus": verdict,
+                "caution_notes": [],
+            },
+        }
+
+        model_fields = getattr(CommitteeDecision, "model_fields", {})
+        for req_key in ("deterministic_metrics", "scout_report", "debate"):
+            if req_key in model_fields:
+                payload[req_key] = self._build_missing_submodel(model_fields[req_key], payload[req_key])
+
+        return CommitteeDecision.model_validate(payload)
 
     def evaluate_group(self, run_id: str, proposals: List[BotProposal]) -> CommitteeDecision:
         if not proposals:
