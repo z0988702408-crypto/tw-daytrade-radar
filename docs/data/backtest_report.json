@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-25 07:10:52",
+  "generated_at": "2026-12-25 07:37:49",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 40,
   "offset": 0,
   "committee_gated": true,
   "committee_mode": "hybrid",
   "committee_stats": {
-    "verdict_APPROVE": 43,
-    "cache_hits": 55,
+    "verdict_APPROVE": 41,
+    "cache_hits": 57,
     "verdict_VETO": 7,
     "verdict_REDUCE": 5
   },
@@ -18,11 +18,11 @@
       "style": "bos",
       "days_tested": 22,
       "total_trades": 27,
-      "win_rate": 40.7,
-      "total_pnl": -8717.13,
-      "return_pct": -0.87,
-      "profit_factor": 0.76,
-      "max_drawdown_pct": 2.44,
+      "win_rate": 33.3,
+      "total_pnl": -19256.62,
+      "return_pct": -1.93,
+      "profit_factor": 0.49,
+      "max_drawdown_pct": 2.72,
       "skip_reasons": {
         "price_cap": 346,
         "counter_trend_blocked": 6297,
@@ -37,15 +37,14 @@
       "days_tested": 22,
       "total_trades": 44,
       "win_rate": 43.2,
-      "total_pnl": -10800.24,
-      "return_pct": -1.08,
-      "profit_factor": 0.83,
-      "max_drawdown_pct": 1.67,
+      "total_pnl": -5487.59,
+      "return_pct": -0.55,
+      "profit_factor": 0.91,
+      "max_drawdown_pct": 1.32,
       "skip_reasons": {
         "price_cap": 83,
-        "fib_wait": 414,
+        "fib_bias_mismatch": 644,
         "committee_veto": 17,
-        "fib_bias_mismatch": 230,
         "counter_trend_blocked": 1207
       }
     },
@@ -55,15 +54,15 @@
       "style": "guard",
       "days_tested": 22,
       "total_trades": 22,
-      "win_rate": 40.9,
-      "total_pnl": -14800.81,
-      "return_pct": -1.48,
-      "profit_factor": 0.45,
-      "max_drawdown_pct": 1.84,
+      "win_rate": 45.5,
+      "total_pnl": -3231.76,
+      "return_pct": -0.32,
+      "profit_factor": 0.85,
+      "max_drawdown_pct": 1.18,
       "skip_reasons": {
-        "price_cap": 73,
-        "guard_wait": 892,
-        "counter_trend_blocked": 1076
+        "price_cap": 42,
+        "guard_wait": 433,
+        "counter_trend_blocked": 583
       }
     }
   ]
