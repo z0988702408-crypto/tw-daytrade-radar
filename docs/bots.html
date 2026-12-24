@@ -16,18 +16,24 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
     h1 { font-size: 1.15rem; margin: 0; }
-    h2 { font-size: 1rem; margin: 16px 0 8px; }
+    h2 { font-size: 1rem; margin: 0; }
     .meta { font-size: 0.74rem; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .btn {
       background: rgba(239,68,68,.12); color: #fca5a5; border: 1px solid rgba(239,68,68,.45);
-      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex: 0 0 auto;
+      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; text-decoration: none;
     }
     .btn-ghost {
       background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none;
     }
+    .btn-run {
+      background: rgba(34,197,94,.16); color: #86efac; border: 1px solid rgba(34,197,94,.5);
+      border-radius: 10px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 16px 0 8px; flex-wrap: wrap; }
     .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
     .chip {
       flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
@@ -45,6 +51,21 @@
     summary { cursor: pointer; font-weight: 600; color: var(--accent); }
     .run-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(148,163,184,.14); font-size: 0.78rem; }
     .run-row:last-child { border-bottom: none; }
+    .status-msg { font-size: 0.76rem; color: #7dd3fc; margin-bottom: 8px; min-height: 1.1em; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(2,6,23,.78); align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .modal label { display: block; font-size: 0.76rem; color: var(--muted); margin: 10px 0 4px; }
+    .modal input {
+      width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; font-size: 0.86rem;
+    }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -62,15 +83,20 @@
       <h1>模擬機器人 · Bot A / B / C</h1>
       <div class="meta" id="meta">載入中...</div>
     </div>
-    <div style="display:flex;gap:6px;">
-      <button class="btn-ghost" onclick="loadAll()">重整</button>
-      <button class="btn" onclick="resetLocal()">確認重置</button>
-    </div>
+    <button class="btn" onclick="resetLocal()">確認重置</button>
   </header>
+
+  <div class="toolbar">
+    <button class="btn-run" id="runBacktestBtn" onclick="triggerBacktest()">▶ 執行回測</button>
+    <button class="btn-ghost" onclick="openSettings()">⚙ 觸發設定</button>
+    <button class="btn-ghost" onclick="loadAll()">重整</button>
+    <a class="btn-ghost" id="actionsLink" href="https://github.com" target="_blank" rel="noopener">開啟 Actions</a>
+  </div>
+  <div class="status-msg" id="statusMsg"></div>
 
   <div id="botsBox"></div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;">
+  <div class="section-head">
     <h2>歷史試跑（Backtest）</h2>
     <span class="meta" id="btMeta">-</span>
   </div>
@@ -84,6 +110,23 @@
 
   <div id="backtestBox"></div>
 
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <strong>GitHub Actions 回測觸發設定</strong>
+      <div class="meta" style="margin-top:4px;">僅存於此裝置瀏覽器（localStorage），建議使用僅含 Actions 權限的 Fine-grained Token。</div>
+      <label>Repo（owner/repo，留空自動偵測）</label>
+      <input id="cfgRepo" placeholder="例如 z0988702408-crypto/tw-daytrade-radar" />
+      <label>Workflow 檔名</label>
+      <input id="cfgWorkflow" placeholder="backtest.yml" />
+      <label>Fine-grained PAT（選填）</label>
+      <input id="cfgToken" type="password" placeholder="github_pat_..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn-ghost" onclick="closeSettings()">取消</button>
+        <button class="btn-run" onclick="saveSettings()">儲存</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="tabbar">
     <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
     <a class="tab" href="./intraday.html"><span>⚡</span>盤中</a>
@@ -92,8 +135,107 @@
   </nav>
 
   <script>
+    const STORAGE_KEY = 'tw_radar_backtest_cfg_v1';
     let btRecords = [];
     let botFilter = 'ALL';
+
+    function detectRepo() {
+      const host = location.hostname || '';
+      const owner = host.endsWith('.github.io') ? host.replace('.github.io', '') : '';
+      const parts = (location.pathname || '/').split('/').filter(Boolean);
+      const repo = parts.length > 0 ? parts[0] : '';
+      return owner && repo ? `${owner}/${repo}` : '';
+    }
+
+    function getCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          repo: saved.repo || detectRepo(),
+          workflow: saved.workflow || 'backtest.yml',
+          token: saved.token || ''
+        };
+      } catch {
+        return { repo: detectRepo(), workflow: 'backtest.yml', token: '' };
+      }
+    }
+
+    function syncActionsLink() {
+      const cfg = getCfg();
+      const link = document.getElementById('actionsLink');
+      link.href = cfg.repo ? `https://github.com/${cfg.repo}/actions` : 'https://github.com';
+    }
+
+    function openSettings() {
+      const cfg = getCfg();
+      document.getElementById('cfgRepo').value = cfg.repo;
+      document.getElementById('cfgWorkflow').value = cfg.workflow;
+      document.getElementById('cfgToken').value = cfg.token;
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    function saveSettings() {
+      const payload = {
+        repo: document.getElementById('cfgRepo').value.trim(),
+        workflow: document.getElementById('cfgWorkflow').value.trim() || 'backtest.yml',
+        token: document.getElementById('cfgToken').value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      syncActionsLink();
+      closeSettings();
+      setStatus('已儲存觸發設定。');
+    }
+
+    function setStatus(msg) {
+      document.getElementById('statusMsg').textContent = msg;
+    }
+
+    async function triggerBacktest() {
+      const cfg = getCfg();
+      const btn = document.getElementById('runBacktestBtn');
+      if (!cfg.repo) {
+        openSettings();
+        setStatus('請先確認 owner/repo。');
+        return;
+      }
+      if (!cfg.token) {
+        const actionsUrl = `https://github.com/${cfg.repo}/actions/workflows/${cfg.workflow}`;
+        window.open(actionsUrl, '_blank', 'noopener');
+        setStatus(`未設定 Token，已開啟 ${cfg.workflow} 頁面；也可點「觸發設定」填入 PAT 直接執行。`);
+        return;
+      }
+
+      btn.disabled = true;
+      setStatus(`正在觸發 ${cfg.workflow}...`);
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${cfg.repo}/actions/workflows/${cfg.workflow}/dispatches`,
+          {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${cfg.token}`,
+              'X-GitHub-Api-Version': '2022-11-28'
+            },
+            body: JSON.stringify({ ref: 'main' })
+          }
+        );
+        if (res.status === 204) {
+          setStatus('已送出回測執行請求，約 30–90 秒後按「重整」查看最新報告。');
+        } else {
+          const errText = await res.text();
+          setStatus(`觸發失敗（HTTP ${res.status}）：${errText.slice(0, 120)}`);
+        }
+      } catch (e) {
+        setStatus(`網路或權限錯誤：${e.message || e}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     async function tryJson(path) {
       try {
@@ -114,12 +256,12 @@
     }
 
     async function loadAll() {
+      syncActionsLink();
       const [paperBots, portfolio, backtest] = await Promise.all([
         tryJson('./data/paper_bots.json'),
         tryJson('./data/paper_portfolio.json'),
         tryJson('./data/backtest_report.json')
       ]);
-
       renderBots(paperBots, portfolio);
       renderBacktest(backtest);
     }
@@ -131,7 +273,7 @@
 
       if (!source) {
         metaEl.textContent = '尚未偵測到 paper_bots.json / paper_portfolio.json';
-        box.innerHTML = '<div class="card meta">目前沒有即時模擬快照，下方仍可查看歷史試跑紀錄（若已產生 backtest_report.json）。</div>';
+        box.innerHTML = '<div class="card meta">目前沒有即時模擬快照；可按上方「▶ 執行回測」觸發工作流產生報告。</div>';
         return;
       }
 
@@ -185,7 +327,7 @@
 
       if (!backtest) {
         btMeta.textContent = '無 backtest_report.json';
-        box.innerHTML = '<div class="card meta">尚未找到 docs/data/backtest_report.json，可先執行 Backtest Multi Bots 工作流。</div>';
+        box.innerHTML = '<div class="card meta">尚未找到 docs/data/backtest_report.json，可按上方「▶ 執行回測」或直接到 Actions 手動執行。</div>';
         return;
       }
 
@@ -196,23 +338,16 @@
         ? backtest
         : (backtest.results || backtest.runs || backtest.bots || backtest.history || backtest.items || []);
 
-      if (Array.isArray(rawList)) {
-        btRecords = rawList.map(r => ({
-          ...r,
-          bot_norm: normalizeBotName(r.bot_id || r.bot || r.strategy || r.name)
-        }));
-      } else {
-        btRecords = [];
-      }
+      btRecords = Array.isArray(rawList)
+        ? rawList.map(r => ({ ...r, bot_norm: normalizeBotName(r.bot_id || r.bot || r.strategy || r.name) }))
+        : [];
 
       renderBacktestList();
     }
 
     function renderBacktestList() {
       const box = document.getElementById('backtestBox');
-      const filtered = botFilter === 'ALL'
-        ? btRecords
-        : btRecords.filter(r => r.bot_norm === botFilter);
+      const filtered = botFilter === 'ALL' ? btRecords : btRecords.filter(r => r.bot_norm === botFilter);
 
       if (!filtered.length) {
         box.innerHTML = '<div class="card meta">此篩選條件下沒有歷史試跑紀錄。</div>';
@@ -252,7 +387,7 @@
     }
 
     function resetLocal() {
-      if (confirm('確定要清除本機快取並重新載入嗎？')) {
+      if (confirm('確定要清除本機快取（含觸發設定）並重新載入嗎？')) {
         localStorage.clear();
         location.reload();
       }
