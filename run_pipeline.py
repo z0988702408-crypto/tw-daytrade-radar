@@ -109,6 +109,72 @@ def _decision_to_dict(decision: CommitteeDecision, run_id: str, ts_iso: str) -> 
     return raw
 
 
+def _build_frontend_review(
+    raw_review: Dict[str, Any], bt_report: Dict[str, Any]
+) -> Dict[str, Any]:
+    if not isinstance(raw_review, dict):
+        raw_review = {}
+
+    bt_review = raw_review.get("backtest_review") if isinstance(raw_review.get("backtest_review"), dict) else {}
+    bt_bots = bt_review.get("bots") if isinstance(bt_review.get("bots"), list) else []
+
+    if not bt_bots and isinstance(bt_report.get("leaderboard"), list):
+        bt_bots = bt_report["leaderboard"]
+
+    bot_audits: Dict[str, Dict[str, Any]] = {}
+    for b in bt_bots:
+        if not isinstance(b, dict):
+            continue
+        bid = str(b.get("bot_id") or "Bot")
+        mdd = b.get("max_drawdown_pct")
+        if mdd is None:
+            mdd = b.get("mdd_pct")
+        weaknesses = list(b.get("weaknesses") or [])
+        if mdd is not None and not any("MDD" in str(w) or "最大回撤" in str(w) for w in weaknesses):
+            try:
+                weaknesses.insert(0, f"回測最大回撤（MDD）：{float(mdd):.2f}%")
+            except (TypeError, ValueError):
+                pass
+        if not weaknesses and b.get("profit_factor") is not None:
+            try:
+                pf_val = float(b["profit_factor"])
+                if pf_val < 1.0:
+                    weaknesses.append(f"獲利因子（PF {pf_val:.2f}）仍低於 1.0")
+            except (TypeError, ValueError):
+                pass
+
+        improvements = list(b.get("improvements") or [])
+        if not improvements and b.get("action"):
+            improvements = [str(b["action"])]
+
+        bot_audits[bid] = {
+            "discipline_score": b.get("discipline_score", 100),
+            "status": b.get("status", "HEALTHY"),
+            "max_multiplier": b.get("max_multiplier", 1.0),
+            "strengths": list(b.get("strengths") or []),
+            "weaknesses": weaknesses,
+            "violations": list(b.get("violations") or []),
+            "improvements": improvements,
+        }
+
+    summary_lines = [str(x) for x in (raw_review.get("summary_lines") or []) if x]
+    summary_text = summary_lines[0] if summary_lines else "盤後審查與回測紀律基線已同步。"
+    highlights = summary_lines[1:] if len(summary_lines) > 1 else summary_lines
+
+    hypotheses = [str(x) for x in (raw_review.get("hypotheses") or []) if x]
+    hyp_single = bt_review.get("hypothesis")
+    if not hypotheses and hyp_single:
+        hypotheses = [str(hyp_single)]
+
+    return {
+        **raw_review,
+        "summary": summary_text,
+        "highlights": highlights,
+        "hypotheses": hypotheses,
+        "bot_audits": bot_audits,
+    }
+
+
 def run_postmarket(engine: CommitteeEngine, limit_symbols: int = 6) -> Dict[str, Any]:
     now_tw = datetime.now(TZ_TW)
     run_id = f"{now_tw.strftime('%Y%m%d_%H%M')}_postmarket"
@@ -131,14 +197,15 @@ def run_postmarket(engine: CommitteeEngine, limit_symbols: int = 6) -> Dict[str,
     if not isinstance(backtest_records, list):
         backtest_records = []
 
-    postmarket_review = engine.review_postmarket(decisions, backtest_records)
+    raw_review = engine.review_postmarket(decisions, backtest_records)
+    postmarket_review = _build_frontend_review(raw_review, bt_report if isinstance(bt_report, dict) else {})
     decision_dicts = [_decision_to_dict(d, run_id, ts_iso) for d in decisions]
 
     payload: Dict[str, Any] = {
         "run_id": run_id,
         "mode": "postmarket",
         "updated_at": updated_at,
-        "backtest_updated_at": bt_report.get("generated_at"),
+        "backtest_updated_at": bt_report.get("generated_at") if isinstance(bt_report, dict) else None,
         "decisions": decision_dicts,
         "counts": postmarket_review.get("counts", {}),
         "summary_lines": postmarket_review.get("summary_lines", []),
