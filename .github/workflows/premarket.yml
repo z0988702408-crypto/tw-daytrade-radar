@@ -28,5 +28,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ docs/data/latest.json docs/committee.html
+          git add data/ docs/data/latest.json
           git diff --staged --quiet || (git commit -m "chore: premarket committee update" && git push)
