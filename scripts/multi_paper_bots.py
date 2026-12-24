@@ -14,59 +14,44 @@ MAX_DAILY_LOSS_PCT = 0.02
 BOT_CONFIGS = {
     "bot_a_bos": {
         "label": "Bot-A 順勢結構",
-        "risk_pct": 0.01,
-        "max_open": 4,
-        "max_trades_day": 3,
-        "start_hhmm": 930,
+        "risk_pct": 0.008,
+        "max_open": 3,
+        "max_trades_day": 2,
+        "start_hhmm": 940,
         "max_price": 500.0,
         "hard_stop": 0.015,
         "t1": 0.018,
-        "t2": 0.032,
-        "breakeven_buf": 0.0055,
+        "t2": 0.035,
+        "breakeven_buf": 0.006,
         "partial_exit": True,
-        "counter_pct": 3.0,
+        "counter_pct": 2.5,
         "signals": ("BOS_LONG_READY", "BOS_SHORT_READY", "LONG_READY", "SHORT_READY"),
     },
     "bot_b_fib": {
         "label": "Bot-B 斐波那契黃金區",
         "risk_pct": 0.007,
-        "max_open": 4,
-        "max_trades_day": 3,
-        "start_hhmm": 935,
+        "max_open": 3,
+        "max_trades_day": 2,
+        "start_hhmm": 945,
         "max_price": 500.0,
-        "hard_stop": 0.012,
-        "t1": 0.015,
+        "hard_stop": 0.015,
+        "t1": 0.016,
         "t2": 0.034,
         "breakeven_buf": 0.006,
         "partial_exit": True,
         "counter_pct": 2.2,
         "signals": ("BOS_LONG_READY", "BOS_SHORT_READY", "LONG_READY", "SHORT_READY"),
     },
-    "bot_c_scalp": {
-        "label": "Bot-C 高勝率快打",
-        "risk_pct": 0.0075,
-        "max_open": 3,
-        "max_trades_day": 2,
-        "start_hhmm": 940,
-        "max_price": 300.0,
-        "hard_stop": 0.012,
-        "t1": 0.0135,
-        "t2": 0.025,
-        "breakeven_buf": 0.006,
-        "partial_exit": False,
-        "counter_pct": 2.0,
-        "signals": ("BOS_LONG_READY", "LONG_READY"),
-    },
-    "bot_d_guard": {
-        "label": "Bot-D 防軋空保守組",
+    "bot_c_guard": {
+        "label": "Bot-C 防軋空保守組",
         "risk_pct": 0.005,
-        "max_open": 3,
-        "max_trades_day": 2,
-        "start_hhmm": 945,
+        "max_open": 2,
+        "max_trades_day": 1,
+        "start_hhmm": 1000,
         "max_price": 500.0,
         "hard_stop": 0.015,
         "t1": 0.020,
-        "t2": 0.035,
+        "t2": 0.038,
         "breakeven_buf": 0.0065,
         "partial_exit": True,
         "counter_pct": 2.0,
@@ -286,10 +271,13 @@ def main():
     plans = intraday.get("plans", []) if intraday.get("signal_window_open") else []
 
     existing = {} if args.reset else load_json(MULTI_PATH, {"bots": {}})
-    bots_data = existing.get("bots", {})
+    old_bots = existing.get("bots", {})
 
+    # 只保留 BOT_CONFIGS 裡的 A / B / C，並將舊 bot_d_guard 狀態無痛遷移到 bot_c_guard
+    bots_data = {}
     for bot_id, cfg in BOT_CONFIGS.items():
-        state = init_bot_state(cfg) if args.reset else (bots_data.get(bot_id) or init_bot_state(cfg))
+        fallback_state = old_bots.get("bot_d_guard") if bot_id == "bot_c_guard" else None
+        state = init_bot_state(cfg) if args.reset else (old_bots.get(bot_id) or fallback_state or init_bot_state(cfg))
         state["label"] = cfg["label"]
         bots_data[bot_id] = run_one_bot(state, cfg, plans, now_tw, hhmm)
 
@@ -297,7 +285,7 @@ def main():
     with open(MULTI_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
 
-    legacy_src = copy.deepcopy(bots_data["bot_a_bos"])
+    legacy_src = copy.deepcopy(bots_data["bot_c_guard"])
     with open(LEGACY_PATH, "w", encoding="utf-8") as f:
         json.dump(legacy_src, f, ensure_ascii=False, indent=2)
 
