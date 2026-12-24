@@ -6,7 +6,19 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from schemas import AgentOpinion, BotProposal, CommitteeDecision, CroDecision
+from schemas import BotProposal, CommitteeDecision, CroDecision
+
+try:
+    from schemas import AgentOpinion  # type: ignore
+except ImportError:
+    from dataclasses import dataclass
+
+    @dataclass
+    class AgentOpinion:  # type: ignore
+        agent_name: str
+        stance: str
+        confidence: float
+        rationale: str
 
 
 def _safe_float(val: Any, default: Optional[float] = None) -> Optional[float]:
