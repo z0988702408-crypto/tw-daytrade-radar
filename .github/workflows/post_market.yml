@@ -35,7 +35,7 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git add docs/post_market.json
+          git add docs/post_market.json docs/data/post_market.json
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
@@ -56,7 +56,7 @@ jobs:
             git fetch origin main
             git checkout --theirs -- docs/post_market.json 2>/dev/null || true
             git reset --soft origin/main
-            git add docs/post_market.json
+            git add docs/post_market.json docs/data/post_market.json
             git commit -m "chore: update post-market summary"
             sleep $((attempt * 2))
           done
