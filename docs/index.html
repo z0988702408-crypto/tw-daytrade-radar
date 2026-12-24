@@ -2,195 +2,124 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI 投資團隊儀表板</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 總覽</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --approve: #22c55e;
-      --reduce: #f59e0b;
-      --veto: #ef4444;
-      --accent: #38bdf8;
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 16px;
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    h1 { font-size: 1.2rem; margin: 0; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 1.18rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
     .btn {
-      background: #334155;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
+      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45);
+      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
     }
-    .btn-danger { border-color: rgba(239,68,68,.5); color: #fca5a5; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
+    .kpi .val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(148,163,184,.14); }
+    .row:last-child { border-bottom: none; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; }
+    .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .symbol { font-size: 1.05rem; font-weight: 700; }
-    .bots { font-size: 0.75rem; color: var(--accent); margin-left: 6px; }
-    .badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #0b1120;
-    }
-    .APPROVE { background: var(--approve); }
-    .REDUCE { background: var(--reduce); }
-    .VETO { background: var(--veto); color: #fff; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 10px 0;
-      font-size: 0.8rem;
-    }
-    .stat {
-      background: rgba(15, 23, 42, 0.6);
-      padding: 6px 8px;
-      border-radius: 8px;
-    }
-    .stat label { display: block; font-size: 0.68rem; color: var(--muted); }
-    details {
-      margin-top: 8px;
-      background: rgba(15, 23, 42, 0.45);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.82rem;
-    }
-    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
-    ul { margin: 6px 0; padding-left: 18px; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; }
-    .review-box {
-      border-left: 4px solid var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab span { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+    .tab.active { color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>AI 投資委員會</h1>
-      <div class="meta" id="metaText">載入中...</div>
+      <h1>台股雷達 · 盤前與總覽</h1>
+      <div class="meta" id="meta">載入中...</div>
     </div>
-    <button class="btn btn-danger" onclick="confirmReset()">重置本地狀態</button>
+    <a class="btn" href="./committee.html">AI 委員會</a>
   </header>
 
-  <div id="reviewContainer"></div>
-  <div id="cardsContainer"></div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">觀察 / 候選檔數</div><div class="val" id="kpiCount">-</div></div>
+    <div class="kpi"><div class="lbl">交易成本基準</div><div class="val">0.435%</div></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong>盤前 / 盤後重點摘要</strong>
+      <button class="btn" onclick="loadAll()">重新整理</button>
+    </div>
+    <div id="summaryText" class="meta">讀取資料中...</div>
+  </div>
+
+  <div class="card">
+    <strong style="display:block;margin-bottom:6px;">清單快照</strong>
+    <div id="listBox"><div class="meta">尚無資料</div></div>
+  </div>
+
+  <nav class="tabbar">
+    <a class="tab active" href="./index.html"><span>🏠</span>主頁</a>
+    <a class="tab" href="./intraday.html"><span>⚡</span>盤中</a>
+    <a class="tab" href="./bots.html"><span>🤖</span>機器人</a>
+    <a class="tab" href="./committee.html"><span>🧠</span>委員會</a>
+  </nav>
 
   <script>
-    async function loadData() {
+    async function tryJson(path) {
       try {
-        const res = await fetch('./data/latest.json?t=' + Date.now());
-        const data = await res.json();
-        document.getElementById('metaText').textContent =
-          `模式: ${data.mode} | 更新: ${data.updated_at.replace('T', ' ')}`;
-        renderReview(data.postmarket_review);
-        renderCards(data.decisions || []);
-      } catch (e) {
-        document.getElementById('metaText').textContent = '無法讀取 latest.json';
+        const r = await fetch(`${path}?t=${Date.now()}`);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch { return null; }
+    }
+
+    async function loadAll() {
+      const [dataJson, postJson, latestJson] = await Promise.all([
+        tryJson('./data/data.json'),
+        tryJson('./data/post_market.json'),
+        tryJson('./data/latest.json')
+      ]);
+
+      const updated = postJson?.updated_at || dataJson?.updated_at || latestJson?.updated_at || '-';
+      document.getElementById('meta').textContent = `更新：${String(updated).replace('T', ' ')}`;
+
+      const review = postJson?.summary || postJson?.postmarket_review?.summary || dataJson?.summary || '已完成排程同步，可切換下方分頁查看盤中 15m BOS、多空機器人與 AI 委員會審查。';
+      document.getElementById('summaryText').textContent = review;
+
+      const rawList = Array.isArray(dataJson) ? dataJson
+        : (dataJson?.items || dataJson?.candidates || dataJson?.watchlist || latestJson?.decisions || []);
+      document.getElementById('kpiCount').textContent = rawList.length;
+
+      const box = document.getElementById('listBox');
+      if (!rawList.length) {
+        box.innerHTML = '<div class="meta">目前無清單資料，請先執行更新排程。</div>';
+        return;
       }
-    }
 
-    function renderReview(review) {
-      const box = document.getElementById('reviewContainer');
-      if (!review) { box.innerHTML = ''; return; }
-      const highlights = (review.highlights || []).map(x => `<li>${x}</li>`).join('');
-      const hyps = (review.hypotheses || []).map(x => `<li>${x}</li>`).join('');
-      box.innerHTML = `
-        <div class="card review-box">
-          <strong>盤後覆盤摘要</strong>
-          <p style="margin:6px 0;font-size:0.86rem;">${review.summary}</p>
-          <ul>${highlights}</ul>
-          <div class="meta">隔日驗證假說：</div>
-          <ul>${hyps}</ul>
-        </div>`;
-    }
-
-    function renderCards(decisions) {
-      const container = document.getElementById('cardsContainer');
-      container.innerHTML = decisions.map((d, idx) => {
-        const m = d.deterministic_metrics;
-        const c = d.cro_decision;
-        const bulls = (d.debate.bull_points || []).map(x => `<li>🟢 ${x}</li>`).join('');
-        const bears = (d.debate.bear_points || []).map(x => `<li>🔴 ${x}</li>`).join('');
-        const vetos = (c.veto_reasons || []).map(x => `<li>⚠️ ${x}</li>`).join('');
-        const scaleLabel = c.verdict === 'REDUCE' ? `REDUCE ${c.position_scale}x` : c.verdict;
-        return `
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <span class="symbol">${d.symbol} ${d.name}</span>
-                <span class="bots">${d.source_bots.join(' / ')}</span>
-              </div>
-              <span class="badge ${c.verdict}">${scaleLabel}</span>
-            </div>
-            <div class="grid">
-              <div class="stat"><label>方向 / 參考價</label>${m.direction} ${m.entry_ref}</div>
-              <div class="stat"><label>硬停損 (-1.5%)</label>${m.hard_stop_loss}</div>
-              <div class="stat"><label>分批停利 (+1.8%)</label>${m.partial_tp_1}</div>
-              <div class="stat"><label>0.618 距離</label>${m.fib_0618_dist_pct}%</div>
-              <div class="stat"><label>成本門檻</label>${m.cost_pct}%</div>
-              <div class="stat"><label>15m BOS</label>${m.bos_confirmed ? '✅ 確認' : '❌ 未確認'}</div>
-            </div>
-            <details>
-              <summary>AI 委員會辯論與失效條件</summary>
-              <ul>${bulls}${bears}${vetos}</ul>
-              <div class="meta">失效條件：${d.debate.invalidation_trigger}</div>
-            </details>
-            <div class="actions">
-              <button class="btn" onclick='copyMemo(${JSON.stringify(d)})'>複製下單備忘錄</button>
-            </div>
-          </div>`;
+      box.innerHTML = rawList.slice(0, 12).map(item => {
+        const sym = item.symbol || item.code || '-';
+        const name = item.name || item.stock_name || '';
+        const tag = item.cro_decision?.verdict || item.tag || item.direction || '觀察';
+        const price = item.entry_ref ?? item.deterministic_metrics?.entry_ref ?? item.price ?? item.close ?? '';
+        return `<div class="row"><div><strong>${sym} ${name}</strong><div class="meta">${price ? '參考價 ' + price : ''}</div></div><span class="tag">${tag}</span></div>`;
       }).join('');
     }
 
-    function copyMemo(d) {
-      const m = d.deterministic_metrics;
-      const c = d.cro_decision;
-      const text = `[AI委員會] ${d.symbol} ${d.name} | ${m.direction} ${m.entry_ref} | 停損 ${m.hard_stop_loss} | 停利 ${m.partial_tp_1} | 決議 ${c.verdict} (${c.position_scale}x) | 失效: ${d.debate.invalidation_trigger}`;
-      navigator.clipboard.writeText(text).then(() => alert('已複製下單備忘錄'));
-    }
-
-    function confirmReset() {
-      if (confirm('確定要重置本地快取狀態嗎？')) {
-        localStorage.clear();
-        location.reload();
-      }
-    }
-
-    loadData();
+    loadAll();
   </script>
 </body>
 </html>
