@@ -1,0 +1,32 @@
+name: Postmarket AI Committee
+
+on:
+  schedule:
+    # 台灣時間 14:35 (UTC 06:35) 週一至週五，避開原本 post_market.yml
+    - cron: '35 6 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-postmarket-committee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Run Postmarket Committee
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python run_pipeline.py --mode postmarket
+      - name: Commit & Push Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/data/latest.json docs/committee.html
+          git diff --staged --quiet || (git commit -m "chore: postmarket committee review" && git push)
