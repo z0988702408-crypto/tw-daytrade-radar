@@ -17,11 +17,12 @@ load_dotenv()
 DATA_DIR = Path("data")
 HISTORY_DIR = DATA_DIR / "history"
 DOCS_DATA_PATH = Path("docs/data/latest.json")
+STOCKS_DATA_PATH = Path("docs/data/data.json")
 BACKTEST_REPORT_PATH = Path("docs/data/backtest_report.json")
 
 
 def load_sample_proposals() -> List[BotProposal]:
-    """預設範例資料；實際部署時請替換成讀取 Bot A / Bot B / Bot C 的輸出檔。"""
+    """預設範例資料；僅在無 --input 且無 docs/data/data.json 時作為保底。"""
     return [
         BotProposal(
             bot_id="Bot_A",
@@ -70,7 +71,60 @@ def load_sample_proposals() -> List[BotProposal]:
 
 def load_proposals_from_file(path: Path) -> List[BotProposal]:
     raw = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict):
+        raw = raw.get("proposals") or raw.get("items") or []
     return [BotProposal.model_validate(item) for item in raw]
+
+
+def load_proposals_from_data_json(path: Path = STOCKS_DATA_PATH, limit: int = 6) -> List[BotProposal]:
+    if not path.exists():
+        return []
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    stocks = payload.get("stocks") if isinstance(payload, dict) else []
+    if not isinstance(stocks, list) or not stocks:
+        return []
+
+    cost_pct = float(payload.get("cost_threshold", 0.435)) if isinstance(payload, dict) else 0.435
+    proposals: List[BotProposal] = []
+
+    for row in stocks[:limit]:
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("code") or row.get("symbol") or "").strip()
+        if not code:
+            continue
+        bias = str(row.get("fib_bias") or "").lower()
+        direction = "SHORT" if bias == "bear" else "LONG"
+        entry_ref = float(row.get("fib_618") or row.get("close") or 0.0)
+        if entry_ref <= 0:
+            continue
+
+        vol_ratio = float(row.get("vol_ratio_5d") or 1.0)
+        flags: List[str] = []
+        if row.get("volume_breakout"):
+            flags.append("量能突圍")
+        if row.get("above_ma5") and row.get("above_ma20"):
+            flags.append("均線多排")
+
+        proposals.append(
+            BotProposal(
+                bot_id="Bot_A" if direction == "LONG" else "Bot_C",
+                symbol=code,
+                name=str(row.get("name") or ""),
+                direction=direction,
+                entry_ref=entry_ref,
+                cost_pct=cost_pct,
+                fib_0618_dist_pct=row.get("dist_618_pct"),
+                ma5=row.get("ma5"),
+                ma20=row.get("ma20"),
+                volume_ratio=vol_ratio,
+                bos_confirmed=bool(row.get("volume_breakout")),
+                target_1272=row.get("ext_1272"),
+                liquidity_ok=float(row.get("trade_val") or 0.0) >= 5.0,
+                flags=flags,
+            )
+        )
+    return proposals
 
 
 def load_backtest_records() -> List[dict]:
@@ -103,7 +157,13 @@ def main() -> None:
         "--input",
         type=str,
         default="",
-        help="Bot A/B/C 提案 JSON 檔案路徑（選填，未指定則使用內建範例）",
+        help="Bot A/B/C 提案 JSON 檔案路徑（選填，未指定則優先讀取 docs/data/data.json）",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=6,
+        help="從 data.json 轉入委員會審查的候選檔數上限",
     )
     args = parser.parse_args()
 
@@ -115,7 +175,9 @@ def main() -> None:
     if args.input and Path(args.input).exists():
         proposals = load_proposals_from_file(Path(args.input))
     else:
-        proposals = load_sample_proposals()
+        proposals = load_proposals_from_data_json(limit=args.limit)
+        if not proposals:
+            proposals = load_sample_proposals()
 
     grouped: Dict[str, List[BotProposal]] = defaultdict(list)
     for p in proposals:
