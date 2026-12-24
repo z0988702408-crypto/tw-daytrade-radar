@@ -59,7 +59,9 @@ def fetch_intraday_5m(code: str) -> Dict[str, List[Tuple[str, float, float, floa
         ts = res.get("timestamp", [])
         q = res["indicators"]["quote"][0]
         by_day: Dict[str, List[Tuple[str, float, float, float, float]]] = defaultdict(list)
-        for t, o, h, l, c in zip(ts, q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", [])):
+        for t, o, h, l, c in zip(
+            ts, q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", [])
+        ):
             if None in (t, o, h, l, c):
                 continue
             dt = datetime.fromtimestamp(t, TZ_TW)
@@ -72,6 +74,39 @@ def fetch_intraday_5m(code: str) -> Dict[str, List[Tuple[str, float, float, floa
         return {}
 
 
+def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+    bid = bot_id.lower()
+    if "bot_a" in bid or "bos" in bid:
+        return {
+            "style": "bos",
+            "stop_pct": 1.5,
+            "tp_pct": 1.8,
+            "daily_cap": int(cfg.get("daily_trade_cap") or 3),
+            "min_trade_val": 5.0,
+            "min_idx": 6,
+            "size_ratio": 0.22,
+        }
+    if "bot_b" in bid or "fib" in bid:
+        return {
+            "style": "fib",
+            "stop_pct": 1.2,
+            "tp_pct": 2.2,
+            "daily_cap": int(cfg.get("daily_trade_cap") or 2),
+            "min_trade_val": 5.0,
+            "min_idx": 4,
+            "size_ratio": 0.20,
+        }
+    return {
+        "style": "guard",
+        "stop_pct": 1.0,
+        "tp_pct": 1.5,
+        "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
+        "min_trade_val": 8.0,
+        "min_idx": 6,
+        "size_ratio": 0.15,
+    }
+
+
 class TradeCommitteeGate:
     def __init__(self, mode: str = "rule", max_evals: int = 80) -> None:
         self.mode = mode
@@ -79,16 +114,26 @@ class TradeCommitteeGate:
         self.eval_count = 0
         self.cache: Dict[str, Tuple[str, float, str]] = {}
         self.stats = Counter()
-        self.engine = CommitteeEngine() if (CommitteeEngine is not None and mode in ("llm", "hybrid")) else None
+        self.engine = (
+            CommitteeEngine()
+            if (CommitteeEngine is not None and mode in ("llm", "hybrid"))
+            else None
+        )
 
-    def _cache_key(self, code: str, bot_id: str, side: str, pct_from_open: float, bos_ok: bool) -> str:
+    def _cache_key(
+        self, code: str, bot_id: str, side: str, pct_from_open: float, bos_ok: bool
+    ) -> str:
         bucket = round(pct_from_open * 2) / 2.0
         raw = f"{code}|{bot_id}|{side}|{bucket}|{bos_ok}|{self.mode}"
         return hashlib.md5(raw.encode("utf-8")).hexdigest()
 
-    def _rule_verdict(self, side: str, pct_from_open: float, bos_ok: bool, trade_val: float) -> Tuple[str, float, str]:
+    def _rule_verdict(
+        self, bot_id: str, side: str, pct_from_open: float, bos_ok: bool, trade_val: float
+    ) -> Tuple[str, float, str]:
         if trade_val < 5.0:
             return "VETO", 0.0, "流動性不足"
+        if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.6:
+            return "VETO", 0.0, "保守組防軋空攔截"
         if side == "long" and not bos_ok and pct_from_open < 0.8:
             return "VETO", 0.0, "做多缺 15m BOS 確認"
         if side == "short" and pct_from_open > -0.5:
@@ -104,7 +149,9 @@ class TradeCommitteeGate:
         elif hasattr(decision, "verdict"):
             verdict = str(decision.verdict).upper()
         elif isinstance(decision, dict):
-            verdict = str(decision.get("cro_decision", {}).get("verdict") or decision.get("verdict") or "").upper()
+            verdict = str(
+                decision.get("cro_decision", {}).get("verdict") or decision.get("verdict") or ""
+            ).upper()
 
         if "VETO" in verdict or "REJECT" in verdict:
             return "VETO", 0.0, f"LLM:{verdict}"
@@ -130,7 +177,9 @@ class TradeCommitteeGate:
             self.stats["cache_hits"] += 1
             return self.cache[key]
 
-        rule_v, rule_mult, rule_reason = self._rule_verdict(side, pct_from_open, bos_ok, trade_val)
+        rule_v, rule_mult, rule_reason = self._rule_verdict(
+            bot_id, side, pct_from_open, bos_ok, trade_val
+        )
 
         if self.mode == "rule" or self.engine is None or BotProposal is None:
             res = (rule_v, rule_mult, rule_reason)
@@ -170,26 +219,75 @@ class TradeCommitteeGate:
         return res
 
 
-def match_signal_direction(
-    signals: List[str],
+def match_bot_signal(
+    style: str,
+    stock: Dict[str, Any],
     pct_from_open: float,
     counter_pct: float,
     c: float,
     or_high: float,
     or_low: float,
 ) -> Tuple[Optional[str], str]:
-    allow_long = any(s in signals for s in ("BOS_LONG_READY", "LONG_BIAS", "FIB_0618_LONG"))
-    allow_short = any(s in signals for s in ("BOS_SHORT_READY", "SHORT_BIAS", "FIB_0618_SHORT"))
-    bos_only = bool(signals) and all(s.startswith("BOS_") for s in signals)
-    threshold = 0.9 if bos_only else 0.7
+    dist_618 = stock.get("dist_618_pct")
+    if dist_618 is None:
+        dist_618 = 0.0
+    else:
+        try:
+            dist_618 = float(dist_618)
+        except (TypeError, ValueError):
+            dist_618 = 0.0
 
-    if allow_long and c > or_high and threshold <= pct_from_open:
-        return "long", "matched_long"
-    if allow_short and c < or_low and -counter_pct < pct_from_open:
-        return "short", "matched_short"
     if abs(pct_from_open) >= counter_pct:
         return None, "counter_trend_blocked"
-    return None, "below_threshold"
+
+    if style == "bos":
+        if c > or_high and pct_from_open >= 0.8:
+            return "long", "bos_long"
+        if c < or_low and pct_from_open <= -0.8:
+            return "short", "bos_short"
+        return None, "bos_wait"
+
+    if style == "fib":
+        if abs(dist_618) > 2.5:
+            return None, "fib_too_far"
+        if 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+            return "long", "fib_long"
+        if -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+            return "short", "fib_short"
+        return None, "fib_wait"
+
+    # guard (保守防軋空)
+    if c > or_high and 0.6 <= pct_from_open <= 1.8:
+        return "long", "guard_long"
+    if c < or_low and -1.8 <= pct_from_open <= -0.6:
+        return "short", "guard_short"
+    return None, "guard_wait"
+
+
+def resolve_exit_price(
+    side: str,
+    entry_px: float,
+    future_bars: List[Tuple[str, float, float, float, float]],
+    stop_pct: float,
+    tp_pct: float,
+) -> float:
+    if side == "long":
+        sl_px = entry_px * (1.0 - stop_pct / 100.0)
+        tp_px = entry_px * (1.0 + tp_pct / 100.0)
+        for _, _, h, l, _ in future_bars:
+            if l <= sl_px:
+                return sl_px
+            if h >= tp_px:
+                return tp_px
+    else:
+        sl_px = entry_px * (1.0 + stop_pct / 100.0)
+        tp_px = entry_px * (1.0 - tp_pct / 100.0)
+        for _, _, h, l, _ in future_bars:
+            if h >= sl_px:
+                return sl_px
+            if l <= tp_px:
+                return tp_px
+    return future_bars[-1][4] if future_bars else entry_px
 
 
 def _calc_trade_pnl(side: str, entry_px: float, exit_px: float, qty: int) -> float:
@@ -207,27 +305,34 @@ def simulate_bot_on_bars(
     gate: TradeCommitteeGate,
     run_id: str,
 ) -> Dict[str, Any]:
+    profile = get_bot_profile(bot_id, cfg)
     cash = float(INITIAL_CAPITAL)
     peak = cash
     max_dd_pct = 0.0
     trades: List[Dict[str, Any]] = []
     skip_reasons: Counter[str] = Counter()
 
-    signals = list(cfg.get("signals") or [])
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
-    stop_pct = float(cfg.get("stop_loss_pct") or 1.5)
-    tp_pct = float(cfg.get("take_profit_pct") or 1.8)
-    daily_cap = int(cfg.get("daily_trade_cap") or 3)
+    stop_pct = float(profile["stop_pct"])
+    tp_pct = float(profile["tp_pct"])
+    daily_cap = int(profile["daily_cap"])
     price_cap = float(cfg.get("max_price") or 999999.0)
+    min_trade_val = float(profile["min_trade_val"])
+    min_idx = int(profile["min_idx"])
+    size_ratio = float(profile["size_ratio"])
+    style = str(profile["style"])
 
     all_days = sorted({d for m in bars_by_code.values() for d in m.keys()})
     for day in all_days:
         day_trades = 0
         for code, day_map in bars_by_code.items():
             bars = day_map.get(day) or []
-            if len(bars) < 4:
+            if len(bars) < min_idx + 2:
                 continue
             stock = stocks_by_code.get(code, {"code": code})
+            if float(stock.get("trade_val") or 0.0) < min_trade_val:
+                skip_reasons["low_trade_val"] += 1
+                continue
             open_px = bars[0][1]
             if open_px <= 0 or open_px > price_cap:
                 skip_reasons["price_cap"] += 1
@@ -236,29 +341,31 @@ def simulate_bot_on_bars(
             or_low = min(b[3] for b in bars[:3])
 
             entered = False
-            for idx in range(3, len(bars)):
+            for idx in range(min_idx, len(bars) - 1):
                 if day_trades >= daily_cap:
                     skip_reasons["daily_trade_cap"] += 1
                     break
                 hhmm, _, _, _, c = bars[idx]
-                if hhmm < "09:15" or hhmm > "13:15":
+                if hhmm < "09:15" or hhmm > "12:45":
                     continue
                 pct_from_open = (c - open_px) / open_px * 100.0
                 bos_ok = idx >= 6
-                side, reason = match_signal_direction(signals, pct_from_open, counter_pct, c, or_high, or_low)
+                side, reason = match_bot_signal(
+                    style, stock, pct_from_open, counter_pct, c, or_high, or_low
+                )
                 if not side:
                     skip_reasons[reason] += 1
                     continue
 
-                verdict, size_mult, gate_reason = gate.decide(run_id, bot_id, stock, side, c, pct_from_open, bos_ok)
+                verdict, size_mult, gate_reason = gate.decide(
+                    run_id, bot_id, stock, side, c, pct_from_open, bos_ok
+                )
                 if verdict == "VETO" or size_mult <= 0:
                     skip_reasons["committee_veto"] += 1
                     continue
 
-                qty = max(1, int((cash * 0.2 * size_mult) // max(c, 1.0)))
-                exit_px = c * (1 + tp_pct / 100.0) if side == "long" else c * (1 - tp_pct / 100.0)
-                if pct_from_open < -stop_pct:
-                    exit_px = c * (1 - stop_pct / 100.0) if side == "long" else c * (1 + stop_pct / 100.0)
+                qty = max(1, int((cash * size_ratio * size_mult) // max(c, 1.0)))
+                exit_px = resolve_exit_price(side, c, bars[idx + 1 :], stop_pct, tp_pct)
 
                 pnl = _calc_trade_pnl(side, c, exit_px, qty)
                 cash += pnl
@@ -267,7 +374,16 @@ def simulate_bot_on_bars(
                 peak = max(peak, cash)
                 dd = (peak - cash) / peak * 100.0 if peak > 0 else 0.0
                 max_dd_pct = max(max_dd_pct, dd)
-                trades.append({"day": day, "code": code, "side": side, "pnl": pnl, "verdict": verdict, "reason": gate_reason})
+                trades.append(
+                    {
+                        "day": day,
+                        "code": code,
+                        "side": side,
+                        "pnl": pnl,
+                        "verdict": verdict,
+                        "reason": gate_reason,
+                    }
+                )
                 break
             if entered and day_trades >= daily_cap:
                 break
@@ -281,6 +397,7 @@ def simulate_bot_on_bars(
     return {
         "bot_id": bot_id,
         "label": cfg.get("label") or bot_id,
+        "style": style,
         "days_tested": len(all_days),
         "total_trades": len(trades),
         "win_rate": round(wins / len(trades) * 100.0, 1) if trades else 0.0,
@@ -293,7 +410,7 @@ def simulate_bot_on_bars(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="逐筆經 AI 委員會裁決的多機器人回測")
+    parser = argparse.ArgumentParser(description="逐筆經 AI 委員會裁決的多機器人差異化回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--max-evals", type=int, default=60)
@@ -332,8 +449,12 @@ def main() -> None:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    summary = [(r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard]
-    print(f"回測完成 ({len(stocks_by_code)} 檔 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}")
+    summary = [
+        (r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard
+    ]
+    print(
+        f"回測完成 ({len(stocks_by_code)} 檔 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
+    )
 
 
 if __name__ == "__main__":
