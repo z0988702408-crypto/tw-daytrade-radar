@@ -25,8 +25,11 @@ jobs:
 
       - name: Run historical backtest
         env:
-          PYTHONPATH: scripts
-        run: python scripts/backtest_bots.py
+          PYTHONPATH: .
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python scripts/backtest_bots.py --committee-mode hybrid --limit-symbols 8 --max-evals 30
 
       - name: Commit and push backtest report
         run: |
