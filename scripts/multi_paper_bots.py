@@ -47,7 +47,7 @@ BOT_CONFIGS = {
         "risk_pct": 0.005,
         "max_open": 2,
         "max_trades_day": 1,
-        "start_hhmm": 1000,
+        "start_hhmm": 940,
         "max_price": 500.0,
         "hard_stop": 0.015,
         "t1": 0.020,
@@ -55,7 +55,7 @@ BOT_CONFIGS = {
         "breakeven_buf": 0.0065,
         "partial_exit": True,
         "counter_pct": 2.0,
-        "signals": ("BOS_LONG_READY", "BOS_SHORT_READY"),
+        "signals": ("BOS_LONG_READY", "BOS_SHORT_READY", "LONG_READY"),
     },
 }
 
@@ -261,6 +261,7 @@ def run_one_bot(state, cfg, plans, now_tw, hhmm):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="清空所有機器人紀錄後重新初始化")
+    parser.add_argument("--seed-only", action="store_true", help="只寫入初始化狀態，不開新倉")
     args = parser.parse_args()
 
     os.makedirs("docs", exist_ok=True)
@@ -268,12 +269,11 @@ def main():
     hhmm = now_tw.hour * 100 + now_tw.minute
 
     intraday = load_json(INTRADAY_PATH, {"plans": [], "signal_window_open": False})
-    plans = intraday.get("plans", []) if intraday.get("signal_window_open") else []
+    plans = [] if args.seed_only else (intraday.get("plans", []) if intraday.get("signal_window_open") else [])
 
     existing = {} if args.reset else load_json(MULTI_PATH, {"bots": {}})
     old_bots = existing.get("bots", {})
 
-    # 只保留 BOT_CONFIGS 裡的 A / B / C，並將舊 bot_d_guard 狀態無痛遷移到 bot_c_guard
     bots_data = {}
     for bot_id, cfg in BOT_CONFIGS.items():
         fallback_state = old_bots.get("bot_d_guard") if bot_id == "bot_c_guard" else None
