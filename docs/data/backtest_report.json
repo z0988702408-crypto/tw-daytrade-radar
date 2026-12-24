@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 06:56:56",
+  "generated_at": "2026-12-25 07:03:46",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 40,
   "offset": 0,
@@ -25,9 +25,9 @@
       "max_drawdown_pct": 2.44,
       "skip_reasons": {
         "price_cap": 346,
-        "counter_trend_blocked": 6280,
-        "bos_no_volume_breakout": 1436,
-        "bos_wait": 4092
+        "counter_trend_blocked": 6297,
+        "bos_no_volume_breakout": 1406,
+        "bos_wait": 4105
       }
     },
     {
