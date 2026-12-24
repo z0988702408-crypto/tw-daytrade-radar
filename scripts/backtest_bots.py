@@ -20,8 +20,8 @@ from multi_paper_bots import (
 
 TZ_TW = timezone(timedelta(hours=8))
 HEADERS = {"User-Agent": "Mozilla/5.0"}
-DATA_PATH = "docs/data.json"
-OUT_PATH = "docs/backtest_report.json"
+DATA_PATH = "docs/data/data.json"
+OUT_PATH = "docs/data/backtest_report.json"
 
 
 def load_json(path, default):
