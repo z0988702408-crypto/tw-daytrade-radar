@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 06:10:24",
+  "generated_at": "2026-12-25 06:17:20",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 8,
   "offset": 0,
@@ -9,7 +9,7 @@
     "verdict_APPROVE": 69,
     "verdict_REDUCE": 45,
     "verdict_VETO": 3,
-    "cache_hits": 27
+    "cache_hits": 24
   },
   "leaderboard": [
     {
@@ -18,15 +18,15 @@
       "days_tested": 22,
       "total_trades": 46,
       "win_rate": 89.1,
-      "total_pnl": 82151.16,
-      "return_pct": 8.22,
-      "profit_factor": 6.87,
-      "max_drawdown_pct": 0.77,
+      "total_pnl": 82144.58,
+      "return_pct": 8.21,
+      "profit_factor": 6.91,
+      "max_drawdown_pct": 0.39,
       "skip_reasons": {
         "price_cap": 79,
-        "below_threshold": 756,
-        "counter_trend_blocked": 1097,
-        "committee_veto": 2
+        "below_threshold": 777,
+        "counter_trend_blocked": 1077,
+        "committee_veto": 1
       }
     },
     {
@@ -35,15 +35,15 @@
       "days_tested": 22,
       "total_trades": 46,
       "win_rate": 89.1,
-      "total_pnl": 82151.16,
-      "return_pct": 8.22,
-      "profit_factor": 6.87,
-      "max_drawdown_pct": 0.77,
+      "total_pnl": 82144.58,
+      "return_pct": 8.21,
+      "profit_factor": 6.91,
+      "max_drawdown_pct": 0.39,
       "skip_reasons": {
         "price_cap": 79,
-        "below_threshold": 756,
-        "counter_trend_blocked": 1097,
-        "committee_veto": 2
+        "below_threshold": 777,
+        "counter_trend_blocked": 1077,
+        "committee_veto": 1
       }
     },
     {
@@ -52,15 +52,15 @@
       "days_tested": 22,
       "total_trades": 46,
       "win_rate": 89.1,
-      "total_pnl": 82151.16,
-      "return_pct": 8.22,
-      "profit_factor": 6.87,
-      "max_drawdown_pct": 0.77,
+      "total_pnl": 82144.58,
+      "return_pct": 8.21,
+      "profit_factor": 6.91,
+      "max_drawdown_pct": 0.39,
       "skip_reasons": {
         "price_cap": 79,
-        "below_threshold": 756,
-        "counter_trend_blocked": 1097,
-        "committee_veto": 2
+        "below_threshold": 777,
+        "counter_trend_blocked": 1077,
+        "committee_veto": 1
       }
     }
   ]
