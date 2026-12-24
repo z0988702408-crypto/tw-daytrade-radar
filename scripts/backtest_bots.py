@@ -79,11 +79,11 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     if "bot_a" in bid or "bos" in bid:
         return {
             "style": "bos",
-            "stop_pct": 1.5,
+            "stop_pct": 1.3,
             "tp_pct": 2.2,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
             "min_trade_val": 8.0,
-            "min_idx": 6,
+            "min_idx": 8,
             "size_ratio": 0.20,
         }
     if "bot_b" in bid or "fib" in bid:
@@ -261,7 +261,6 @@ def match_bot_signal(
             return "short", "fib_short"
         return None, "fib_wait"
 
-    # guard (保守防軋空)
     if c > or_high and 0.6 <= pct_from_open <= 1.8:
         return "long", "guard_long"
     if c < or_low and -1.8 <= pct_from_open <= -0.6:
@@ -361,6 +360,7 @@ def simulate_bot_on_bars(
                 if not side:
                     skip_reasons[reason] += 1
                     continue
+
                 if style == "bos" and not bool(stock.get("volume_breakout")):
                     skip_reasons["bos_no_volume_breakout"] += 1
                     continue
