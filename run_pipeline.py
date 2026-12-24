@@ -17,6 +17,7 @@ load_dotenv()
 DATA_DIR = Path("data")
 HISTORY_DIR = DATA_DIR / "history"
 DOCS_DATA_PATH = Path("docs/data/latest.json")
+BACKTEST_REPORT_PATH = Path("docs/data/backtest_report.json")
 
 
 def load_sample_proposals() -> List[BotProposal]:
@@ -72,6 +73,23 @@ def load_proposals_from_file(path: Path) -> List[BotProposal]:
     return [BotProposal.model_validate(item) for item in raw]
 
 
+def load_backtest_records() -> List[dict]:
+    if not BACKTEST_REPORT_PATH.exists():
+        return []
+    try:
+        payload = json.loads(BACKTEST_REPORT_PATH.read_text(encoding="utf-8"))
+        if isinstance(payload, list):
+            return [x for x in payload if isinstance(x, dict)]
+        if isinstance(payload, dict):
+            for key in ("results", "runs", "bots", "history", "items"):
+                val = payload.get(key)
+                if isinstance(val, list):
+                    return [x for x in val if isinstance(x, dict)]
+    except Exception:
+        return []
+    return []
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="AI 投資團隊排程管線")
     parser.add_argument(
@@ -106,7 +124,9 @@ def main() -> None:
     ]
 
     postmarket_review = (
-        engine.review_postmarket(decisions) if args.mode == "postmarket" else None
+        engine.review_postmarket(decisions, load_backtest_records())
+        if args.mode == "postmarket"
+        else None
     )
 
     output = {
