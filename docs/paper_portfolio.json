@@ -48,14 +48,19 @@
       "realized_pnl": -5248.59,
       "trades": 3,
       "wins": 1
+    },
+    "2026-12-24": {
+      "realized_pnl": 0.0,
+      "trades": 0,
+      "wins": 0
     }
   },
-  "updated_at": "2026-12-23 15:50:23",
+  "updated_at": "2026-12-24 09:00:28",
   "summary": {
     "total_pnl": -5248.59,
     "return_pct": -0.52,
     "total_trades": 3,
     "win_rate": 33.3,
-    "today_pnl": -5248.59
+    "today_pnl": 0.0
   }
 }
