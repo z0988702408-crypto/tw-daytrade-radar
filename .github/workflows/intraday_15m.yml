@@ -27,24 +27,24 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Run 5m intraday scanner
+      - name: Run intraday scanner
         run: python scripts/intraday_scanner.py
 
-      - name: Run paper trading bot
-        run: python scripts/paper_bot.py
+      - name: Run multi paper bots
+        run: python scripts/multi_paper_bots.py
 
       - name: Commit and push updated json
         run: |
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git add docs/intraday.json docs/paper_portfolio.json
+          git add docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "chore: update 5m intraday & paper bot"
+          git commit -m "chore: update 5m intraday & multi paper bots"
 
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main; then
@@ -57,10 +57,10 @@ jobs:
             echo "Push conflict detected on attempt ${attempt}, resolving JSON conflicts..."
             git rebase --abort 2>/dev/null || true
             git fetch origin main
-            git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json 2>/dev/null || true
+            git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json 2>/dev/null || true
             git reset --soft origin/main
-            git add docs/intraday.json docs/paper_portfolio.json
-            git commit -m "chore: update 5m intraday & paper bot"
+            git add docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json
+            git commit -m "chore: update 5m intraday & multi paper bots"
             sleep $((attempt * 2))
           done
 
