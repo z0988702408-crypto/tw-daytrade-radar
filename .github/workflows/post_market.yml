@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install dependencies
+        run: pip install requests
+
       - name: Run post-market summary
         run: python scripts/post_market_summary.py
 
@@ -35,14 +38,13 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git add docs/post_market.json docs/data/post_market.json
+          git add docs/data/post_market.json
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
 
           git commit -m "chore: update post-market summary"
-
           for attempt in 1 2 3; do
             if git pull --rebase --autostash origin main; then
               if git push origin HEAD:main; then
@@ -54,9 +56,9 @@ jobs:
             echo "Push conflict detected on attempt ${attempt}, resolving JSON conflicts..."
             git rebase --abort 2>/dev/null || true
             git fetch origin main
-            git checkout --theirs -- docs/post_market.json 2>/dev/null || true
+            git checkout --theirs -- docs/data/post_market.json 2>/dev/null || true
             git reset --soft origin/main
-            git add docs/post_market.json docs/data/post_market.json
+            git add docs/data/post_market.json
             git commit -m "chore: update post-market summary"
             sleep $((attempt * 2))
           done
