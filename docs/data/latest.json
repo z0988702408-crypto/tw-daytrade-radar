@@ -1,11 +1,11 @@
 {
-  "run_id": "20261224_1453_postmarket",
-  "mode": "postmarket",
-  "updated_at": "2026-12-24T14:53:08",
+  "run_id": "20261224_1502_premarket",
+  "mode": "premarket",
+  "updated_at": "2026-12-24T15:02:15",
   "decisions": [
     {
-      "run_id": "20261224_1453_postmarket",
-      "timestamp": "2026-12-24T14:53:08",
+      "run_id": "20261224_1502_premarket",
+      "timestamp": "2026-12-24T15:02:15",
       "symbol": "2330",
       "name": "台積電",
       "source_bots": [
@@ -56,8 +56,8 @@
       "fallback_used": true
     },
     {
-      "run_id": "20261224_1453_postmarket",
-      "timestamp": "2026-12-24T14:53:08",
+      "run_id": "20261224_1502_premarket",
+      "timestamp": "2026-12-24T15:02:15",
       "symbol": "2603",
       "name": "長榮",
       "source_bots": [
@@ -108,67 +108,6 @@
     }
   ],
   "postmarket_review": {
-    "summary": "今日共審查 2 檔提案：通過 0、減碼 1、否決 1。",
-    "highlights": [
-      "風控長成功攔截 1 筆不符合條件或結構未確認的提案",
-      "已同步 Bot A / Bot B / Bot C 回測紀律基線評斷"
-    ],
-    "hypotheses": [
-      "對紀律分數最低的 Bot 限制 0.5x 倉位觀察 5 個交易日，比較淨損益與 MDD 變化"
-    ],
-    "bot_audits": {
-      "Bot_A": {
-        "bot_id": "Bot_A",
-        "discipline_score": 100,
-        "status": "HEALTHY",
-        "recommended_scale_cap": 1.0,
-        "violations": [],
-        "strengths": [
-          "已累積回測紀錄（勝率：63.5）",
-          "回測期間未檢出明顯停損或留倉違規"
-        ],
-        "weaknesses": [
-          "缺少最大回撤（MDD）數值"
-        ],
-        "improvements": [
-          "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
-        ]
-      },
-      "Bot_B": {
-        "bot_id": "Bot_B",
-        "discipline_score": 100,
-        "status": "HEALTHY",
-        "recommended_scale_cap": 1.0,
-        "violations": [],
-        "strengths": [
-          "已累積回測紀錄（勝率：56.7）",
-          "回測期間未檢出明顯停損或留倉違規"
-        ],
-        "weaknesses": [
-          "缺少最大回撤（MDD）數值"
-        ],
-        "improvements": [
-          "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
-        ]
-      },
-      "Bot_C": {
-        "bot_id": "Bot_C",
-        "discipline_score": 100,
-        "status": "HEALTHY",
-        "recommended_scale_cap": 1.0,
-        "violations": [],
-        "strengths": [
-          "已累積回測紀錄（勝率：59.4）",
-          "回測期間未檢出明顯停損或留倉違規"
-        ],
-        "weaknesses": [
-          "缺少最大回撤（MDD）數值"
-        ],
-        "improvements": [
-          "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
-        ]
-      }
-    },
     "backtest_review": {
       "headline": "回測最佳獲利因子為 Bot_A（PF 0.85，MDD 3.62%）。",
       "bots": [
