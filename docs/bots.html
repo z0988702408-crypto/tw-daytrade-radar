@@ -38,6 +38,19 @@
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; font-size: 0.76rem; color: var(--muted); }
     .grid strong { display: block; color: var(--text); font-size: 0.86rem; }
     .good { color: var(--good); } .bad { color: var(--bad); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,.78); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 10000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .modal input {
+      width: 100%; margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem;
+    }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -59,10 +72,13 @@
   </header>
 
   <div class="actions">
-    <a class="btn green" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions/workflows/backtest.yml" target="_blank" rel="noopener">▶ 執行回測</a>
+    <button class="btn green" onclick="runBacktestDispatch()">▶ 執行回測</button>
+    <button class="btn" onclick="openTokenModal()">⚙ 觸發設定</button>
     <a class="btn" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions" target="_blank" rel="noopener">開啟 Actions</a>
     <button class="btn" onclick="loadAll()">重整</button>
   </div>
+
+  <div class="meta" id="dispatchStatus" style="margin-bottom:10px;"></div>
 
   <div id="botsBox"><div class="card meta">讀取中...</div></div>
 
@@ -78,6 +94,19 @@
     <div id="btBox"><div class="meta">讀取中...</div></div>
   </div>
 
+  <div class="modal-backdrop" id="tokenModal">
+    <div class="modal">
+      <strong style="font-size:1rem;">觸發設定 · GitHub Token</strong>
+      <div class="meta" style="margin-top:4px;">僅保存在本機瀏覽器（localStorage），用於呼叫 backtest.yml workflow_dispatch。</div>
+      <input id="patInput" type="password" placeholder="貼上 GitHub PAT (ghp_... 或 github_pat_...)" />
+      <div class="row" style="justify-content:flex-end;gap:8px;">
+        <button class="btn danger" onclick="clearToken()">清除金鑰</button>
+        <button class="btn" onclick="closeTokenModal()">取消</button>
+        <button class="btn green" onclick="saveToken()">儲存</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="tabbar">
     <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
     <a class="tab" href="./intraday.html"><span>⚡</span>盤中</a>
@@ -86,17 +115,66 @@
   </nav>
 
   <script>
-    let paperData = null;
-    let btData = null;
-    let botFilter = 'ALL';
-    let resetArmed = false;
+    const OWNER = 'z0988702408-crypto';
+    const REPO = 'tw-daytrade-radar';
+    const TOKEN_KEY = 'tw_radar_gh_pat';
+    let paperData = null, btData = null, botFilter = 'ALL', resetArmed = false;
 
     async function tryJson(path) {
       try {
         const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!r.ok) return null;
-        return await r.json();
+        return r.ok ? await r.json() : null;
       } catch { return null; }
+    }
+
+    function openTokenModal() {
+      document.getElementById('patInput').value = localStorage.getItem(TOKEN_KEY) || '';
+      document.getElementById('tokenModal').classList.add('open');
+    }
+    function closeTokenModal() {
+      document.getElementById('tokenModal').classList.remove('open');
+    }
+    function saveToken() {
+      const v = document.getElementById('patInput').value.trim();
+      if (v) localStorage.setItem(TOKEN_KEY, v);
+      closeTokenModal();
+      document.getElementById('dispatchStatus').textContent = v ? '已儲存本機金鑰。' : '未輸入金鑰。';
+    }
+    function clearToken() {
+      localStorage.removeItem(TOKEN_KEY);
+      document.getElementById('patInput').value = '';
+      closeTokenModal();
+      document.getElementById('dispatchStatus').textContent = '已清除本機金鑰。';
+    }
+
+    async function runBacktestDispatch() {
+      const pat = localStorage.getItem(TOKEN_KEY) || '';
+      const st = document.getElementById('dispatchStatus');
+      if (!pat) {
+        st.textContent = '尚未綁定金鑰，請先點「觸發設定」。';
+        openTokenModal();
+        return;
+      }
+      st.textContent = '正在觸發 Backtest Multi Bots...';
+      try {
+        const r = await fetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/backtest.yml/dispatches`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${pat}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ ref: 'main' })
+          }
+        );
+        st.textContent = r.status === 204
+          ? '已送出回測排程（204），約 1 分鐘後按「重整」查看新報告。'
+          : `觸發失敗（HTTP ${r.status}），請檢查 Token 權限。`;
+      } catch (e) {
+        st.textContent = `網路或請求錯誤：${e.message}`;
+      }
     }
 
     function setBotFilter(botId, el) {
@@ -114,8 +192,10 @@
         setTimeout(() => { resetArmed = false; btn.textContent = '確認重置'; }, 4000);
         return;
       }
+      const pat = localStorage.getItem(TOKEN_KEY);
       localStorage.clear();
       sessionStorage.clear();
+      if (pat) localStorage.setItem(TOKEN_KEY, pat);
       resetArmed = false;
       btn.textContent = '確認重置';
       loadAll();
@@ -129,28 +209,12 @@
         return;
       }
       const entries = Object.entries(botsObj);
-      if (!entries.length) {
-        box.innerHTML = '<div class="card meta">檔案已讀取，但尚無機器人明細。</div>';
-        return;
-      }
       box.innerHTML = entries.map(([botId, b]) => {
         const s = b.summary || {};
         const pnl = Number(s.total_pnl ?? 0);
         const pnlCls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
-        const pf = s.profit_factor === null || s.profit_factor === undefined ? '-' : Number(s.profit_factor).toFixed(2);
-        return `
-          <div class="card">
-            <div class="row">
-              <strong>${b.label || botId}</strong>
-              <span class="meta">持倉 ${(b.positions || []).length} · 已平倉 ${(b.closed_trades || []).length}</span>
-            </div>
-            <div class="grid">
-              <div><span>現金</span><strong>${Number(b.cash ?? 0).toLocaleString()}</strong></div>
-              <div><span>累計損益</span><strong class="${pnlCls}">${pnl.toFixed(2)}</strong></div>
-              <div><span>勝率 / PF</span><strong>${Number(s.win_rate ?? 0).toFixed(1)}% / ${pf}</strong></div>
-            </div>
-          </div>
-        `;
+        const pf = s.profit_factor == null ? '-' : Number(s.profit_factor).toFixed(2);
+        return `<div class="card"><div class="row"><strong>${b.label || botId}</strong><span class="meta">持倉 ${(b.positions || []).length} · 已平倉 ${(b.closed_trades || []).length}</span></div><div class="grid"><div><span>現金</span><strong>${Number(b.cash ?? 0).toLocaleString()}</strong></div><div><span>累計損益</span><strong class="${pnlCls}">${pnl.toFixed(2)}</strong></div><div><span>勝率 / PF</span><strong>${Number(s.win_rate ?? 0).toFixed(1)}% / ${pf}</strong></div></div></div>`;
       }).join('');
     }
 
@@ -165,20 +229,8 @@
       box.innerHTML = rows.map(r => {
         const pnl = Number(r.total_pnl ?? 0);
         const pnlCls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
-        const pf = r.profit_factor === null || r.profit_factor === undefined ? '-' : Number(r.profit_factor).toFixed(2);
-        return `
-          <div class="card" style="margin-top:8px;background:var(--surface);">
-            <div class="row">
-              <strong>${r.label || r.bot_id}</strong>
-              <span class="meta">${r.days_tested ?? '-'} 天 · ${r.total_trades ?? 0} 筆</span>
-            </div>
-            <div class="grid">
-              <div><span>勝率</span><strong>${Number(r.win_rate ?? 0).toFixed(1)}%</strong></div>
-              <div><span>報酬 / MDD</span><strong>${Number(r.return_pct ?? 0).toFixed(2)}% / ${Number(r.max_drawdown_pct ?? 0).toFixed(2)}%</strong></div>
-              <div><span>損益 / PF</span><strong class="${pnlCls}">${pnl.toFixed(0)} / ${pf}</strong></div>
-            </div>
-          </div>
-        `;
+        const pf = r.profit_factor == null ? '-' : Number(r.profit_factor).toFixed(2);
+        return `<div class="card" style="margin-top:8px;background:var(--surface);"><div class="row"><strong>${r.label || r.bot_id}</strong><span class="meta">${r.days_tested ?? '-'} 天 · ${r.total_trades ?? 0} 筆</span></div><div class="grid"><div><span>勝率</span><strong>${Number(r.win_rate ?? 0).toFixed(1)}%</strong></div><div><span>報酬 / MDD</span><strong>${Number(r.return_pct ?? 0).toFixed(2)}% / ${Number(r.max_drawdown_pct ?? 0).toFixed(2)}%</strong></div><div><span>損益 / PF</span><strong class="${pnlCls}">${pnl.toFixed(0)} / ${pf}</strong></div></div></div>`;
       }).join('');
     }
 
@@ -187,10 +239,10 @@
         tryJson('./data/paper_bots.json'),
         tryJson('./data/backtest_report.json')
       ]);
-      document.getElementById('botsMeta').textContent =
-        `來源：./data/paper_bots.json · 更新：${paperData?.updated_at || '-'}`;
-      document.getElementById('btMeta').textContent =
-        `./data/backtest_report.json · 更新：${btData?.generated_at || '-'}`;
+      document.getElementById('botsMeta').textContent = `來源：./data/paper_bots.json · 更新：${paperData?.updated_at || '-'}`;
+      document.getElementById('btMeta').textContent = `./data/backtest_report.json · 更新：${btData?.generated_at || '-'}`;
+      const hasPat = Boolean(localStorage.getItem(TOKEN_KEY));
+      document.getElementById('dispatchStatus').textContent = hasPat ? '本機金鑰已綁定，可直接按「執行回測」。' : '尚未綁定本機金鑰。';
       renderBots();
       renderBacktest();
     }
