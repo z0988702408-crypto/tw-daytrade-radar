@@ -1,14 +1,21 @@
 name: Intraday Daytrade Scanner (Every 5m)
 
 on:
-  workflow_dispatch: {}
-
-concurrency:
-  group: intraday-scanner
-  cancel-in-progress: false
+  schedule:
+    - cron: "*/5 1-5 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      reset_seed:
+        description: "清空並初始化 Bot-A/B/C 基準（不開新倉）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: intraday-scanner-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -22,47 +29,50 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
         run: pip install requests
 
       - name: Run intraday scanner
-        run: python scripts/intraday_scanner.py
+        if: ${{ inputs.reset_seed != true }}
+        run: |
+          if [ -f scripts/intraday_scanner.py ]; then
+            python scripts/intraday_scanner.py
+          else
+            echo "intraday_scanner.py not found, skipping scan step."
+          fi
 
       - name: Run multi paper bots
-        run: python scripts/multi_paper_bots.py
+        env:
+          PYTHONPATH: scripts
+        run: |
+          if [ "${{ inputs.reset_seed }}" = "true" ]; then
+            python scripts/multi_paper_bots.py --reset --seed-only
+          else
+            python scripts/multi_paper_bots.py
+          fi
 
       - name: Commit and push updated json
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json
+          git add docs/paper_bots.json docs/paper_portfolio.json
+          if [ -f docs/intraday.json ]; then
+            git add docs/intraday.json
+          fi
+
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
             exit 0
           fi
 
-          git commit -m "chore: update 5m intraday & multi paper bots"
+          if [ "${{ inputs.reset_seed }}" = "true" ]; then
+            git commit -m "chore: reset and seed multi paper bots"
+          else
+            git commit -m "chore: update intraday and paper bots"
+          fi
 
-          for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin main; then
-              if git push origin HEAD:main; then
-                echo "Pushed successfully on attempt ${attempt}."
-                exit 0
-              fi
-            fi
-
-            echo "Push conflict detected on attempt ${attempt}, resolving JSON conflicts..."
-            git rebase --abort 2>/dev/null || true
-            git fetch origin main
-            git checkout --theirs -- docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json 2>/dev/null || true
-            git reset --soft origin/main
-            git add docs/intraday.json docs/paper_portfolio.json docs/paper_bots.json
-            git commit -m "chore: update 5m intraday & multi paper bots"
-            sleep $((attempt * 2))
-          done
-
-          echo "Failed to push after 3 attempts."
-          exit 1
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
