@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 from openai import OpenAI
 
@@ -85,6 +85,16 @@ class CommitteeEngine:
             reasons.append("空單停損價位設定異常")
         return reasons
 
+    def _normalize_bot_id(self, raw: object) -> str:
+        s = str(raw or "").upper().replace("-", "_").replace(" ", "_")
+        if "BOT_A" in s or s == "A":
+            return "Bot_A"
+        if "BOT_B" in s or s == "B":
+            return "Bot_B"
+        if "BOT_C" in s or "BOT_D" in s or s in ("C", "D"):
+            return "Bot_C"
+        return "Bot_A"
+
     def evaluate_group(
         self, run_id: str, proposals: List[BotProposal]
     ) -> CommitteeDecision:
@@ -108,15 +118,13 @@ class CommitteeEngine:
 
         fallback_used = False
 
-        # 1. 多空辯論官
         debate_raw = self._call_llm_json(DEBATE_SYSTEM_PROMPT, payload)
+        debate = None
         if debate_raw:
             try:
                 debate = DebateResult.model_validate(debate_raw)
             except Exception:
                 debate = None
-        else:
-            debate = None
 
         if debate is None:
             fallback_used = True
@@ -132,7 +140,6 @@ class CommitteeEngine:
                 invalidation_trigger=f"觸及硬停損價 {metrics.hard_stop_loss} 立即出場",
             )
 
-        # 2. 硬性風控檢查
         hard_vetos = self._hard_veto_check(primary, metrics)
         if hard_vetos:
             cro = CroDecision(
@@ -144,7 +151,7 @@ class CommitteeEngine:
         else:
             cro_payload = {**payload, "debate": debate.model_dump()}
             cro_raw = self._call_llm_json(CRO_SYSTEM_PROMPT, cro_payload)
-            cro: Optional[CroDecision] = None
+            cro = None
             if cro_raw:
                 try:
                     cro = CroDecision.model_validate(cro_raw)
@@ -153,7 +160,6 @@ class CommitteeEngine:
 
             if cro is None:
                 fallback_used = True
-                # 安全退避：有 BOS 則減碼觀察，否則保守否決
                 if metrics.bos_confirmed and scout.liquidity_ok:
                     cro = CroDecision(
                         verdict="REDUCE",
@@ -181,11 +187,100 @@ class CommitteeEngine:
             fallback_used=fallback_used,
         )
 
-    def review_postmarket(self, decisions: List[CommitteeDecision]) -> dict:
+    def audit_bot_discipline(self, backtest_records: Optional[List[dict]] = None) -> dict:
+        """先用確定性規則算各 Bot 紀律分數與權重上限，避免只靠 LLM 猜測。"""
+        by_bot: dict = {}
+        for row in backtest_records or []:
+            if isinstance(row, dict):
+                bid = self._normalize_bot_id(
+                    row.get("bot_id") or row.get("bot") or row.get("strategy") or row.get("name")
+                )
+                by_bot[bid] = row
+
+        audits = {}
+        for bot_id in ("Bot_A", "Bot_B", "Bot_C"):
+            r = by_bot.get(bot_id, {})
+            score = 100
+            violations: List[str] = []
+            strengths: List[str] = []
+            weaknesses: List[str] = []
+            improvements: List[str] = []
+
+            trades = r.get("trades") or r.get("samples")
+            if isinstance(trades, (int, float)) and trades < 20:
+                score -= 15
+                violations.append(f"回測樣本數偏少（{int(trades)} 筆 < 20）")
+                improvements.append("延長回測區間或納入更多 09:15–10:30 震盪日樣本後再調參")
+
+            mdd_raw = r.get("max_drawdown") if r.get("max_drawdown") is not None else r.get("mdd")
+            try:
+                mdd_val = abs(float(mdd_raw))
+                if mdd_val > 8.0:
+                    score -= 25
+                    violations.append(f"最大回撤偏深（{mdd_val:.2f}% > 8%）")
+                    improvements.append("搭配大盤/夜盤濾網，連虧 2 筆當日降為 0.5x 倉位")
+            except Exception:
+                weaknesses.append("缺少最大回撤（MDD）數值")
+
+            stop_compliance = r.get("stop_loss_compliance")
+            if isinstance(stop_compliance, (int, float)) and stop_compliance < 0.95:
+                score -= 30
+                violations.append(f"1.5% 硬停損遵守率不足（{stop_compliance*100:.1f}%）")
+                improvements.append("改為程式自動觸發市價/保護停損，禁止人工凹單")
+
+            overnight_holds = r.get("overnight_holds")
+            if isinstance(overnight_holds, (int, float)) and overnight_holds > 0:
+                score -= 25
+                violations.append(f"出現收盤未平倉/留倉 {int(overnight_holds)} 次")
+                improvements.append("13:20 前強制平倉檢查，嚴守當沖不留倉紀律")
+
+            if not r:
+                score = 50
+                weaknesses.append("尚未取得該 Bot 的回測報告紀錄")
+                improvements.append("先跑完 Backtest Multi Bots 產出 backtest_report.json 再評估權重")
+            else:
+                win_rate = r.get("win_rate")
+                if win_rate is not None:
+                    strengths.append(f"已累積回測紀錄（勝率：{win_rate}）")
+                if not violations:
+                    strengths.append("回測期間未檢出明顯停損或留倉違規")
+
+            if not weaknesses:
+                weaknesses.append("需持續驗證 0.435% 成本與滑價在極端盤勢下的穩定度")
+            if not improvements:
+                improvements.append("維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢")
+
+            score = max(0, min(100, score))
+            if score >= 80:
+                status, cap = "HEALTHY", 1.0
+            elif score >= 55:
+                status, cap = "WATCH", 0.5
+            else:
+                status, cap = "PROBATION", 0.0
+
+            audits[bot_id] = {
+                "bot_id": bot_id,
+                "discipline_score": score,
+                "status": status,
+                "recommended_scale_cap": cap,
+                "violations": violations,
+                "strengths": strengths,
+                "weaknesses": weaknesses,
+                "improvements": improvements,
+            }
+        return audits
+
+    def review_postmarket(
+        self,
+        decisions: List[CommitteeDecision],
+        backtest_records: Optional[List[dict]] = None,
+    ) -> dict:
         total = len(decisions)
         counts = {"APPROVE": 0, "REDUCE": 0, "VETO": 0}
         for d in decisions:
             counts[d.cro_decision.verdict] += 1
+
+        base_audits = self.audit_bot_discipline(backtest_records)
 
         llm_res = self._call_llm_json(
             POSTMARKET_SYSTEM_PROMPT,
@@ -193,18 +288,39 @@ class CommitteeEngine:
                 "total": total,
                 "counts": counts,
                 "decisions": [d.model_dump() for d in decisions],
+                "bot_discipline_baseline": base_audits,
             },
         )
-        if llm_res and "summary" in llm_res:
-            return llm_res
+
+        if llm_res and isinstance(llm_res, dict) and "summary" in llm_res:
+            merged_audits = dict(base_audits)
+            llm_audits = llm_res.get("bot_audits") or {}
+            if isinstance(llm_audits, dict):
+                for bot_id, base in base_audits.items():
+                    override = llm_audits.get(bot_id)
+                    if isinstance(override, dict):
+                        merged_audits[bot_id] = {
+                            **base,
+                            "strengths": override.get("strengths") or base["strengths"],
+                            "weaknesses": override.get("weaknesses") or base["weaknesses"],
+                            "violations": sorted(list({*base["violations"], *(override.get("violations") or [])})),
+                            "improvements": override.get("improvements") or base["improvements"],
+                        }
+            return {
+                "summary": llm_res.get("summary", ""),
+                "highlights": llm_res.get("highlights") or [],
+                "hypotheses": llm_res.get("hypotheses") or [],
+                "bot_audits": merged_audits,
+            }
 
         return {
             "summary": f"今日共審查 {total} 檔提案：通過 {counts['APPROVE']}、減碼 {counts['REDUCE']}、否決 {counts['VETO']}。",
             "highlights": [
                 f"風控長成功攔截 {counts['VETO']} 筆不符合條件或結構未確認的提案",
-                "所有核准單皆已鎖定 1.5% 硬停損與 1.8% 分批停利規則",
+                "已同步 Bot A / Bot B / Bot C 回測紀律基線評斷",
             ],
             "hypotheses": [
-                "觀察未來 5 日被 VETO 的標的在 09:15–10:30 的實際最大回撤，驗證否決閾值是否過嚴"
+                "對紀律分數最低的 Bot 限制 0.5x 倉位觀察 5 個交易日，比較淨損益與 MDD 變化"
             ],
+            "bot_audits": base_audits,
         }
