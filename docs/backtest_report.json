@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 15:16:50",
+  "generated_at": "2026-12-24 15:25:02",
   "cost_round_trip_pct": 0.43499999999999994,
   "symbols_count": 20,
   "leaderboard": [
@@ -7,23 +7,35 @@
       "bot_id": "bot_d_guard",
       "label": "Bot-D 防軋空保守組",
       "days_tested": 22,
-      "total_trades": 0,
-      "win_rate": 0.0,
-      "total_pnl": 0,
-      "return_pct": 0.0,
-      "profit_factor": null,
-      "max_drawdown_pct": 0.0
+      "total_trades": 87,
+      "win_rate": 60.9,
+      "total_pnl": -26250.86,
+      "return_pct": -2.63,
+      "profit_factor": 0.82,
+      "max_drawdown_pct": 5.48,
+      "skip_reasons": {
+        "counter_trend_blocked": 898,
+        "price_cap": 19,
+        "below_threshold": 140,
+        "daily_trade_cap": 365
+      }
     },
     {
       "bot_id": "bot_b_fib",
       "label": "Bot-B 斐波那契黃金區",
       "days_tested": 22,
-      "total_trades": 116,
-      "win_rate": 62.9,
-      "total_pnl": -17698.18,
-      "return_pct": -1.77,
-      "profit_factor": 0.89,
-      "max_drawdown_pct": 4.57
+      "total_trades": 119,
+      "win_rate": 59.7,
+      "total_pnl": -42289.14,
+      "return_pct": -4.23,
+      "profit_factor": 0.77,
+      "max_drawdown_pct": 7.37,
+      "skip_reasons": {
+        "counter_trend_blocked": 943,
+        "price_cap": 19,
+        "below_threshold": 79,
+        "daily_trade_cap": 363
+      }
     },
     {
       "bot_id": "bot_c_scalp",
@@ -34,7 +46,13 @@
       "total_pnl": -43555.49,
       "return_pct": -4.36,
       "profit_factor": 0.63,
-      "max_drawdown_pct": 4.59
+      "max_drawdown_pct": 4.59,
+      "skip_reasons": {
+        "below_threshold": 847,
+        "counter_trend_blocked": 1992,
+        "price_cap": 31,
+        "daily_trade_cap": 323
+      }
     },
     {
       "bot_id": "bot_a_bos",
@@ -45,7 +63,13 @@
       "total_pnl": -44564.86,
       "return_pct": -4.46,
       "profit_factor": 0.77,
-      "max_drawdown_pct": 5.73
+      "max_drawdown_pct": 5.73,
+      "skip_reasons": {
+        "counter_trend_blocked": 577,
+        "price_cap": 17,
+        "daily_trade_cap": 372,
+        "below_threshold": 73
+      }
     }
   ]
 }
