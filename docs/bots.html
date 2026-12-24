@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AI 機器人排行榜與歷史回測</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; --btn:#238636; --btn2:#21262d; }
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --up:#ff5c5c; --down:#2ea043; --accent:#58a6ff; --btn:#238636; --btn2:#21262d; --warn:#9e6a03; }
     * { box-sizing:border-box; }
     body {
       margin:0; padding:16px 12px 36px;
@@ -23,6 +23,7 @@
       cursor:pointer; text-decoration:none; display:inline-flex; align-items:center;
     }
     button.primary { background:var(--btn); border-color:#2ea043; color:#fff; }
+    button.warn { background:#2d210b; border-color:var(--warn); color:#f2cc60; }
     button:disabled { opacity:0.55; cursor:not-allowed; }
     .token-box {
       display:none; background:var(--card); border:1px solid var(--border);
@@ -53,6 +54,7 @@
 
   <div class="toolbar">
     <button class="primary" id="btnBacktest" onclick="triggerBacktest()">▶ 執行歷史回測</button>
+    <button class="warn" id="btnResetSeed" onclick="triggerResetSeed(this)">♻ 初始化重置</button>
     <button onclick="reloadAll()">↻ 重新整理</button>
     <button onclick="toggleTokenBox()">🔑 Token 設定</button>
     <a class="link-btn" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions/workflows/backtest.yml" target="_blank" rel="noopener">Actions 頁</a>
@@ -75,7 +77,8 @@
   <script>
     const OWNER = "z0988702408-crypto";
     const REPO = "tw-daytrade-radar";
-    const WORKFLOW_FILE = "backtest.yml";
+    const BACKTEST_WORKFLOW_FILE = "backtest.yml";
+    const INTRADAY_WORKFLOW_FILE = "intraday_15m.yml";
     const TOKEN_KEY = "tw_radar_gh_pat";
 
     function fmtMoney(v) {
@@ -124,7 +127,7 @@
 
       try {
         const res = await fetch(
-          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW_FILE}/dispatches`,
+          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${BACKTEST_WORKFLOW_FILE}/dispatches`,
           {
             method: "POST",
             headers: {
@@ -158,6 +161,63 @@
       } catch (err) {
         btn.disabled = false;
         setStatus(`觸發失敗（${err.message}），請檢查 Token 權限或改用「Actions 頁」。`);
+      }
+    }
+
+    async function triggerResetSeed(btnEl) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        document.getElementById("tokenBox").classList.add("show");
+        setStatus("尚未設定 Token：請先貼上 PAT 再按初始化重置。");
+        return;
+      }
+
+      const firstOk = confirm(
+        "【二次確認 1/2】初始化重置會清空 Bot-A / Bot-B / Bot-C 所有模擬紀錄與損益，且無法復原。確定繼續？"
+      );
+      if (!firstOk) {
+        setStatus("已取消初始化重置。");
+        return;
+      }
+
+      const secondInput = prompt(
+        "【二次確認 2/2】請輸入大寫 RESET 確認清空並重設為 0 元基準："
+      );
+      if (secondInput !== "RESET") {
+        setStatus("未輸入 RESET，已取消初始化重置。");
+        return;
+      }
+
+      const btn = btnEl || document.getElementById("btnResetSeed");
+      btn.disabled = true;
+      setStatus("正在送出初始化重置...");
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${INTRADAY_WORKFLOW_FILE}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: { reset_seed: true }
+            })
+          }
+        );
+
+        if (!res.ok) {
+          throw new Error(`GitHub API ${res.status}`);
+        }
+
+        setStatus("已送出初始化重置，約 30～60 秒後按「重新整理」確認歸零。");
+      } catch (err) {
+        setStatus(`初始化失敗（${err.message}），請確認 PAT 權限與 workflow 檔名。`);
+      } finally {
+        btn.disabled = false;
       }
     }
 
