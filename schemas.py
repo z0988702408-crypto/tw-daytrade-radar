@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import List, Literal, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
 class DeterministicMetrics(BaseModel):
-    """由純 Python 計算完成的確定性指標，禁止 LLM 修改或重算。"""
     direction: Literal["LONG", "SHORT"] = "LONG"
     entry_ref: float = Field(..., gt=0)
     cost_pct: float = Field(default=0.435, ge=0)
@@ -61,7 +60,6 @@ class CommitteeDecision(BaseModel):
 
 
 class BotProposal(BaseModel):
-    """對接現有 Bot A / Bot B / Bot C 的標準提案格式。"""
     bot_id: Literal["Bot_A", "Bot_B", "Bot_C"]
     symbol: str
     name: str = ""
@@ -76,3 +74,22 @@ class BotProposal(BaseModel):
     target_1272: Optional[float] = None
     liquidity_ok: bool = True
     flags: List[str] = Field(default_factory=list)
+
+
+class BotDisciplineAudit(BaseModel):
+    """單一 Bot 的回測紀律與評斷輸出。"""
+    bot_id: Literal["Bot_A", "Bot_B", "Bot_C"]
+    discipline_score: int = Field(ge=0, le=100)
+    status: Literal["HEALTHY", "WATCH", "PROBATION"] = "WATCH"
+    recommended_scale_cap: float = Field(ge=0.0, le=1.0)
+    violations: List[str] = Field(default_factory=list)
+    strengths: List[str] = Field(default_factory=list)
+    weaknesses: List[str] = Field(default_factory=list)
+    improvements: List[str] = Field(default_factory=list)
+
+
+class PostmarketReviewPayload(BaseModel):
+    summary: str
+    highlights: List[str] = Field(default_factory=list)
+    hypotheses: List[str] = Field(default_factory=list)
+    bot_audits: Dict[str, BotDisciplineAudit] = Field(default_factory=dict)
