@@ -8,13 +8,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 204.5,
-      "current_price": 203.25,
+      "current_price": 204.5,
       "stop_loss": 207.57,
       "target_1": 200.82,
       "target_2": 197.96,
       "shares": 1702,
       "half_closed": false,
-      "unrealized_pnl": 618.07,
+      "unrealized_pnl": -1514.06,
       "opened_at": "2026-12-24 09:21"
     },
     {
@@ -23,13 +23,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 1135.0,
-      "current_price": 1140.0,
+      "current_price": 1132.5,
       "stop_loss": 1152.02,
       "target_1": 1114.57,
       "target_2": 1098.68,
       "shares": 303,
       "half_closed": false,
-      "unrealized_pnl": -3014.28,
+      "unrealized_pnl": -736.84,
       "opened_at": "2026-12-24 09:41"
     },
     {
@@ -38,13 +38,13 @@
       "direction": "short",
       "strategy": "📉 反彈空 0.618",
       "entry_price": 106.5,
-      "current_price": 105.25,
+      "current_price": 106.5,
       "stop_loss": 108.1,
       "target_1": 104.58,
       "target_2": 103.09,
       "shares": 3238,
       "half_closed": false,
-      "unrealized_pnl": 2556.22,
+      "unrealized_pnl": -1500.08,
       "opened_at": "2026-12-24 09:41"
     }
   ],
@@ -244,7 +244,7 @@
       "wins": 4
     }
   },
-  "updated_at": "2026-12-24 10:16:17",
+  "updated_at": "2026-12-24 10:21:31",
   "summary": {
     "total_pnl": -28139.81,
     "return_pct": -2.81,
