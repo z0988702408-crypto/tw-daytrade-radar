@@ -36,12 +36,20 @@ TZ_TW = timezone(timedelta(hours=8))
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 DATA_PATH = Path("docs/data/data.json")
 OUT_PATH = Path("docs/data/backtest_report.json")
+CACHE_DIR = Path("data/cache/bars_5m")
+
+BarTuple = Tuple[str, float, float, float, float, float]
 
 
 def load_json(path: Path, default: Any) -> Any:
     if not path.exists():
         return default
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def to_yf_symbol(code: str) -> str:
@@ -65,10 +73,38 @@ def tick_size_for_price(price: float) -> float:
     return 5.0
 
 
-def fetch_intraday_5m(code: str) -> Dict[str, List[Tuple[str, float, float, float, float, float]]]:
-    """回傳 {day: [(hhmm, open, high, low, close, volume), ...]}。"""
+def fetch_intraday_5m(
+    code: str,
+    use_cache: bool = True,
+    cache_ttl_hours: int = 12,
+) -> Dict[str, List[BarTuple]]:
+    """回傳 {day: [(hhmm, open, high, low, close, volume), ...]}，支援本地快取合併。"""
+    cache_file = CACHE_DIR / f"{code}.json"
+    cached_days: Dict[str, List[BarTuple]] = {}
+    cache_fresh = False
+
+    if use_cache and cache_file.exists():
+        try:
+            raw_cache = json.loads(cache_file.read_text(encoding="utf-8"))
+            cached_at = float(raw_cache.get("cached_at_ts") or 0.0)
+            age_hours = (datetime.now(TZ_TW).timestamp() - cached_at) / 3600.0
+            cache_fresh = age_hours <= cache_ttl_hours
+            for day, rows in (raw_cache.get("days") or {}).items():
+                cached_days[str(day)] = [
+                    (str(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
+                    for r in rows
+                    if len(r) >= 6
+                ]
+        except Exception:
+            cached_days = {}
+            cache_fresh = False
+
+    if cache_fresh and cached_days:
+        return cached_days
+
     sym = to_yf_symbol(code)
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=5m&range=1mo"
+    fetched_days: Dict[str, List[BarTuple]] = defaultdict(list)
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
         res = r.json()["chart"]["result"][0]
@@ -79,7 +115,6 @@ def fetch_intraday_5m(code: str) -> Dict[str, List[Tuple[str, float, float, floa
         lows = q.get("low", [])
         closes = q.get("close", [])
         vols = q.get("volume", [])
-        by_day: Dict[str, List[Tuple[str, float, float, float, float, float]]] = defaultdict(list)
         for t, o, h, l, c, v in zip(ts, opens, highs, lows, closes, vols):
             if None in (t, o, h, l, c):
                 continue
@@ -88,18 +123,41 @@ def fetch_intraday_5m(code: str) -> Dict[str, List[Tuple[str, float, float, floa
             if 900 <= hhmm <= 1330:
                 day = dt.strftime("%Y-%m-%d")
                 vol_f = float(v) if v is not None else 0.0
-                by_day[day].append(
+                fetched_days[day].append(
                     (dt.strftime("%H:%M"), float(o), float(h), float(l), float(c), vol_f)
                 )
-        return dict(by_day)
     except Exception:
-        return {}
+        fetched_days = defaultdict(list)
+
+    merged: Dict[str, List[BarTuple]] = dict(cached_days)
+    for day, rows in fetched_days.items():
+        if rows:
+            merged[day] = rows
+
+    if merged and use_cache:
+        try:
+            save_json(
+                cache_file,
+                {
+                    "code": code,
+                    "cached_at_ts": datetime.now(TZ_TW).timestamp(),
+                    "days": {k: [list(x) for x in v] for k, v in sorted(merged.items())},
+                },
+            )
+        except Exception:
+            pass
+
+    return merged
 
 
-def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
+def get_bot_profile(
+    bot_id: str,
+    cfg: Dict[str, Any],
+    stop_slippage_override: Optional[int] = None,
+) -> Dict[str, Any]:
     bid = bot_id.lower()
     if "bot_a" in bid or "bos" in bid:
-        return {
+        base = {
             "style": "bos",
             "stop_pct": 2.0,
             "tp_pct": 3.6,
@@ -112,8 +170,8 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
             "min_idx": int(cfg.get("min_idx") or 8),
             "size_ratio": float(cfg.get("size_ratio") or 0.20),
         }
-    if "bot_b" in bid or "fib" in bid:
-        return {
+    elif "bot_b" in bid or "fib" in bid:
+        base = {
             "style": "fib",
             "stop_pct": 1.8,
             "tp_pct": 3.8,
@@ -126,19 +184,23 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
             "min_idx": int(cfg.get("min_idx") or 4),
             "size_ratio": float(cfg.get("size_ratio") or 0.20),
         }
-    return {
-        "style": "guard",
-        "stop_pct": 1.8,
-        "tp_pct": 3.0,
-        "entry_slippage_ticks": 0,
-        "stop_slippage_ticks": 1,
-        "trail_trigger_pct": 0.0,
-        "trail_lock_pct": 0.0,
-        "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
-        "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
-        "min_idx": int(cfg.get("min_idx") or 6),
-        "size_ratio": float(cfg.get("size_ratio") or 0.15),
-    }
+    else:
+        base = {
+            "style": "guard",
+            "stop_pct": 1.8,
+            "tp_pct": 3.0,
+            "entry_slippage_ticks": 0,
+            "stop_slippage_ticks": 1,
+            "trail_trigger_pct": 0.0,
+            "trail_lock_pct": 0.0,
+            "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
+            "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
+            "min_idx": int(cfg.get("min_idx") or 6),
+            "size_ratio": float(cfg.get("size_ratio") or 0.15),
+        }
+    if stop_slippage_override is not None:
+        base["stop_slippage_ticks"] = int(stop_slippage_override)
+    return base
 
 
 class TradeCommitteeGate:
@@ -317,7 +379,7 @@ class TradeCommitteeGate:
 def build_daily_opening_pools(
     all_days: List[str],
     stocks_by_code: Dict[str, Dict[str, Any]],
-    bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float, float]]]],
+    bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
     gate: TradeCommitteeGate,
     run_id: str,
     pool_limit: int = 20,
@@ -497,14 +559,14 @@ def apply_tick_slippage(price: float, side: str, is_exit_stop: bool, ticks: int)
 def resolve_exit_price(
     side: str,
     entry_px: float,
-    future_bars: List[Tuple[str, float, float, float, float, float]],
+    future_bars: List[BarTuple],
     stop_pct: float,
     tp_pct: float,
     stop_slippage_ticks: int = 1,
     trail_trigger_pct: float = 0.0,
     trail_lock_pct: float = 0.0,
 ) -> float:
-    """同根 K 棒同時觸及停利與停損時，保守優先結算停損（僅保留 1 檔停損滑價）。"""
+    """同根 K 棒同時觸及停利與停損時，保守優先結算停損。"""
     if side == "long":
         sl_px = entry_px * (1.0 - stop_pct / 100.0)
         tp_px = entry_px * (1.0 + tp_pct / 100.0)
@@ -516,11 +578,9 @@ def resolve_exit_price(
             if trigger_px is not None and h >= trigger_px:
                 trailing_active = True
                 sl_px = max(sl_px, lock_px)
-            hit_sl = l <= sl_px
-            hit_tp = h >= tp_px
-            if hit_sl:
+            if l <= sl_px:
                 return apply_tick_slippage(sl_px, "long", is_exit_stop=True, ticks=stop_slippage_ticks)
-            if hit_tp:
+            if h >= tp_px:
                 return tp_px
             if trailing_active and l <= lock_px:
                 return apply_tick_slippage(lock_px, "long", is_exit_stop=True, ticks=1)
@@ -535,11 +595,9 @@ def resolve_exit_price(
             if trigger_px is not None and l <= trigger_px:
                 trailing_active = True
                 sl_px = min(sl_px, lock_px)
-            hit_sl = h >= sl_px
-            hit_tp = l <= tp_px
-            if hit_sl:
+            if h >= sl_px:
                 return apply_tick_slippage(sl_px, "short", is_exit_stop=True, ticks=stop_slippage_ticks)
-            if hit_tp:
+            if l <= tp_px:
                 return tp_px
             if trailing_active and h >= lock_px:
                 return apply_tick_slippage(lock_px, "short", is_exit_stop=True, ticks=1)
@@ -558,11 +616,13 @@ def simulate_bot_on_bars(
     bot_id: str,
     cfg: Dict[str, Any],
     pools_by_day: Dict[str, Dict[str, Dict[str, Any]]],
-    bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float, float]]]],
+    bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
     gate: TradeCommitteeGate,
     run_id: str,
+    days_subset: Optional[List[str]] = None,
+    stop_slippage_override: Optional[int] = None,
 ) -> Dict[str, Any]:
-    profile = get_bot_profile(bot_id, cfg)
+    profile = get_bot_profile(bot_id, cfg, stop_slippage_override=stop_slippage_override)
     cash = float(INITIAL_CAPITAL)
     peak = cash
     max_dd_pct = 0.0
@@ -583,7 +643,7 @@ def simulate_bot_on_bars(
     size_ratio = float(profile["size_ratio"])
     style = str(profile["style"])
 
-    all_days = sorted(pools_by_day.keys())
+    all_days = sorted(days_subset if days_subset is not None else pools_by_day.keys())
     for day in all_days:
         day_pool = pools_by_day.get(day) or {}
         if not day_pool:
@@ -666,21 +726,7 @@ def simulate_bot_on_bars(
                 peak = max(peak, cash)
                 dd = (peak - cash) / peak * 100.0 if peak > 0 else 0.0
                 max_dd_pct = max(max_dd_pct, dd)
-                trades.append(
-                    {
-                        "day": day,
-                        "code": code,
-                        "side": side,
-                        "qty": qty,
-                        "entry_px": round(entry_exec_px, 2),
-                        "exit_px": round(exit_px, 2),
-                        "pnl": pnl,
-                        "t1_trend": stock.get("t1_trend"),
-                        "opening_verdict": stock.get("opening_verdict"),
-                        "verdict": verdict,
-                        "reason": gate_reason,
-                    }
-                )
+                trades.append({"day": day, "code": code, "side": side, "pnl": pnl})
                 break
             if entered and day_trades >= daily_cap:
                 break
@@ -711,6 +757,7 @@ def simulate_bot_on_bars(
         "style": style,
         "stop_pct": stop_pct,
         "tp_pct": tp_pct,
+        "stop_slippage_ticks": stop_slippage_ticks,
         "max_position_mult": 1.0,
         "days_tested": len(all_days),
         "total_trades": len(trades),
@@ -727,13 +774,104 @@ def simulate_bot_on_bars(
     }
 
 
+def build_rolling_windows(
+    all_days: List[str], window_days: int = 10, step_days: int = 5
+) -> List[Dict[str, Any]]:
+    if not all_days:
+        return []
+    if len(all_days) <= window_days:
+        return [{"name": f"w0_{all_days[0]}_{all_days[-1]}", "days": all_days}]
+    windows: List[Dict[str, Any]] = []
+    idx = 0
+    w_id = 0
+    while idx < len(all_days):
+        chunk = all_days[idx : idx + window_days]
+        if len(chunk) < max(3, window_days // 2):
+            break
+        windows.append({"name": f"w{w_id}_{chunk[0]}_{chunk[-1]}", "days": chunk})
+        if idx + window_days >= len(all_days):
+            break
+        idx += max(1, step_days)
+        w_id += 1
+    return windows
+
+
+def run_slice_evaluation(
+    slice_name: str,
+    stocks_slice: List[Dict[str, Any]],
+    bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
+    committee_mode: str,
+    pool_limit: int,
+    max_evals: int,
+    run_id: str,
+    window_days: int,
+    step_days: int,
+) -> Dict[str, Any]:
+    stocks_by_code = {str(s.get("code")): s for s in stocks_slice if s.get("code")}
+    sub_bars = {c: bars_by_code[c] for c in stocks_by_code if c in bars_by_code}
+    all_days = sorted({d for m in sub_bars.values() for d in m.keys()})
+
+    gate = TradeCommitteeGate(mode=committee_mode, max_evals=max_evals)
+    pools_by_day, pool_meta = build_daily_opening_pools(
+        all_days=all_days,
+        stocks_by_code=stocks_by_code,
+        bars_by_code=sub_bars,
+        gate=gate,
+        run_id=f"{run_id}_{slice_name}",
+        pool_limit=pool_limit,
+    )
+
+    leaderboard = [
+        simulate_bot_on_bars(bot_id, cfg, pools_by_day, sub_bars, gate, run_id)
+        for bot_id, cfg in BOT_CONFIGS.items()
+    ]
+
+    windows = build_rolling_windows(all_days, window_days=window_days, step_days=step_days)
+    rolling_results: List[Dict[str, Any]] = []
+    for w in windows:
+        w_bots = [
+            {
+                "bot_id": r["bot_id"],
+                "trades": r["total_trades"],
+                "win_rate": r["win_rate"],
+                "pf": r["profit_factor"],
+                "max_drawdown_pct": r["max_drawdown_pct"],
+                "total_pnl": r["total_pnl"],
+            }
+            for r in (
+                simulate_bot_on_bars(
+                    bot_id, cfg, pools_by_day, sub_bars, gate, run_id, days_subset=w["days"]
+                )
+                for bot_id, cfg in BOT_CONFIGS.items()
+            )
+        ]
+        rolling_results.append({"window": w["name"], "days_count": len(w["days"]), "bots": w_bots})
+
+    return {
+        "slice": slice_name,
+        "symbols_count": len(stocks_by_code),
+        "days_count": len(all_days),
+        "leaderboard": leaderboard,
+        "rolling_windows": rolling_results,
+        "opening_pool_days": pool_meta["days"],
+        "committee_stats": dict(gate.stats),
+        "_pools_by_day": pools_by_day,
+        "_sub_bars": sub_bars,
+        "_all_days": all_days,
+    }
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="T-1 日線趨勢 + 合理停損與 1 檔滑價之多機器人回測（含多空拆解）")
+    parser = argparse.ArgumentParser(description="多切片、滾動視窗與摩擦矩陣之多機器人回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
     parser.add_argument("--max-evals", type=int, default=60)
     parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--window-days", type=int, default=10)
+    parser.add_argument("--step-days", type=int, default=5)
+    parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument("--run-matrix", action="store_true")
     args = parser.parse_args()
 
     payload = load_json(DATA_PATH, {})
@@ -742,63 +880,101 @@ def main() -> None:
         stocks = []
 
     selected = stocks[args.offset : args.offset + args.limit_symbols]
-    stocks_by_code = {str(s.get("code")): s for s in selected if s.get("code")}
-    bars_by_code = {code: fetch_intraday_5m(code) for code in stocks_by_code}
-    all_days = sorted({d for m in bars_by_code.values() for d in m.keys()})
+    codes = [str(s.get("code")) for s in selected if s.get("code")]
+    bars_by_code = {code: fetch_intraday_5m(code, use_cache=not args.no_cache) for code in codes}
 
     now_tw = datetime.now(TZ_TW)
     run_id = f"bt_{now_tw.strftime('%Y%m%d_%H%M')}"
-    gate = TradeCommitteeGate(mode=args.committee_mode, max_evals=args.max_evals)
 
-    pools_by_day, opening_pool_meta = build_daily_opening_pools(
-        all_days=all_days,
-        stocks_by_code=stocks_by_code,
-        bars_by_code=bars_by_code,
-        gate=gate,
-        run_id=run_id,
-        pool_limit=args.pool_limit,
-    )
+    mid = max(1, len(selected) // 2)
+    slices_spec = [("full", selected)]
+    if len(selected) >= 6:
+        slices_spec.append(("first_half", selected[:mid]))
+        slices_spec.append(("second_half", selected[mid:]))
 
-    leaderboard = [
-        simulate_bot_on_bars(bot_id, cfg, pools_by_day, bars_by_code, gate, run_id)
-        for bot_id, cfg in BOT_CONFIGS.items()
-    ]
+    slice_outputs: Dict[str, Dict[str, Any]] = {}
+    for name, s_list in slices_spec:
+        slice_outputs[name] = run_slice_evaluation(
+            slice_name=name,
+            stocks_slice=s_list,
+            bars_by_code=bars_by_code,
+            committee_mode=args.committee_mode,
+            pool_limit=args.pool_limit,
+            max_evals=args.max_evals,
+            run_id=run_id,
+            window_days=args.window_days,
+            step_days=args.step_days,
+        )
+
+    primary = slice_outputs["full"]
+    leaderboard = primary["leaderboard"]
+
+    friction_matrix: List[Dict[str, Any]] = []
+    if args.run_matrix:
+        gate_dummy = TradeCommitteeGate(mode="rule", max_evals=0)
+        for ticks in (0, 1, 2):
+            rows = [
+                simulate_bot_on_bars(
+                    bot_id,
+                    cfg,
+                    primary["_pools_by_day"],
+                    primary["_sub_bars"],
+                    gate_dummy,
+                    run_id,
+                    days_subset=primary["_all_days"],
+                    stop_slippage_override=ticks,
+                )
+                for bot_id, cfg in BOT_CONFIGS.items()
+            ]
+            friction_matrix.append(
+                {
+                    "stop_slippage_ticks": ticks,
+                    "bots": [
+                        {
+                            "bot_id": r["bot_id"],
+                            "trades": r["total_trades"],
+                            "win_rate": r["win_rate"],
+                            "pf": r["profit_factor"],
+                            "max_drawdown_pct": r["max_drawdown_pct"],
+                            "total_pnl": r["total_pnl"],
+                        }
+                        for r in rows
+                    ],
+                }
+            )
+
+    clean_slices = {
+        k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")}
+        for k, v in slice_outputs.items()
+    }
 
     report = {
         "generated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
-        "symbols_count": len(stocks_by_code),
+        "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "t1_trend_opening_1tick_slippage",
-        "daily_opening_pool": opening_pool_meta,
+        "pool_mode": "t1_trend_opening_1tick_slippage_cross_val",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
-        "committee_audit": {
-            "gate_checks": gate.gate_checks,
-            "opening_checks": gate.opening_checks,
-            "engine_evals": gate.eval_count,
-            "max_evals": gate.max_evals,
-            "cache_entries": len(gate.cache),
-            "llm_configured": gate.llm_configured,
-            "fallback_rule_cap": int(gate.stats.get("fallback_rule_cap", 0)),
-            "rule_veto_short_circuit": int(gate.stats.get("rule_veto_short_circuit", 0)),
-        },
-        "committee_stats": dict(gate.stats),
         "leaderboard": leaderboard,
+        "cross_validation": {
+            "window_days": args.window_days,
+            "step_days": args.step_days,
+            "cache_enabled": not args.no_cache,
+            "slices": clean_slices,
+            "friction_matrix": friction_matrix,
+        },
     }
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    save_json(OUT_PATH, report)
 
-    summary = [
-        (r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard
-    ]
-    print(
-        f"回測完成 ({len(stocks_by_code)} 檔 · T-1趨勢+1檔滑價 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
-    )
+    summary = [(r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard]
+    print(f"回測完成 ({len(codes)} 檔 · 多切片+滾動視窗 · mode={args.committee_mode})：{summary}")
     for r in leaderboard:
         sb = r["side_breakdown"]
         print(f"  {r['bot_id']} 多空拆解 -> 多: {sb['long']} | 空: {sb['short']}")
+    if friction_matrix:
+        print(f"  摩擦矩陣組數: {len(friction_matrix)} (0/1/2 檔滑價)")
 
 
 if __name__ == "__main__":
