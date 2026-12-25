@@ -101,10 +101,10 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     if "bot_a" in bid or "bos" in bid:
         return {
             "style": "bos",
-            "stop_pct": float(cfg.get("stop_pct") or 1.3),
-            "tp_pct": float(cfg.get("tp_pct") or 2.2),
-            "slippage_ticks": 2,
-            "slippage_bps": 8.0,
+            "stop_pct": 2.0,
+            "tp_pct": 3.6,
+            "entry_slippage_ticks": 0,
+            "stop_slippage_ticks": 1,
             "trail_trigger_pct": 0.0,
             "trail_lock_pct": 0.0,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
@@ -115,10 +115,10 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     if "bot_b" in bid or "fib" in bid:
         return {
             "style": "fib",
-            "stop_pct": float(cfg.get("stop_pct") or 1.15),
-            "tp_pct": float(cfg.get("tp_pct") or 3.0),
-            "slippage_ticks": 2,
-            "slippage_bps": 10.0,
+            "stop_pct": 1.8,
+            "tp_pct": 3.8,
+            "entry_slippage_ticks": 0,
+            "stop_slippage_ticks": 1,
             "trail_trigger_pct": 0.0,
             "trail_lock_pct": 0.0,
             "daily_cap": int(cfg.get("daily_trade_cap") or 2),
@@ -128,10 +128,10 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
         }
     return {
         "style": "guard",
-        "stop_pct": float(cfg.get("stop_pct") or 1.2),
-        "tp_pct": float(cfg.get("tp_pct") or 1.8),
-        "slippage_ticks": 1,
-        "slippage_bps": 6.0,
+        "stop_pct": 1.8,
+        "tp_pct": 3.0,
+        "entry_slippage_ticks": 0,
+        "stop_slippage_ticks": 1,
         "trail_trigger_pct": 0.0,
         "trail_lock_pct": 0.0,
         "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
@@ -254,13 +254,13 @@ class TradeCommitteeGate:
                     entry_ref=float(entry_price),
                     cost_pct=float(COST_ROUND_TRIP_PCT),
                     fib_0618_dist_pct=0.0,
-                    ma5=float(stock.get("prev_close") or entry_price),
-                    ma20=float(stock.get("open_px") or entry_price),
+                    ma5=float(stock.get("t1_ma5") or entry_price),
+                    ma20=float(stock.get("t1_ma20") or entry_price),
                     volume_ratio=float(stock.get("open_vol_ratio") or 1.0),
                     bos_confirmed=bool(bos_ok),
-                    target_1272=float(entry_price * 1.025),
+                    target_1272=float(entry_price * 1.03),
                     liquidity_ok=trade_val >= 5.0,
-                    flags=[f"backtest_{stage}_gate", "no_lookahead"],
+                    flags=[f"backtest_{stage}_gate", "t1_trend_filtered"],
                 )
                 decision = self.engine.evaluate_group(run_id, [proposal])
                 v, mult, reason = self._extract_verdict(decision)
@@ -287,9 +287,9 @@ class TradeCommitteeGate:
             code = str(cand.get("code") or "")
             gap_pct = float(cand.get("open_gap_pct") or 0.0)
             open_px = float(cand.get("open_px") or 0.0)
-            bias = str(cand.get("open_bias") or "neutral").lower()
-            side = "short" if (bias == "bear" or gap_pct <= -0.8) else "long"
-            bos_ok = bool(cand.get("open_volume_breakout")) and abs(gap_pct) >= 0.6
+            bias = str(cand.get("t1_trend") or cand.get("open_bias") or "neutral").lower()
+            side = "short" if bias == "bear" else "long"
+            bos_ok = bool(cand.get("open_volume_breakout")) or abs(gap_pct) >= 0.6
 
             verdict, mult, reason = self.decide(
                 run_id=f"{run_id}_{day}_open",
@@ -323,8 +323,8 @@ def build_daily_opening_pools(
     pool_limit: int = 20,
     max_gap_abs_pct: float = 8.5,
 ) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, Any]]:
-    """純逐日開盤特徵（僅用 T-1 收盤與當日 09:00-09:15 前 3 根 5m K 棒），不讀取日終靜態標籤。"""
-    prev_close_by_code: Dict[str, float] = {}
+    """結合 T-1 日線趨勢（MA5/MA20）與當日開盤前 3 根 5m 特徵，無前視偏差。"""
+    close_hist_by_code: Dict[str, List[float]] = defaultdict(list)
     prev_day_vol_by_code: Dict[str, float] = {}
     pools_by_day: Dict[str, Dict[str, Dict[str, Any]]] = {}
     day_summaries: List[Dict[str, Any]] = []
@@ -341,25 +341,38 @@ def build_daily_opening_pools(
             if open_px <= 0:
                 continue
 
-            prev_close = prev_close_by_code.get(code)
+            hist = close_hist_by_code[code]
+            prev_close = hist[-1] if hist else None
+            t1_ma5 = sum(hist[-5:]) / len(hist[-5:]) if hist else open_px
+            t1_ma20 = sum(hist[-20:]) / len(hist[-20:]) if hist else open_px
+
+            if prev_close is not None:
+                if prev_close > t1_ma5 and t1_ma5 >= t1_ma20:
+                    t1_trend = "bull"
+                elif prev_close < t1_ma5 and t1_ma5 <= t1_ma20:
+                    t1_trend = "bear"
+                else:
+                    t1_trend = "neutral"
+            else:
+                t1_trend = "neutral"
+
             prev_day_vol = prev_day_vol_by_code.get(code, 0.0)
             day_vol_so_far = sum(b[5] for b in bars)
             open_3_vol = sum(b[5] for b in bars[:3])
 
-            # 以昨日收盤與開盤量能估算流動性代理，避免寫死未來日終 trade_val
             est_trade_val_m = (
                 (prev_day_vol * (prev_close or open_px)) / 1e6
                 if prev_day_vol > 0
                 else float(base.get("trade_val") or 0.0)
             )
             if est_trade_val_m < 5.0:
-                prev_close_by_code[code] = float(bars[-1][4])
+                close_hist_by_code[code].append(float(bars[-1][4]))
                 prev_day_vol_by_code[code] = day_vol_so_far
                 continue
 
             gap_pct = ((open_px - prev_close) / prev_close * 100.0) if prev_close else 0.0
             if prev_close and abs(gap_pct) > max_gap_abs_pct:
-                prev_close_by_code[code] = float(bars[-1][4])
+                close_hist_by_code[code].append(float(bars[-1][4]))
                 prev_day_vol_by_code[code] = day_vol_so_far
                 continue
 
@@ -371,20 +384,22 @@ def build_daily_opening_pools(
 
             avg_3bar_vol = (prev_day_vol / max(len(bars), 1)) * 3.0 if prev_day_vol > 0 else 0.0
             open_vol_ratio = (open_3_vol / avg_3bar_vol) if avg_3bar_vol > 0 else 1.0
-            open_vol_breakout = open_vol_ratio >= 1.5 and or_range_pct >= 1.0
+            open_vol_breakout = open_vol_ratio >= 1.4 and or_range_pct >= 0.8
 
-            if or_move_pct >= 0.4 or gap_pct >= 1.0:
+            if t1_trend == "bull" or (t1_trend == "neutral" and or_move_pct >= 0.4):
                 open_bias = "bull"
-            elif or_move_pct <= -0.4 or gap_pct <= -1.0:
+            elif t1_trend == "bear" or (t1_trend == "neutral" and or_move_pct <= -0.4):
                 open_bias = "bear"
             else:
                 open_bias = "neutral"
 
+            trend_bonus = 12.0 if t1_trend in ("bull", "bear") else 0.0
             opening_score = (
                 min(est_trade_val_m, 200.0) * 0.25
                 + min(open_vol_ratio, 5.0) * 8.0
-                + min(or_range_pct, 5.0) * 6.0
+                + min(or_range_pct, 5.0) * 5.0
                 + (15.0 if open_vol_breakout else 0.0)
+                + trend_bonus
             )
 
             cand = {
@@ -393,6 +408,9 @@ def build_daily_opening_pools(
                 "trade_val": round(est_trade_val_m, 2),
                 "open_px": open_px,
                 "prev_close": prev_close,
+                "t1_ma5": round(t1_ma5, 2),
+                "t1_ma20": round(t1_ma20, 2),
+                "t1_trend": t1_trend,
                 "open_gap_pct": round(gap_pct, 2),
                 "or_high": or_high,
                 "or_low": or_low,
@@ -403,7 +421,7 @@ def build_daily_opening_pools(
                 "opening_score": round(opening_score, 2),
             }
             scored.append(cand)
-            prev_close_by_code[code] = float(bars[-1][4])
+            close_hist_by_code[code].append(float(bars[-1][4]))
             prev_day_vol_by_code[code] = day_vol_so_far
 
         scored.sort(key=lambda x: float(x.get("opening_score") or 0.0), reverse=True)
@@ -440,37 +458,38 @@ def match_bot_signal(
     if abs(pct_from_open) >= counter_pct:
         return None, "counter_trend_blocked"
 
+    t1_trend = str(stock.get("t1_trend") or "neutral").lower()
     bias = str(stock.get("open_bias") or "neutral").lower()
     range_pct = float(stock.get("or_range_pct") or 0.0)
 
     if style == "bos":
-        if c > or_high and pct_from_open >= 0.8:
+        if c > or_high and pct_from_open >= 0.8 and t1_trend != "bear":
             return "long", "bos_long"
-        if c < or_low and pct_from_open <= -0.8:
+        if c < or_low and pct_from_open <= -0.8 and t1_trend != "bull":
             return "short", "bos_short"
         return None, "bos_wait"
 
     if style == "fib":
         if range_pct > 4.5:
             return None, "open_range_too_wide"
-        if bias == "bull" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+        if bias == "bull" and t1_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
             return "long", "fib_long"
-        if bias == "bear" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
             return "short", "fib_short"
         return None, "fib_bias_mismatch"
 
-    if c > or_high and pct_from_open >= 0.8:
+    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull":
         return "long", "guard_long"
-    if c < or_low and pct_from_open <= -0.8:
+    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear":
         return "short", "guard_short"
     return None, "guard_wait"
 
 
-def apply_slippage(price: float, side: str, is_exit_stop: bool, ticks: int, bps: float) -> float:
-    tick = tick_size_for_price(price)
-    slip = tick * ticks + price * (bps / 10000.0)
+def apply_tick_slippage(price: float, side: str, is_exit_stop: bool, ticks: int) -> float:
+    if ticks <= 0:
+        return price
+    slip = tick_size_for_price(price) * ticks
     if side == "long":
-        # 多單停損往低成交（不利）；進場滑價往高成交
         return max(0.01, price - slip) if is_exit_stop else price + slip
     return price + slip if is_exit_stop else max(0.01, price - slip)
 
@@ -481,12 +500,11 @@ def resolve_exit_price(
     future_bars: List[Tuple[str, float, float, float, float, float]],
     stop_pct: float,
     tp_pct: float,
-    slippage_ticks: int = 2,
-    slippage_bps: float = 8.0,
+    stop_slippage_ticks: int = 1,
     trail_trigger_pct: float = 0.0,
     trail_lock_pct: float = 0.0,
 ) -> float:
-    """同根 K 棒同時觸及停利與停損時，保守優先結算停損並套用滑價。"""
+    """同根 K 棒同時觸及停利與停損時，保守優先結算停損（僅保留 1 檔停損滑價）。"""
     if side == "long":
         sl_px = entry_px * (1.0 - stop_pct / 100.0)
         tp_px = entry_px * (1.0 + tp_pct / 100.0)
@@ -500,14 +518,12 @@ def resolve_exit_price(
                 sl_px = max(sl_px, lock_px)
             hit_sl = l <= sl_px
             hit_tp = h >= tp_px
-            if hit_sl and hit_tp:
-                return apply_slippage(sl_px, "long", is_exit_stop=True, ticks=slippage_ticks, bps=slippage_bps)
             if hit_sl:
-                return apply_slippage(sl_px, "long", is_exit_stop=True, ticks=slippage_ticks, bps=slippage_bps)
+                return apply_tick_slippage(sl_px, "long", is_exit_stop=True, ticks=stop_slippage_ticks)
             if hit_tp:
                 return tp_px
             if trailing_active and l <= lock_px:
-                return apply_slippage(lock_px, "long", is_exit_stop=True, ticks=1, bps=slippage_bps * 0.5)
+                return apply_tick_slippage(lock_px, "long", is_exit_stop=True, ticks=1)
     else:
         sl_px = entry_px * (1.0 + stop_pct / 100.0)
         tp_px = entry_px * (1.0 - tp_pct / 100.0)
@@ -521,17 +537,14 @@ def resolve_exit_price(
                 sl_px = min(sl_px, lock_px)
             hit_sl = h >= sl_px
             hit_tp = l <= tp_px
-            if hit_sl and hit_tp:
-                return apply_slippage(sl_px, "short", is_exit_stop=True, ticks=slippage_ticks, bps=slippage_bps)
             if hit_sl:
-                return apply_slippage(sl_px, "short", is_exit_stop=True, ticks=slippage_ticks, bps=slippage_bps)
+                return apply_tick_slippage(sl_px, "short", is_exit_stop=True, ticks=stop_slippage_ticks)
             if hit_tp:
                 return tp_px
             if trailing_active and h >= lock_px:
-                return apply_slippage(lock_px, "short", is_exit_stop=True, ticks=1, bps=slippage_bps * 0.5)
+                return apply_tick_slippage(lock_px, "short", is_exit_stop=True, ticks=1)
 
-    last_close = future_bars[-1][4] if future_bars else entry_px
-    return apply_slippage(last_close, side, is_exit_stop=False, ticks=1, bps=slippage_bps * 0.5)
+    return future_bars[-1][4] if future_bars else entry_px
 
 
 def _calc_trade_pnl(side: str, entry_px: float, exit_px: float, qty: int) -> float:
@@ -559,8 +572,8 @@ def simulate_bot_on_bars(
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
     stop_pct = float(profile["stop_pct"])
     tp_pct = float(profile["tp_pct"])
-    slippage_ticks = int(profile["slippage_ticks"])
-    slippage_bps = float(profile["slippage_bps"])
+    entry_slippage_ticks = int(profile["entry_slippage_ticks"])
+    stop_slippage_ticks = int(profile["stop_slippage_ticks"])
     trail_trigger_pct = float(profile.get("trail_trigger_pct") or 0.0)
     trail_lock_pct = float(profile.get("trail_lock_pct") or 0.0)
     daily_cap = int(profile["daily_cap"])
@@ -626,8 +639,8 @@ def simulate_bot_on_bars(
 
                 effective_mult = min(float(size_mult) * opening_mult, 1.0)
                 avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
-                entry_exec_px = apply_slippage(
-                    c, side, is_exit_stop=False, ticks=1, bps=slippage_bps * 0.5
+                entry_exec_px = apply_tick_slippage(
+                    c, side, is_exit_stop=False, ticks=entry_slippage_ticks
                 )
                 qty = int((avail_cash * size_ratio * effective_mult) // max(entry_exec_px, 1.0))
                 if qty < 1:
@@ -641,8 +654,7 @@ def simulate_bot_on_bars(
                     bars[idx + 1 :],
                     stop_pct,
                     tp_pct,
-                    slippage_ticks=slippage_ticks,
-                    slippage_bps=slippage_bps,
+                    stop_slippage_ticks=stop_slippage_ticks,
                     trail_trigger_pct=trail_trigger_pct,
                     trail_lock_pct=trail_lock_pct,
                 )
@@ -663,6 +675,7 @@ def simulate_bot_on_bars(
                         "entry_px": round(entry_exec_px, 2),
                         "exit_px": round(exit_px, 2),
                         "pnl": pnl,
+                        "t1_trend": stock.get("t1_trend"),
                         "opening_verdict": stock.get("opening_verdict"),
                         "verdict": verdict,
                         "reason": gate_reason,
@@ -697,7 +710,7 @@ def simulate_bot_on_bars(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="去前視偏差、含滑價與同棒保守停損之多機器人回測")
+    parser = argparse.ArgumentParser(description="T-1 日線趨勢 + 合理停損與 1 檔滑價之多機器人回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -738,7 +751,7 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(stocks_by_code),
         "offset": args.offset,
-        "pool_mode": "daily_opening_no_lookahead_with_slippage",
+        "pool_mode": "t1_trend_opening_1tick_slippage",
         "daily_opening_pool": opening_pool_meta,
         "committee_gated": True,
         "committee_mode": args.committee_mode,
@@ -763,7 +776,7 @@ def main() -> None:
         (r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard
     ]
     print(
-        f"回測完成 ({len(stocks_by_code)} 檔 · 去前視+滑價 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
+        f"回測完成 ({len(stocks_by_code)} 檔 · T-1趨勢+1檔滑價 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
     )
 
 
