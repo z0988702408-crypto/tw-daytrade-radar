@@ -92,10 +92,32 @@ def save_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _extract_price(stock: Dict[str, Any]) -> float:
-    for k in ("price", "close", "last_price", "open_px", "open"):
+def _extract_float(stock: Dict[str, Any], keys: Tuple[str, ...], default: float = 0.0) -> float:
+    for k in keys:
         v = stock.get(k)
-        if v is not None:
+        if v is not None and v != "":
+            try:
+                f = float(v)
+                if f == f:  # 非 NaN
+                    return f
+            except Exception:
+                continue
+    return default
+
+
+def _extract_price(stock: Dict[str, Any]) -> float:
+    for k in (
+        "price",
+        "close",
+        "last_price",
+        "open_px",
+        "open",
+        "prev_close",
+        "ref_price",
+        "close_price",
+    ):
+        v = stock.get(k)
+        if v is not None and v != "":
             try:
                 f = float(v)
                 if f > 0:
@@ -107,33 +129,36 @@ def _extract_price(stock: Dict[str, Any]) -> float:
 
 def build_v2_live_candidates(
     stocks: List[Dict[str, Any]],
-) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, Any]]:
     today_str = datetime.now(TZ_TW).strftime("%Y-%m-%d")
     scored: List[Dict[str, Any]] = []
+    fallback_candidates: List[Dict[str, Any]] = []
+
+    skipped_no_code = 0
+    skipped_low_trade_val = 0
+    skipped_no_price = 0
 
     for s in stocks:
-        code = str(s.get("code") or "").strip()
+        code = str(s.get("code") or s.get("symbol") or "").strip()
         if not code:
+            skipped_no_code += 1
             continue
-        trade_val = float(s.get("trade_val") or 0.0)
-        if trade_val < 5.0:
-            continue
+
+        trade_val = _extract_float(s, ("trade_val", "turnover_m", "amount_m", "est_trade_val"), 0.0)
         px = _extract_price(s)
-        if px <= 0:
-            continue
+        vol_ratio = _extract_float(s, ("vol_ratio", "open_vol_ratio", "volume_ratio"), 1.0)
+        chg_pct = _extract_float(s, ("chg_pct", "change_pct", "pct_change"), 0.0)
+        or_range_pct = max(abs(chg_pct), _extract_float(s, ("or_range_pct",), 0.8))
+        open_vol_breakout = vol_ratio >= 1.4 and or_range_pct >= 0.8
 
         mtf_ctx = fetch_mtf_context(code, use_cache=True)
         mtf = get_mtf_snapshot_before_day(mtf_ctx, today_str)
-        vol_ratio = float(s.get("vol_ratio") or s.get("open_vol_ratio") or 1.0)
-        chg_pct = float(s.get("chg_pct") or s.get("change_pct") or 0.0)
-        or_range_pct = max(abs(chg_pct), float(s.get("or_range_pct") or 0.8))
-        open_vol_breakout = vol_ratio >= 1.4 and or_range_pct >= 0.8
-
         d_trend = (
             mtf["d_trend"]
             if mtf["d_trend"] != "neutral"
             else ("bull" if chg_pct > 0 else ("bear" if chg_pct < 0 else "neutral"))
         )
+
         score = score_opening_candidate(
             est_trade_val_m=trade_val,
             open_vol_ratio=vol_ratio,
@@ -144,27 +169,48 @@ def build_v2_live_candidates(
             t1_trend=d_trend,
             prev_bar_bear_reject=mtf["prev_bar_bear_reject"],
         )
-        scored.append(
-            {
-                "code": code,
-                "name": str(s.get("name") or code),
-                "price": px,
-                "trade_val": trade_val,
-                "chg_pct": chg_pct,
-                "open_vol_ratio": vol_ratio,
-                "open_volume_breakout": open_vol_breakout,
-                "t1_trend": d_trend,
-                "w_trend": mtf["w_trend"],
-                "m_trend": mtf["m_trend"],
-                "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
-                "v2_score": score,
-            }
-        )
+
+        item = {
+            "code": code,
+            "name": str(s.get("name") or code),
+            "price": px,
+            "trade_val": trade_val,
+            "chg_pct": chg_pct,
+            "open_vol_ratio": vol_ratio,
+            "open_volume_breakout": open_vol_breakout,
+            "t1_trend": d_trend,
+            "w_trend": mtf["w_trend"],
+            "m_trend": mtf["m_trend"],
+            "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
+            "v2_score": score,
+        }
+
+        if len(fallback_candidates) < 20:
+            fallback_candidates.append(item)
+
+        if trade_val < 5.0:
+            skipped_low_trade_val += 1
+            continue
+        if px <= 0:
+            skipped_no_price += 1
+            continue
+
+        scored.append(item)
 
     scored.sort(key=lambda x: x["v2_score"], reverse=True)
     top_pool = scored[:20]
-    regime = compute_mtf_regime_allocation(top_pool)
-    return top_pool, regime
+    regime_source = top_pool if top_pool else fallback_candidates
+    regime = compute_mtf_regime_allocation(regime_source)
+
+    diagnostics = {
+        "raw_stocks_count": len(stocks),
+        "qualified_pool_count": len(top_pool),
+        "used_fallback_for_regime": len(top_pool) == 0 and len(fallback_candidates) > 0,
+        "skipped_no_code": skipped_no_code,
+        "skipped_low_trade_val": skipped_low_trade_val,
+        "skipped_no_price": skipped_no_price,
+    }
+    return top_pool, regime, diagnostics
 
 
 def _compute_metrics(trades: List[Dict[str, Any]]) -> Tuple[float, float, Any]:
@@ -172,7 +218,9 @@ def _compute_metrics(trades: List[Dict[str, Any]]) -> Tuple[float, float, Any]:
         return 0.0, 0.0, None
     wins = sum(1 for t in trades if float(t.get("pnl") or 0.0) > 0)
     gross_win = sum(float(t.get("pnl") or 0.0) for t in trades if float(t.get("pnl") or 0.0) > 0)
-    gross_loss = abs(sum(float(t.get("pnl") or 0.0) for t in trades if float(t.get("pnl") or 0.0) < 0))
+    gross_loss = abs(
+        sum(float(t.get("pnl") or 0.0) for t in trades if float(t.get("pnl") or 0.0) < 0)
+    )
     total_pnl = round(sum(float(t.get("pnl") or 0.0) for t in trades), 2)
     win_rate = round(wins / len(trades) * 100.0, 1)
     pf = round(gross_win / gross_loss, 2) if gross_loss > 0 else None
@@ -190,13 +238,14 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
     if not isinstance(stocks, list):
         stocks = []
 
-    price_map = {
-        str(s.get("code")).strip(): _extract_price(s)
-        for s in stocks
-        if s.get("code") and _extract_price(s) > 0
-    }
+    price_map: Dict[str, float] = {}
+    for s in stocks:
+        code = str(s.get("code") or s.get("symbol") or "").strip()
+        px = _extract_price(s)
+        if code and px > 0:
+            price_map[code] = px
 
-    pool, regime = build_v2_live_candidates(stocks)
+    pool, regime, diagnostics = build_v2_live_candidates(stocks)
     prev = {} if reset else load_json(PAPER_OUT_PATH, {})
     prev_map = {str(b.get("bot_id")): b for b in (prev.get("bots") or []) if isinstance(b, dict)}
 
@@ -207,7 +256,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         positions: List[Dict[str, Any]] = list(old.get("positions") or [])
         trades: List[Dict[str, Any]] = list(old.get("trades") or [])
 
-        # 1. 先處理既有持倉的停損／停利／尾盤平倉
+        # 1. 處理既有持倉的停損／停利／尾盤平倉
         still_open: List[Dict[str, Any]] = []
         for pos in positions:
             code = str(pos.get("code") or "")
@@ -250,7 +299,9 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 )
             else:
                 pos["last_px"] = cur_px
-                pos["unrealized_pnl"] = calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
+                pos["unrealized_pnl"] = (
+                    calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
+                )
                 still_open.append(pos)
 
         positions = still_open
@@ -260,7 +311,9 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             1 for p in positions if str(p.get("opened_date") or "") == today_str
         )
         open_keys = {(str(p.get("code")), str(p.get("side"))) for p in positions}
-        reserved_notional = sum(float(p.get("entry_px") or 0.0) * int(p.get("qty") or 0) for p in positions)
+        reserved_notional = sum(
+            float(p.get("entry_px") or 0.0) * int(p.get("qty") or 0) for p in positions
+        )
         max_day_notional = cash * 0.60
 
         approved: List[Dict[str, Any]] = []
@@ -322,7 +375,9 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             day_trades_count += 1
 
         realized_pnl, win_rate, pf = _compute_metrics(trades)
-        unrealized_pnl = round(sum(float(p.get("unrealized_pnl") or 0.0) for p in positions), 2)
+        unrealized_pnl = round(
+            sum(float(p.get("unrealized_pnl") or 0.0) for p in positions), 2
+        )
         total_pnl = round(realized_pnl + unrealized_pnl, 2)
 
         bots_out.append(
@@ -348,6 +403,8 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
         "execution_mode": "live_paper_entry",
+        "candidate_pool_size": len(pool),
+        "diagnostics": diagnostics,
         "mtf_regime": regime,
         "bots": bots_out,
     }
@@ -361,8 +418,14 @@ def main() -> None:
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
     res = run_paper_bots_v2(force_eod_close=args.force_eod_close, reset=args.reset)
-    summary = [(b["bot_id"], b["open_positions"], b["closed_trades"], b["total_pnl"]) for b in res["bots"]]
-    print(f"紙上交易 v2 實際進場完成 · regime={res['mtf_regime']['regime']} -> {summary}")
+    summary = [
+        (b["bot_id"], b["open_positions"], b["closed_trades"], b["total_pnl"])
+        for b in res["bots"]
+    ]
+    print(
+        f"紙上交易 v2 實際進場完成 · pool={res['candidate_pool_size']} · "
+        f"regime={res['mtf_regime']['regime']} -> {summary}"
+    )
 
 
 if __name__ == "__main__":
