@@ -37,6 +37,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0"}
 DATA_PATH = Path("docs/data/data.json")
 OUT_PATH = Path("docs/data/backtest_report.json")
 CACHE_DIR = Path("data/cache/bars_5m")
+MTF_CACHE_DIR = Path("data/cache/mtf")
 
 BarTuple = Tuple[str, float, float, float, float, float]
 
@@ -71,6 +72,125 @@ def tick_size_for_price(price: float) -> float:
     if price < 1000.0:
         return 1.0
     return 5.0
+
+
+def _trend_from_closes(closes: List[float], fast: int = 5, slow: int = 20) -> str:
+    if len(closes) < 3:
+        return "neutral"
+    last = closes[-1]
+    ma_f = sum(closes[-fast:]) / len(closes[-fast:])
+    ma_s = sum(closes[-slow:]) / len(closes[-slow:])
+    if last > ma_f and ma_f >= ma_s:
+        return "bull"
+    if last < ma_f and ma_f <= ma_s:
+        return "bear"
+    return "neutral"
+
+
+def _fetch_yf_ohlcv(code: str, interval: str, range_str: str) -> List[Dict[str, Any]]:
+    sym = to_yf_symbol(code)
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval={interval}&range={range_str}"
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=12)
+        res = r.json()["chart"]["result"][0]
+        ts = res.get("timestamp", [])
+        q = res["indicators"]["quote"][0]
+        rows: List[Dict[str, Any]] = []
+        for t, o, h, l, c, v in zip(
+            ts,
+            q.get("open", []),
+            q.get("high", []),
+            q.get("low", []),
+            q.get("close", []),
+            q.get("volume", []),
+        ):
+            if None in (t, o, h, l, c):
+                continue
+            dt = datetime.fromtimestamp(t, TZ_TW)
+            rows.append(
+                {
+                    "date": dt.strftime("%Y-%m-%d"),
+                    "open": float(o),
+                    "high": float(h),
+                    "low": float(l),
+                    "close": float(c),
+                    "volume": float(v) if v is not None else 0.0,
+                }
+            )
+        return rows
+    except Exception:
+        return []
+
+
+def fetch_mtf_context(
+    code: str,
+    use_cache: bool = True,
+    cache_ttl_hours: int = 12,
+) -> Dict[str, Any]:
+    """抓取並快取每檔的日線(1y)、週線(2y)、月線(5y)資料。"""
+    cache_file = MTF_CACHE_DIR / f"{code}.json"
+    if use_cache and cache_file.exists():
+        try:
+            raw = json.loads(cache_file.read_text(encoding="utf-8"))
+            cached_at = float(raw.get("cached_at_ts") or 0.0)
+            if (datetime.now(TZ_TW).timestamp() - cached_at) / 3600.0 <= cache_ttl_hours:
+                return raw
+        except Exception:
+            pass
+
+    d_rows = _fetch_yf_ohlcv(code, "1d", "1y")
+    w_rows = _fetch_yf_ohlcv(code, "1wk", "2y")
+    m_rows = _fetch_yf_ohlcv(code, "1mo", "5y")
+
+    ctx = {
+        "code": code,
+        "cached_at_ts": datetime.now(TZ_TW).timestamp(),
+        "d": d_rows,
+        "w": w_rows,
+        "m": m_rows,
+    }
+    if use_cache and (d_rows or w_rows or m_rows):
+        try:
+            save_json(cache_file, ctx)
+        except Exception:
+            pass
+    return ctx
+
+
+def get_mtf_snapshot_before_day(mtf_ctx: Dict[str, Any], day: str) -> Dict[str, Any]:
+    """只取嚴格早於 `day` 的日／週／月 K 棒，避免前視偏差。"""
+    d_hist = [r for r in (mtf_ctx.get("d") or []) if r["date"] < day]
+    w_hist = [r for r in (mtf_ctx.get("w") or []) if r["date"] < day]
+    m_hist = [r for r in (mtf_ctx.get("m") or []) if r["date"] < day]
+
+    d_closes = [r["close"] for r in d_hist]
+    w_closes = [r["close"] for r in w_hist]
+    m_closes = [r["close"] for r in m_hist]
+
+    d_trend = _trend_from_closes(d_closes, 5, 20)
+    w_trend = _trend_from_closes(w_closes, 5, 20)
+    m_trend = _trend_from_closes(m_closes, 3, 12)
+
+    prev_bar_bear_reject = False
+    prev_vol_ratio = 1.0
+    if len(d_hist) >= 6:
+        last = d_hist[-1]
+        avg_vol = sum(r["volume"] for r in d_hist[-6:-1]) / 5.0
+        prev_vol_ratio = (last["volume"] / avg_vol) if avg_vol > 0 else 1.0
+        upper_wick = last["high"] - max(last["open"], last["close"])
+        body = abs(last["close"] - last["open"])
+        if prev_vol_ratio >= 1.5 and (last["close"] < last["open"] or upper_wick > body * 1.5):
+            prev_bar_bear_reject = True
+
+    return {
+        "d_trend": d_trend,
+        "w_trend": w_trend,
+        "m_trend": m_trend,
+        "prev_vol_ratio": round(prev_vol_ratio, 2),
+        "prev_bar_bear_reject": prev_bar_bear_reject,
+        "d_ma5": round(sum(d_closes[-5:]) / len(d_closes[-5:]), 2) if d_closes else None,
+        "d_ma20": round(sum(d_closes[-20:]) / len(d_closes[-20:]), 2) if d_closes else None,
+    }
 
 
 def fetch_intraday_5m(
@@ -110,12 +230,14 @@ def fetch_intraday_5m(
         res = r.json()["chart"]["result"][0]
         ts = res.get("timestamp", [])
         q = res["indicators"]["quote"][0]
-        opens = q.get("open", [])
-        highs = q.get("high", [])
-        lows = q.get("low", [])
-        closes = q.get("close", [])
-        vols = q.get("volume", [])
-        for t, o, h, l, c, v in zip(ts, opens, highs, lows, closes, vols):
+        for t, o, h, l, c, v in zip(
+            ts,
+            q.get("open", []),
+            q.get("high", []),
+            q.get("low", []),
+            q.get("close", []),
+            q.get("volume", []),
+        ):
             if None in (t, o, h, l, c):
                 continue
             dt = datetime.fromtimestamp(t, TZ_TW)
@@ -230,17 +352,35 @@ class TradeCommitteeGate:
         side: str,
         pct_from_open: float,
         bos_ok: bool,
+        m_trend: str,
+        w_trend: str,
         stage: str = "trade",
     ) -> str:
         bucket = round(pct_from_open * 2) / 2.0
-        raw = f"{stage}|{code}|{bot_id}|{side}|{bucket}|{bos_ok}|{self.mode}"
+        raw = f"{stage}|{code}|{bot_id}|{side}|{bucket}|{bos_ok}|{m_trend}|{w_trend}|{self.mode}"
         return hashlib.md5(raw.encode("utf-8")).hexdigest()
 
     def _rule_verdict(
-        self, bot_id: str, side: str, pct_from_open: float, bos_ok: bool, trade_val: float
+        self,
+        bot_id: str,
+        side: str,
+        pct_from_open: float,
+        bos_ok: bool,
+        trade_val: float,
+        stock: Dict[str, Any],
     ) -> Tuple[str, float, str]:
         if trade_val < 5.0:
             return "VETO", 0.0, "流動性不足"
+        m_trend = str(stock.get("m_trend") or "neutral")
+        w_trend = str(stock.get("w_trend") or "neutral")
+        prev_reject = bool(stock.get("prev_bar_bear_reject"))
+
+        if side == "long" and m_trend == "bear" and w_trend == "bear":
+            return "VETO", 0.0, "月線＋週線共振偏空，攔截逆勢做多"
+        if side == "long" and prev_reject and not bos_ok:
+            return "REDUCE", 0.5, "前一日爆量收黑／長上影，做多減碼"
+        if side == "short" and m_trend == "bull" and w_trend == "bull":
+            return "REDUCE", 0.5, "月線＋週線共振偏多，做空減碼"
         if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.8:
             return "VETO", 0.0, "保守組防軋空攔截"
         if side == "long" and not bos_ok and pct_from_open < 0.8:
@@ -249,7 +389,7 @@ class TradeCommitteeGate:
             return "VETO", 0.0, "做空動能不足"
         if not bos_ok:
             return "REDUCE", 0.5, "結構未完全確認，減碼 0.5x"
-        return "APPROVE", 1.0, "通過委員會審查"
+        return "APPROVE", 1.0, "通過委員會 M/W/D 與價量審查"
 
     def _extract_verdict(self, decision: Any) -> Tuple[str, float, str]:
         verdict = ""
@@ -284,7 +424,11 @@ class TradeCommitteeGate:
             self.opening_checks += 1
         code = str(stock.get("code") or "")
         trade_val = float(stock.get("trade_val") or 0.0)
-        key = self._cache_key(code, bot_id, side, pct_from_open, bos_ok, stage=stage)
+        m_trend = str(stock.get("m_trend") or "neutral")
+        w_trend = str(stock.get("w_trend") or "neutral")
+        key = self._cache_key(
+            code, bot_id, side, pct_from_open, bos_ok, m_trend, w_trend, stage=stage
+        )
 
         if key in self.cache:
             self.stats["cache_hits"] += 1
@@ -293,7 +437,7 @@ class TradeCommitteeGate:
             return res
 
         rule_v, rule_mult, rule_reason = self._rule_verdict(
-            bot_id, side, pct_from_open, bos_ok, trade_val
+            bot_id, side, pct_from_open, bos_ok, trade_val, stock
         )
 
         if self.mode == "rule" or self.engine is None or BotProposal is None:
@@ -322,7 +466,12 @@ class TradeCommitteeGate:
                     bos_confirmed=bool(bos_ok),
                     target_1272=float(entry_price * 1.03),
                     liquidity_ok=trade_val >= 5.0,
-                    flags=[f"backtest_{stage}_gate", "t1_trend_filtered"],
+                    flags=[
+                        f"backtest_{stage}_gate",
+                        f"m_{m_trend}",
+                        f"w_{w_trend}",
+                        f"d_{stock.get('t1_trend', 'neutral')}",
+                    ],
                 )
                 decision = self.engine.evaluate_group(run_id, [proposal])
                 v, mult, reason = self._extract_verdict(decision)
@@ -376,19 +525,79 @@ class TradeCommitteeGate:
         return approved_pool, dict(audit)
 
 
+def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """依當日候選池的月／週／日線共振比例，決定委員會當日多空配額與部位係數。"""
+    if not candidates:
+        return {
+            "regime": "neutral",
+            "long_quota": 0.5,
+            "short_quota": 0.5,
+            "long_mult": 0.75,
+            "short_mult": 0.75,
+            "bull_score": 0.0,
+            "bear_score": 0.0,
+        }
+
+    bull_pts = 0.0
+    bear_pts = 0.0
+    for c in candidates:
+        # 月線權重 2、週線權重 1.5、日線權重 1
+        for key, w in (("m_trend", 2.0), ("w_trend", 1.5), ("t1_trend", 1.0)):
+            val = c.get(key)
+            if val == "bull":
+                bull_pts += w
+            elif val == "bear":
+                bear_pts += w
+
+    total = bull_pts + bear_pts
+    bull_ratio = (bull_pts / total) if total > 0 else 0.5
+
+    if bull_ratio >= 0.62:
+        return {
+            "regime": "bull",
+            "long_quota": 0.7,
+            "short_quota": 0.3,
+            "long_mult": 1.0,
+            "short_mult": 0.5,
+            "bull_score": round(bull_pts, 1),
+            "bear_score": round(bear_pts, 1),
+        }
+    if bull_ratio <= 0.38:
+        return {
+            "regime": "bear",
+            "long_quota": 0.2,
+            "short_quota": 0.8,
+            "long_mult": 0.5,
+            "short_mult": 1.0,
+            "bull_score": round(bull_pts, 1),
+            "bear_score": round(bear_pts, 1),
+        }
+    return {
+        "regime": "neutral",
+        "long_quota": 0.5,
+        "short_quota": 0.5,
+        "long_mult": 0.75,
+        "short_mult": 0.75,
+        "bull_score": round(bull_pts, 1),
+        "bear_score": round(bear_pts, 1),
+    }
+
+
 def build_daily_opening_pools(
     all_days: List[str],
     stocks_by_code: Dict[str, Dict[str, Any]],
     bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
+    mtf_by_code: Dict[str, Dict[str, Any]],
     gate: TradeCommitteeGate,
     run_id: str,
     pool_limit: int = 20,
     max_gap_abs_pct: float = 8.5,
-) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, Any]]:
-    """結合 T-1 日線趨勢（MA5/MA20）與當日開盤前 3 根 5m 特徵，無前視偏差。"""
+) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, Dict[str, Any]], Dict[str, Any]]:
+    """結合日／週／月線趨勢＋價量特徵與開盤前 3 根 5m K 棒，產出每日候選池與多空配額。"""
     close_hist_by_code: Dict[str, List[float]] = defaultdict(list)
     prev_day_vol_by_code: Dict[str, float] = {}
     pools_by_day: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    regime_by_day: Dict[str, Dict[str, Any]] = {}
     day_summaries: List[Dict[str, Any]] = []
 
     for day in all_days:
@@ -403,20 +612,19 @@ def build_daily_opening_pools(
             if open_px <= 0:
                 continue
 
+            mtf = get_mtf_snapshot_before_day(mtf_by_code.get(code) or {}, day)
             hist = close_hist_by_code[code]
             prev_close = hist[-1] if hist else None
-            t1_ma5 = sum(hist[-5:]) / len(hist[-5:]) if hist else open_px
-            t1_ma20 = sum(hist[-20:]) / len(hist[-20:]) if hist else open_px
+            t1_ma5 = mtf["d_ma5"] if mtf["d_ma5"] is not None else (
+                sum(hist[-5:]) / len(hist[-5:]) if hist else open_px
+            )
+            t1_ma20 = mtf["d_ma20"] if mtf["d_ma20"] is not None else (
+                sum(hist[-20:]) / len(hist[-20:]) if hist else open_px
+            )
 
-            if prev_close is not None:
-                if prev_close > t1_ma5 and t1_ma5 >= t1_ma20:
-                    t1_trend = "bull"
-                elif prev_close < t1_ma5 and t1_ma5 <= t1_ma20:
-                    t1_trend = "bear"
-                else:
-                    t1_trend = "neutral"
-            else:
-                t1_trend = "neutral"
+            t1_trend = mtf["d_trend"] if mtf["d_trend"] != "neutral" else _trend_from_closes(hist, 5, 20)
+            m_trend = mtf["m_trend"]
+            w_trend = mtf["w_trend"]
 
             prev_day_vol = prev_day_vol_by_code.get(code, 0.0)
             day_vol_so_far = sum(b[5] for b in bars)
@@ -455,13 +663,20 @@ def build_daily_opening_pools(
             else:
                 open_bias = "neutral"
 
-            trend_bonus = 12.0 if t1_trend in ("bull", "bear") else 0.0
+            mtf_align_bonus = 0.0
+            if m_trend == w_trend == t1_trend and t1_trend in ("bull", "bear"):
+                mtf_align_bonus = 20.0
+            elif w_trend == t1_trend and t1_trend in ("bull", "bear"):
+                mtf_align_bonus = 10.0
+
+            reject_penalty = -12.0 if mtf["prev_bar_bear_reject"] else 0.0
             opening_score = (
                 min(est_trade_val_m, 200.0) * 0.25
                 + min(open_vol_ratio, 5.0) * 8.0
                 + min(or_range_pct, 5.0) * 5.0
                 + (15.0 if open_vol_breakout else 0.0)
-                + trend_bonus
+                + mtf_align_bonus
+                + reject_penalty
             )
 
             cand = {
@@ -473,6 +688,10 @@ def build_daily_opening_pools(
                 "t1_ma5": round(t1_ma5, 2),
                 "t1_ma20": round(t1_ma20, 2),
                 "t1_trend": t1_trend,
+                "w_trend": w_trend,
+                "m_trend": m_trend,
+                "prev_vol_ratio": mtf["prev_vol_ratio"],
+                "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
                 "open_gap_pct": round(gap_pct, 2),
                 "or_high": or_high,
                 "or_low": or_low,
@@ -488,11 +707,17 @@ def build_daily_opening_pools(
 
         scored.sort(key=lambda x: float(x.get("opening_score") or 0.0), reverse=True)
         selected_for_review = scored[:pool_limit]
+        regime_info = compute_mtf_regime_allocation(selected_for_review)
+        regime_by_day[day] = regime_info
+
         approved_pool, open_audit = gate.review_opening_pool(run_id, day, selected_for_review)
         pools_by_day[day] = approved_pool
         day_summaries.append(
             {
                 "day": day,
+                "regime": regime_info["regime"],
+                "long_quota": regime_info["long_quota"],
+                "short_quota": regime_info["short_quota"],
                 "scored_count": len(scored),
                 "reviewed_count": len(selected_for_review),
                 "approved_count": len(approved_pool),
@@ -505,7 +730,7 @@ def build_daily_opening_pools(
         "max_gap_abs_pct": max_gap_abs_pct,
         "days": day_summaries,
     }
-    return pools_by_day, meta
+    return pools_by_day, regime_by_day, meta
 
 
 def match_bot_signal(
@@ -566,7 +791,6 @@ def resolve_exit_price(
     trail_trigger_pct: float = 0.0,
     trail_lock_pct: float = 0.0,
 ) -> float:
-    """同根 K 棒同時觸及停利與停損時，保守優先結算停損。"""
     if side == "long":
         sl_px = entry_px * (1.0 - stop_pct / 100.0)
         tp_px = entry_px * (1.0 + tp_pct / 100.0)
@@ -616,6 +840,7 @@ def simulate_bot_on_bars(
     bot_id: str,
     cfg: Dict[str, Any],
     pools_by_day: Dict[str, Dict[str, Dict[str, Any]]],
+    regime_by_day: Dict[str, Dict[str, Any]],
     bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
     gate: TradeCommitteeGate,
     run_id: str,
@@ -650,6 +875,13 @@ def simulate_bot_on_bars(
             skip_reasons["empty_opening_pool"] += 1
             continue
 
+        day_regime = regime_by_day.get(day) or {
+            "regime": "neutral",
+            "long_quota": 0.5,
+            "short_quota": 0.5,
+            "long_mult": 0.75,
+            "short_mult": 0.75,
+        }
         day_trades = 0
         reserved_notional = 0.0
         max_day_notional = cash * 0.60
@@ -690,14 +922,17 @@ def simulate_bot_on_bars(
                     skip_reasons["bos_no_open_volume_breakout"] += 1
                     continue
 
-                verdict, size_mult, gate_reason = gate.decide(
+                verdict, size_mult, _ = gate.decide(
                     run_id, bot_id, stock, side, c, pct_from_open, bos_ok, stage="trade"
                 )
                 if verdict == "VETO" or size_mult <= 0:
                     skip_reasons["committee_veto"] += 1
                     continue
 
-                effective_mult = min(float(size_mult) * opening_mult, 1.0)
+                side_regime_mult = float(
+                    day_regime["long_mult"] if side == "long" else day_regime["short_mult"]
+                )
+                effective_mult = min(float(size_mult) * opening_mult * side_regime_mult, 1.0)
                 avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
                 entry_exec_px = apply_tick_slippage(
                     c, side, is_exit_stop=False, ticks=entry_slippage_ticks
@@ -800,6 +1035,7 @@ def run_slice_evaluation(
     slice_name: str,
     stocks_slice: List[Dict[str, Any]],
     bars_by_code: Dict[str, Dict[str, List[BarTuple]]],
+    mtf_by_code: Dict[str, Dict[str, Any]],
     committee_mode: str,
     pool_limit: int,
     max_evals: int,
@@ -812,17 +1048,18 @@ def run_slice_evaluation(
     all_days = sorted({d for m in sub_bars.values() for d in m.keys()})
 
     gate = TradeCommitteeGate(mode=committee_mode, max_evals=max_evals)
-    pools_by_day, pool_meta = build_daily_opening_pools(
+    pools_by_day, regime_by_day, pool_meta = build_daily_opening_pools(
         all_days=all_days,
         stocks_by_code=stocks_by_code,
         bars_by_code=sub_bars,
+        mtf_by_code=mtf_by_code,
         gate=gate,
         run_id=f"{run_id}_{slice_name}",
         pool_limit=pool_limit,
     )
 
     leaderboard = [
-        simulate_bot_on_bars(bot_id, cfg, pools_by_day, sub_bars, gate, run_id)
+        simulate_bot_on_bars(bot_id, cfg, pools_by_day, regime_by_day, sub_bars, gate, run_id)
         for bot_id, cfg in BOT_CONFIGS.items()
     ]
 
@@ -840,12 +1077,21 @@ def run_slice_evaluation(
             }
             for r in (
                 simulate_bot_on_bars(
-                    bot_id, cfg, pools_by_day, sub_bars, gate, run_id, days_subset=w["days"]
+                    bot_id,
+                    cfg,
+                    pools_by_day,
+                    regime_by_day,
+                    sub_bars,
+                    gate,
+                    run_id,
+                    days_subset=w["days"],
                 )
                 for bot_id, cfg in BOT_CONFIGS.items()
             )
         ]
         rolling_results.append({"window": w["name"], "days_count": len(w["days"]), "bots": w_bots})
+
+    regime_counts = Counter(v.get("regime", "neutral") for v in regime_by_day.values())
 
     return {
         "slice": slice_name,
@@ -853,16 +1099,18 @@ def run_slice_evaluation(
         "days_count": len(all_days),
         "leaderboard": leaderboard,
         "rolling_windows": rolling_results,
+        "mtf_regime_counts": dict(regime_counts),
         "opening_pool_days": pool_meta["days"],
         "committee_stats": dict(gate.stats),
         "_pools_by_day": pools_by_day,
+        "_regime_by_day": regime_by_day,
         "_sub_bars": sub_bars,
         "_all_days": all_days,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="多切片、滾動視窗與摩擦矩陣之多機器人回測")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -881,7 +1129,9 @@ def main() -> None:
 
     selected = stocks[args.offset : args.offset + args.limit_symbols]
     codes = [str(s.get("code")) for s in selected if s.get("code")]
-    bars_by_code = {code: fetch_intraday_5m(code, use_cache=not args.no_cache) for code in codes}
+    use_cache = not args.no_cache
+    bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache) for code in codes}
+    mtf_by_code = {code: fetch_mtf_context(code, use_cache=use_cache) for code in codes}
 
     now_tw = datetime.now(TZ_TW)
     run_id = f"bt_{now_tw.strftime('%Y%m%d_%H%M')}"
@@ -898,6 +1148,7 @@ def main() -> None:
             slice_name=name,
             stocks_slice=s_list,
             bars_by_code=bars_by_code,
+            mtf_by_code=mtf_by_code,
             committee_mode=args.committee_mode,
             pool_limit=args.pool_limit,
             max_evals=args.max_evals,
@@ -918,6 +1169,7 @@ def main() -> None:
                     bot_id,
                     cfg,
                     primary["_pools_by_day"],
+                    primary["_regime_by_day"],
                     primary["_sub_bars"],
                     gate_dummy,
                     run_id,
@@ -953,14 +1205,18 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "t1_trend_opening_1tick_slippage_cross_val",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
+        "mtf_regime": {
+            "counts": primary["mtf_regime_counts"],
+            "latest_day": primary["opening_pool_days"][-1] if primary["opening_pool_days"] else None,
+        },
         "leaderboard": leaderboard,
         "cross_validation": {
             "window_days": args.window_days,
             "step_days": args.step_days,
-            "cache_enabled": not args.no_cache,
+            "cache_enabled": use_cache,
             "slices": clean_slices,
             "friction_matrix": friction_matrix,
         },
@@ -969,7 +1225,8 @@ def main() -> None:
     save_json(OUT_PATH, report)
 
     summary = [(r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard]
-    print(f"回測完成 ({len(codes)} 檔 · 多切片+滾動視窗 · mode={args.committee_mode})：{summary}")
+    print(f"回測完成 ({len(codes)} 檔 · M/W/D+價量配額 · mode={args.committee_mode})：{summary}")
+    print(f"  MTF Regime 分佈 -> {primary['mtf_regime_counts']}")
     for r in leaderboard:
         sb = r["side_breakdown"]
         print(f"  {r['bot_id']} 多空拆解 -> 多: {sb['long']} | 空: {sb['short']}")
