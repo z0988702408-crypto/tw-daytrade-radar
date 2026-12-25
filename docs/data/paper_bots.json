@@ -1,76 +1,64 @@
 {
-  "run_id": "paper_20261225_1555",
-  "updated_at": "2026-12-25 15:55:35",
-  "committee_gated": true,
-  "committee_mode": "hybrid",
-  "committee_audit": {
-    "gate_checks": 0,
-    "engine_evals": 0,
-    "max_evals": 60,
-    "cache_entries": 0,
-    "llm_configured": false,
-    "stats": {}
+  "updated_at": "2026-12-25 18:15:29",
+  "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
+  "execution_mode": "live_paper_entry",
+  "mtf_regime": {
+    "regime": "bear",
+    "long_quota": 0.1,
+    "short_quota": 0.9,
+    "long_mult": 0.25,
+    "short_mult": 1.0,
+    "bull_score": 27.0,
+    "bear_score": 59.0
   },
-  "bots": {
-    "Bot_A": {
-      "bot_id": "Bot_A",
+  "bots": [
+    {
+      "bot_id": "bot_a",
       "label": "Bot-A 順勢結構",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
-      "closed_trades": 0,
-      "open_positions": 0,
+      "unrealized_pnl": 0,
+      "total_pnl": 0.0,
       "win_rate": 0.0,
       "profit_factor": null,
-      "executed_today": 0,
-      "vetoed_today": 0,
-      "config_synced": {
-        "stop_pct": 1.3,
-        "tp_pct": 2.2,
-        "daily_trade_cap": 2,
-        "size_ratio": 0.2,
-        "cost_round_trip_pct": 0.435
-      },
-      "trades": []
+      "open_positions": 0,
+      "closed_trades": 0,
+      "positions": [],
+      "trades": [],
+      "v2_approved_count": 0,
+      "v2_watchlist": []
     },
-    "Bot_B": {
-      "bot_id": "Bot_B",
+    {
+      "bot_id": "bot_b",
       "label": "Bot-B 斐波那契黃金區",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
-      "closed_trades": 0,
-      "open_positions": 0,
+      "unrealized_pnl": 0,
+      "total_pnl": 0.0,
       "win_rate": 0.0,
       "profit_factor": null,
-      "executed_today": 0,
-      "vetoed_today": 0,
-      "config_synced": {
-        "stop_pct": 1.15,
-        "tp_pct": 3.0,
-        "daily_trade_cap": 2,
-        "size_ratio": 0.2,
-        "cost_round_trip_pct": 0.435
-      },
-      "trades": []
+      "open_positions": 0,
+      "closed_trades": 0,
+      "positions": [],
+      "trades": [],
+      "v2_approved_count": 0,
+      "v2_watchlist": []
     },
-    "Bot_C": {
-      "bot_id": "Bot_C",
+    {
+      "bot_id": "bot_c",
       "label": "Bot-C 防軋空保守組",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
-      "closed_trades": 0,
-      "open_positions": 0,
+      "unrealized_pnl": 0,
+      "total_pnl": 0.0,
       "win_rate": 0.0,
       "profit_factor": null,
-      "executed_today": 0,
-      "vetoed_today": 0,
-      "config_synced": {
-        "stop_pct": 1.2,
-        "tp_pct": 1.8,
-        "daily_trade_cap": 1,
-        "size_ratio": 0.15,
-        "cost_round_trip_pct": 0.435
-      },
-      "trades": []
+      "open_positions": 0,
+      "closed_trades": 0,
+      "positions": [],
+      "trades": [],
+      "v2_approved_count": 0,
+      "v2_watchlist": []
     }
-  }
+  ]
 }
