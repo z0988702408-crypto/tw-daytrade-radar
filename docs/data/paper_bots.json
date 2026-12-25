@@ -1,15 +1,24 @@
 {
-  "updated_at": "2026-12-25 18:15:29",
+  "updated_at": "2026-12-25 18:24:47",
   "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
   "execution_mode": "live_paper_entry",
+  "candidate_pool_size": 20,
+  "diagnostics": {
+    "raw_stocks_count": 80,
+    "qualified_pool_count": 20,
+    "used_fallback_for_regime": false,
+    "skipped_no_code": 0,
+    "skipped_low_trade_val": 0,
+    "skipped_no_price": 0
+  },
   "mtf_regime": {
     "regime": "bear",
     "long_quota": 0.1,
     "short_quota": 0.9,
     "long_mult": 0.25,
     "short_mult": 1.0,
-    "bull_score": 27.0,
-    "bear_score": 59.0
+    "bull_score": 24.5,
+    "bear_score": 61.5
   },
   "bots": [
     {
@@ -25,8 +34,39 @@
       "closed_trades": 0,
       "positions": [],
       "trades": [],
-      "v2_approved_count": 0,
-      "v2_watchlist": []
+      "v2_approved_count": 15,
+      "v2_watchlist": [
+        {
+          "code": "2330",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "3037",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2454",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2383",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "0050",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        }
+      ]
     },
     {
       "bot_id": "bot_b",
@@ -41,8 +81,39 @@
       "closed_trades": 0,
       "positions": [],
       "trades": [],
-      "v2_approved_count": 0,
-      "v2_watchlist": []
+      "v2_approved_count": 15,
+      "v2_watchlist": [
+        {
+          "code": "2330",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "3037",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2454",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2383",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "0050",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        }
+      ]
     },
     {
       "bot_id": "bot_c",
@@ -57,8 +128,39 @@
       "closed_trades": 0,
       "positions": [],
       "trades": [],
-      "v2_approved_count": 0,
-      "v2_watchlist": []
+      "v2_approved_count": 15,
+      "v2_watchlist": [
+        {
+          "code": "2330",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "3037",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2454",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2383",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "0050",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        }
+      ]
     }
   ]
 }

@@ -1,12 +1,12 @@
 {
-  "run_id": "20261225_1815_postmarket",
+  "run_id": "20261225_1824_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-25 18:15:29",
+  "updated_at": "2026-12-25 18:24:47",
   "backtest_updated_at": "2026-12-25 17:54:40",
   "decisions": [
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "6446",
       "name": "藥華藥",
       "source_bots": [],
@@ -43,8 +43,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "3596",
       "name": "智易",
       "source_bots": [],
@@ -81,8 +81,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "8046",
       "name": "南電",
       "source_bots": [],
@@ -119,8 +119,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "6285",
       "name": "啟碁",
       "source_bots": [],
@@ -157,8 +157,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [],
@@ -195,8 +195,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1815_postmarket",
-      "timestamp": "2026-12-25T18:15:29",
+      "run_id": "20261225_1824_postmarket",
+      "timestamp": "2026-12-25T18:24:47",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [],
