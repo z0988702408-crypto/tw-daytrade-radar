@@ -81,6 +81,7 @@
       font-size: 12px;
       margin-bottom: 12px;
       line-height: 1.5;
+      word-break: break-word;
     }
     .token-box {
       display: none;
@@ -234,16 +235,16 @@
       <button class="btn primary" id="btn-refresh" type="button">重新整理</button>
       <button class="btn run" id="btn-run-backtest" type="button">執行回測</button>
       <button class="btn" id="btn-toggle-token" type="button">Token 設定</button>
-      <a class="btn" id="btn-actions" href="https://github.com/z0988702408-crypto/tw-stock-radar/actions" target="_blank" rel="noopener">Actions 頁</a>
+      <a class="btn" id="btn-actions" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions" target="_blank" rel="noopener">Actions 頁</a>
       <button class="btn" id="btn-matrix-hint" type="button">矩陣指令</button>
       <button class="btn danger" id="btn-reset-paper" type="button">重置本機模擬</button>
     </div>
 
     <div class="token-box" id="token-box">
-      <div class="bot-sub">GitHub PAT（僅存於本機瀏覽器 `localStorage`，需含 `repo` 與 `workflow` 權限；若檔名不同可改下方 Workflow 檔名）</div>
+      <div class="bot-sub">GitHub PAT（僅存於本機瀏覽器 `localStorage`，需含 `repo` 與 `workflow` 權限；回測 Workflow 預設為 `backtest.yml`）</div>
       <div class="token-row">
         <input class="token-input" id="gh-token" type="password" placeholder="ghp_xxx 或 github_pat_xxx" autocomplete="off" />
-        <input class="token-input" id="gh-workflow" type="text" value="backtest_bots.yml" style="max-width:210px;" placeholder="workflow 檔名" />
+        <input class="token-input" id="gh-workflow" type="text" value="backtest.yml" style="max-width:210px;" placeholder="workflow 檔名" />
         <button class="btn primary" id="btn-save-token" type="button">儲存</button>
         <button class="btn danger" id="btn-clear-token" type="button">清除</button>
       </div>
@@ -279,11 +280,11 @@
   <script>
     const PAPER_OVERRIDE_KEY = "tw_radar_paper_bots_override_v1";
     const GH_TOKEN_KEY = "tw_radar_gh_pat_v1";
-    const GH_WORKFLOW_KEY = "tw_radar_gh_workflow_v1";
+    const GH_WORKFLOW_KEY = "tw_radar_gh_workflow_v2";
     const GH_OWNER = "z0988702408-crypto";
     const GH_REPO = "tw-daytrade-radar";
     const DEFAULT_WORKFLOW = "backtest.yml";
-    
+
     const BOT_META = {
       bot_a: { label: "Bot-A 順勢結構", fallbackStop: 2.0, fallbackTp: 3.6 },
       bot_b: { label: "Bot-B 斐波那契黃金區", fallbackStop: 1.8, fallbackTp: 3.8 },
@@ -309,6 +310,13 @@
       const el = document.getElementById("action-notice");
       el.style.display = "block";
       el.textContent = msg;
+    }
+
+    function syncActionsLink() {
+      const link = document.getElementById("btn-actions");
+      if (link) {
+        link.href = `https://github.com/${GH_OWNER}/${GH_REPO}/actions`;
+      }
     }
 
     function matchFilter(botId) {
@@ -552,7 +560,7 @@
 
     function initTokenBox() {
       const savedToken = localStorage.getItem(GH_TOKEN_KEY) || "";
-      const savedWf = localStorage.getItem(GH_WORKFLOW_KEY) || "backtest_bots.yml";
+      const savedWf = localStorage.getItem(GH_WORKFLOW_KEY) || DEFAULT_WORKFLOW;
       document.getElementById("gh-token").value = savedToken;
       document.getElementById("gh-workflow").value = savedWf;
     }
@@ -564,7 +572,7 @@
 
     document.getElementById("btn-save-token").addEventListener("click", () => {
       const tok = document.getElementById("gh-token").value.trim();
-      const wf = (document.getElementById("gh-workflow").value.trim() || "backtest_bots.yml");
+      const wf = (document.getElementById("gh-workflow").value.trim() || DEFAULT_WORKFLOW);
       if (!tok) {
         showNotice("請先輸入 GitHub PAT 再儲存。");
         return;
@@ -583,7 +591,7 @@
 
     document.getElementById("btn-run-backtest").addEventListener("click", async () => {
       const token = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
-      const workflow = (localStorage.getItem(GH_WORKFLOW_KEY) || "backtest_bots.yml").trim();
+      const workflow = (localStorage.getItem(GH_WORKFLOW_KEY) || DEFAULT_WORKFLOW).trim();
       if (!token) {
         document.getElementById("token-box").style.display = "block";
         showNotice("尚未設定 GitHub PAT，請先填入並儲存後再按「執行回測」（或直接點「Actions 頁」手動觸發）。");
@@ -652,6 +660,7 @@
       }
     });
 
+    syncActionsLink();
     initTokenBox();
     loadAll();
   </script>
