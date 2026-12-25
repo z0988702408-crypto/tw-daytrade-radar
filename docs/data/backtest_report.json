@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 08:15:24",
+  "generated_at": "2026-12-25 08:22:21",
   "cost_round_trip_pct": 0.00435,
   "symbols_count": 40,
   "offset": 0,
@@ -46,11 +46,11 @@
       "style": "fib",
       "days_tested": 22,
       "total_trades": 44,
-      "win_rate": 40.9,
-      "total_pnl": -5828.76,
-      "return_pct": -0.58,
-      "profit_factor": 0.91,
-      "max_drawdown_pct": 1.31,
+      "win_rate": 43.2,
+      "total_pnl": 1095.01,
+      "return_pct": 0.11,
+      "profit_factor": 1.02,
+      "max_drawdown_pct": 1.25,
       "skip_reasons": {
         "price_cap": 83,
         "fib_bias_mismatch": 644,
