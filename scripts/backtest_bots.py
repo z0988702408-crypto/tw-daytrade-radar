@@ -339,11 +339,6 @@ class TradeCommitteeGate:
             if (CommitteeEngine is not None and mode in ("llm", "hybrid"))
             else None
         )
-        self.llm_configured = bool(
-            os.getenv("LLM_API_KEY", "").strip()
-            and os.getenv("LLM_BASE_URL", "").strip()
-            and os.getenv("LLM_MODEL", "").strip()
-        )
 
     def _cache_key(
         self,
@@ -378,7 +373,7 @@ class TradeCommitteeGate:
         if side == "long" and m_trend == "bear" and w_trend == "bear":
             return "VETO", 0.0, "月線＋週線共振偏空，攔截逆勢做多"
         if side == "long" and prev_reject and not bos_ok:
-            return "REDUCE", 0.5, "前一日爆量收黑／長上影，做多減碼"
+            return "VETO", 0.0, "前一日爆量收黑／長上影且缺 BOS，攔截做多"
         if side == "short" and m_trend == "bull" and w_trend == "bull":
             return "REDUCE", 0.5, "月線＋週線共振偏多，做空減碼"
         if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.8:
@@ -526,14 +521,14 @@ class TradeCommitteeGate:
 
 
 def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """依當日候選池的月／週／日線共振比例，決定委員會當日多空配額與部位係數。"""
+    """依當日候選池的月／週／日線共振比例，決定委員會當日多空配額與部位係數（v2 收緊做多）。"""
     if not candidates:
         return {
             "regime": "neutral",
-            "long_quota": 0.5,
-            "short_quota": 0.5,
-            "long_mult": 0.75,
-            "short_mult": 0.75,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "long_mult": 0.5,
+            "short_mult": 0.85,
             "bull_score": 0.0,
             "bear_score": 0.0,
         }
@@ -541,7 +536,6 @@ def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str,
     bull_pts = 0.0
     bear_pts = 0.0
     for c in candidates:
-        # 月線權重 2、週線權重 1.5、日線權重 1
         for key, w in (("m_trend", 2.0), ("w_trend", 1.5), ("t1_trend", 1.0)):
             val = c.get(key)
             if val == "bull":
@@ -562,22 +556,22 @@ def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str,
             "bull_score": round(bull_pts, 1),
             "bear_score": round(bear_pts, 1),
         }
-    if bull_ratio <= 0.38:
+    if bull_ratio <= 0.42:
         return {
             "regime": "bear",
-            "long_quota": 0.2,
-            "short_quota": 0.8,
-            "long_mult": 0.5,
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "long_mult": 0.25,
             "short_mult": 1.0,
             "bull_score": round(bull_pts, 1),
             "bear_score": round(bear_pts, 1),
         }
     return {
         "regime": "neutral",
-        "long_quota": 0.5,
-        "short_quota": 0.5,
-        "long_mult": 0.75,
-        "short_mult": 0.75,
+        "long_quota": 0.4,
+        "short_quota": 0.6,
+        "long_mult": 0.5,
+        "short_mult": 0.85,
         "bull_score": round(bull_pts, 1),
         "bear_score": round(bear_pts, 1),
     }
@@ -593,7 +587,6 @@ def build_daily_opening_pools(
     pool_limit: int = 20,
     max_gap_abs_pct: float = 8.5,
 ) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, Dict[str, Any]], Dict[str, Any]]:
-    """結合日／週／月線趨勢＋價量特徵與開盤前 3 根 5m K 棒，產出每日候選池與多空配額。"""
     close_hist_by_code: Dict[str, List[float]] = defaultdict(list)
     prev_day_vol_by_code: Dict[str, float] = {}
     pools_by_day: Dict[str, Dict[str, Dict[str, Any]]] = {}
@@ -877,11 +870,12 @@ def simulate_bot_on_bars(
 
         day_regime = regime_by_day.get(day) or {
             "regime": "neutral",
-            "long_quota": 0.5,
-            "short_quota": 0.5,
-            "long_mult": 0.75,
-            "short_mult": 0.75,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "long_mult": 0.5,
+            "short_mult": 0.85,
         }
+        is_bear_regime = str(day_regime.get("regime") or "neutral") == "bear"
         day_trades = 0
         reserved_notional = 0.0
         max_day_notional = cash * 0.60
@@ -900,6 +894,8 @@ def simulate_bot_on_bars(
             or_high = float(stock.get("or_high") or max(b[2] for b in bars[:3]))
             or_low = float(stock.get("or_low") or min(b[3] for b in bars[:3]))
             opening_mult = min(float(stock.get("opening_mult") or 1.0), 1.0)
+            prev_reject = bool(stock.get("prev_bar_bear_reject"))
+            open_vol_ok = bool(stock.get("open_volume_breakout"))
 
             entered = False
             for idx in range(min_idx, len(bars) - 1):
@@ -918,9 +914,18 @@ def simulate_bot_on_bars(
                     skip_reasons[reason] += 1
                     continue
 
-                if style == "bos" and not bool(stock.get("open_volume_breakout")):
+                if style == "bos" and not open_vol_ok:
                     skip_reasons["bos_no_open_volume_breakout"] += 1
                     continue
+
+                # v2 做多硬門檻：bear 日封鎖非 bos 做多；bear 或前日爆量收黑需開盤量能突破
+                if side == "long":
+                    if is_bear_regime and style != "bos":
+                        skip_reasons["bear_regime_fib_blocked"] += 1
+                        continue
+                    if (is_bear_regime or prev_reject) and not open_vol_ok:
+                        skip_reasons["long_blocked_no_vol_breakout"] += 1
+                        continue
 
                 verdict, size_mult, _ = gate.decide(
                     run_id, bot_id, stock, side, c, pct_from_open, bos_ok, stage="trade"
@@ -1110,7 +1115,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -1119,7 +1124,7 @@ def main() -> None:
     parser.add_argument("--window-days", type=int, default=10)
     parser.add_argument("--step-days", type=int, default=5)
     parser.add_argument("--no-cache", action="store_true")
-    parser.add_argument("--run-matrix", action="store_true")
+    parser.add_argument("--skip-matrix", action="store_true")
     args = parser.parse_args()
 
     payload = load_json(DATA_PATH, {})
@@ -1161,7 +1166,7 @@ def main() -> None:
     leaderboard = primary["leaderboard"]
 
     friction_matrix: List[Dict[str, Any]] = []
-    if args.run_matrix:
+    if not args.skip_matrix:
         gate_dummy = TradeCommitteeGate(mode="rule", max_evals=0)
         for ticks in (0, 1, 2):
             rows = [
@@ -1205,7 +1210,7 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -1218,6 +1223,7 @@ def main() -> None:
             "step_days": args.step_days,
             "cache_enabled": use_cache,
             "slices": clean_slices,
+            "rolling_windows": primary["rolling_windows"],
             "friction_matrix": friction_matrix,
         },
     }
@@ -1225,13 +1231,12 @@ def main() -> None:
     save_json(OUT_PATH, report)
 
     summary = [(r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard]
-    print(f"回測完成 ({len(codes)} 檔 · M/W/D+價量配額 · mode={args.committee_mode})：{summary}")
+    print(f"回測完成 ({len(codes)} 檔 · M/W/D+價量配額 v2 · mode={args.committee_mode})：{summary}")
     print(f"  MTF Regime 分佈 -> {primary['mtf_regime_counts']}")
     for r in leaderboard:
         sb = r["side_breakdown"]
         print(f"  {r['bot_id']} 多空拆解 -> 多: {sb['long']} | 空: {sb['short']}")
-    if friction_matrix:
-        print(f"  摩擦矩陣組數: {len(friction_matrix)} (0/1/2 檔滑價)")
+    print(f"  摩擦矩陣組數: {len(friction_matrix)} (0/1/2 檔滑價)")
 
 
 if __name__ == "__main__":
