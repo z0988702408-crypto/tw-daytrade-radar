@@ -2,62 +2,36 @@ name: Update Daytrade List
 
 on:
   schedule:
-    # 台灣時間 週一至週五 早上 07:30 自動執行 (UTC 23:30 週日到週四)
-    - cron: '30 23 * * 0-4'
-  workflow_dispatch: {}
+    # 台灣時間 08:00 (UTC 00:00) 與 17:00 (UTC 09:00)，週一至週五
+    - cron: '0 0,9 * * 1-5'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  update-list:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install dependencies
-        run: pip install requests
-
-      - name: Run fetch script
-        run: python scripts/fetch_data.py
-
-      - name: Commit and push updated data
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-
-          git add docs/data/data.json
-          if git diff --quiet && git diff --staged --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-
-          git commit -m "chore: update daily daytrade list"
-          for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin main; then
-              if git push origin HEAD:main; then
-                echo "Pushed successfully on attempt ${attempt}."
-                exit 0
-              fi
-            fi
-
-            echo "Push conflict detected on attempt ${attempt}, resolving JSON conflicts..."
-            git rebase --abort 2>/dev/null || true
-            git fetch origin main
-            git checkout --theirs -- docs/data/data.json 2>/dev/null || true
-            git reset --soft origin/main
-            git add docs/data/data.json
-            git commit -m "chore: update daily daytrade list"
-            sleep $((attempt * 2))
-          done
-
-          echo "Failed to push after 3 attempts."
-          exit 1
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          python -c "import requests" 2>/dev/null || pip install requests
+      - name: Update Daytrade Candidate List
+        run: python scripts/update_daytrade_list.py
+      - name: Commit & Push List Snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/data.json
+          [ -d data ] && git add -A data/ || true
+          git diff --staged --quiet || (
+            git commit -m "chore: update daytrade list (08:00/17:00)"
+            git pull --rebase --autostash origin main
+            git push
+          )
