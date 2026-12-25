@@ -61,6 +61,11 @@
       border-color: transparent;
       color: #fff;
     }
+    .btn.run {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
     .btn.danger {
       background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.35);
@@ -76,6 +81,29 @@
       font-size: 12px;
       margin-bottom: 12px;
       line-height: 1.5;
+    }
+    .token-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .token-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .token-input {
+      flex: 1 1 220px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
     }
     .tabs {
       display: flex;
@@ -204,9 +232,21 @@
 
     <div class="toolbar">
       <button class="btn primary" id="btn-refresh" type="button">重新整理</button>
-      <a class="btn" id="btn-actions" href="https://github.com/z0988702408-crypto/tw-stock-radar/actions" target="_blank" rel="noopener">開啟 Actions 回測</a>
+      <button class="btn run" id="btn-run-backtest" type="button">執行回測</button>
+      <button class="btn" id="btn-toggle-token" type="button">Token 設定</button>
+      <a class="btn" id="btn-actions" href="https://github.com/z0988702408-crypto/tw-stock-radar/actions" target="_blank" rel="noopener">Actions 頁</a>
       <button class="btn" id="btn-matrix-hint" type="button">矩陣指令</button>
       <button class="btn danger" id="btn-reset-paper" type="button">重置本機模擬</button>
+    </div>
+
+    <div class="token-box" id="token-box">
+      <div class="bot-sub">GitHub PAT（僅存於本機瀏覽器 `localStorage`，需含 `repo` 與 `workflow` 權限；若檔名不同可改下方 Workflow 檔名）</div>
+      <div class="token-row">
+        <input class="token-input" id="gh-token" type="password" placeholder="ghp_xxx 或 github_pat_xxx" autocomplete="off" />
+        <input class="token-input" id="gh-workflow" type="text" value="backtest_bots.yml" style="max-width:210px;" placeholder="workflow 檔名" />
+        <button class="btn primary" id="btn-save-token" type="button">儲存</button>
+        <button class="btn danger" id="btn-clear-token" type="button">清除</button>
+      </div>
     </div>
 
     <div class="notice" id="action-notice"></div>
@@ -238,6 +278,11 @@
 
   <script>
     const PAPER_OVERRIDE_KEY = "tw_radar_paper_bots_override_v1";
+    const GH_TOKEN_KEY = "tw_radar_gh_pat_v1";
+    const GH_WORKFLOW_KEY = "tw_radar_gh_workflow_v1";
+    const GH_OWNER = "z0988702408-crypto";
+    const GH_REPO = "tw-stock-radar";
+
     const BOT_META = {
       bot_a: { label: "Bot-A 順勢結構", fallbackStop: 2.0, fallbackTp: 3.6 },
       bot_b: { label: "Bot-B 斐波那契黃金區", fallbackStop: 1.8, fallbackTp: 3.8 },
@@ -471,7 +516,6 @@
       const paperMeta = document.getElementById("paper-meta");
       const reportMeta = document.getElementById("report-meta");
 
-      // 1. 紙上交易（優先讀取本機重置覆蓋，否則讀 ./data/paper_bots.json）
       try {
         const localOverride = localStorage.getItem(PAPER_OVERRIDE_KEY);
         if (localOverride) {
@@ -491,7 +535,6 @@
       }
       renderPaperBots(currentPaper);
 
-      // 2. 回測報告
       try {
         const res = await fetch(`./data/backtest_report.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -506,10 +549,79 @@
       }
     }
 
+    function initTokenBox() {
+      const savedToken = localStorage.getItem(GH_TOKEN_KEY) || "";
+      const savedWf = localStorage.getItem(GH_WORKFLOW_KEY) || "backtest_bots.yml";
+      document.getElementById("gh-token").value = savedToken;
+      document.getElementById("gh-workflow").value = savedWf;
+    }
+
+    document.getElementById("btn-toggle-token").addEventListener("click", () => {
+      const box = document.getElementById("token-box");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("btn-save-token").addEventListener("click", () => {
+      const tok = document.getElementById("gh-token").value.trim();
+      const wf = (document.getElementById("gh-workflow").value.trim() || "backtest_bots.yml");
+      if (!tok) {
+        showNotice("請先輸入 GitHub PAT 再儲存。");
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, tok);
+      localStorage.setItem(GH_WORKFLOW_KEY, wf);
+      document.getElementById("token-box").style.display = "none";
+      showNotice(`已儲存本機 PAT 與 Workflow（${wf}）。`);
+    });
+
+    document.getElementById("btn-clear-token").addEventListener("click", () => {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      document.getElementById("gh-token").value = "";
+      showNotice("已清除本機儲存的 GitHub PAT。");
+    });
+
+    document.getElementById("btn-run-backtest").addEventListener("click", async () => {
+      const token = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+      const workflow = (localStorage.getItem(GH_WORKFLOW_KEY) || "backtest_bots.yml").trim();
+      if (!token) {
+        document.getElementById("token-box").style.display = "block";
+        showNotice("尚未設定 GitHub PAT，請先填入並儲存後再按「執行回測」（或直接點「Actions 頁」手動觸發）。");
+        return;
+      }
+      const btn = document.getElementById("btn-run-backtest");
+      btn.disabled = true;
+      btn.textContent = "觸發中...";
+      try {
+        const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ref: "main" }),
+        });
+        if (res.status === 204) {
+          showNotice(`已送出回測 Workflow（${workflow} @ main），跑完約 1–3 分鐘後按「重新整理」。`);
+        } else {
+          const errText = await res.text();
+          showNotice(`觸發失敗（HTTP ${res.status}）：請確認 Token 權限與 Workflow 檔名是否正確。${errText.slice(0, 120)}`);
+        }
+      } catch (err) {
+        showNotice(`觸發例外：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "執行回測";
+      }
+    });
+
     document.getElementById("btn-refresh").addEventListener("click", loadAll);
+
     document.getElementById("btn-matrix-hint").addEventListener("click", () => {
       showNotice("建議執行：python scripts/backtest_bots.py --limit-symbols 60 --run-matrix（或在 GitHub Actions 跑 Backtest Multi Bots 後按重新整理）。");
     });
+
     document.getElementById("btn-reset-paper").addEventListener("click", () => {
       if (!window.confirm("確定要重置本機紙上交易模擬（回到 1,000,000 與 0 損益）嗎？")) return;
       const resetPayload = {
@@ -539,6 +651,7 @@
       }
     });
 
+    initTokenBox();
     loadAll();
   </script>
 </body>
