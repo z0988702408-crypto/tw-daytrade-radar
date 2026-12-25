@@ -96,6 +96,12 @@
       return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
     }
 
+    function toTs(v) {
+      if (!v) return 0;
+      const n = Date.parse(String(v).replace(' ', 'T'));
+      return Number.isNaN(n) ? 0 : n;
+    }
+
     async function loadAll() {
       const [dataJson, postJson, latestJson] = await Promise.all([
         tryJson('./data/data.json'),
@@ -103,18 +109,24 @@
         tryJson('./data/latest.json')
       ]);
 
-      const updated =
-        postJson?.updated_at ||
-        postJson?.generated_at ||
-        dataJson?.updated_at ||
-        latestJson?.updated_at ||
-        '-';
-      document.getElementById('meta').textContent = `更新：${String(updated).replace('T', ' ')}`;
+      const candidates = [
+        { src: 'latest', ts: latestJson?.updated_at || latestJson?.generated_at },
+        { src: 'post', ts: postJson?.updated_at || postJson?.generated_at },
+        { src: 'data', ts: dataJson?.updated_at || dataJson?.generated_at }
+      ].filter(x => x.ts);
 
-      const cost = dataJson?.cost_threshold ?? 0.435;
+      candidates.sort((a, b) => toTs(b.ts) - toTs(a.ts));
+      const newest = candidates[0];
+      const updated = newest ? newest.ts : '-';
+      document.getElementById('meta').textContent =
+        `更新：${String(updated).replace('T', ' ')}${newest ? ` (${newest.src})` : ''}`;
+
+      const cost = dataJson?.cost_threshold ?? latestJson?.cost_round_trip_pct ?? 0.435;
       document.getElementById('kpiCost').textContent = `${Number(cost).toFixed(3)}%`;
 
       const review =
+        latestJson?.summary ||
+        latestJson?.review_summary ||
         postJson?.summary ||
         postJson?.postmarket_review?.summary ||
         dataJson?.summary ||
@@ -134,7 +146,7 @@
         sourceLabel = 'data.json';
       } else if (Array.isArray(latestJson?.decisions)) {
         rawList = latestJson.decisions;
-        sourceLabel = 'latest.json · fallback';
+        sourceLabel = `latest.json · decisions (${latestJson.updated_at || '-'})`;
       }
 
       document.getElementById('kpiCount').textContent = rawList.length;
