@@ -1,78 +1,75 @@
 {
-  "generated_at": "2026-12-25 08:22:21",
-  "cost_round_trip_pct": 0.00435,
+  "generated_at": "2026-12-25 08:27:44",
+  "cost_round_trip_pct": 0.435,
   "symbols_count": 40,
   "offset": 0,
   "committee_gated": true,
   "committee_mode": "hybrid",
   "committee_audit": {
-    "gate_checks": 110,
+    "gate_checks": 114,
     "engine_evals": 0,
     "max_evals": 60,
-    "cache_entries": 53,
+    "cache_entries": 59,
     "llm_configured": false,
     "fallback_rule_cap": 0,
     "rule_veto_short_circuit": 0
   },
   "committee_stats": {
-    "rule_only": 53,
-    "verdict_APPROVE": 83,
-    "cache_hits": 57,
-    "verdict_VETO": 17,
-    "verdict_REDUCE": 10
+    "rule_only": 59,
+    "verdict_APPROVE": 86,
+    "cache_hits": 55,
+    "verdict_REDUCE": 11,
+    "verdict_VETO": 17
   },
   "leaderboard": [
     {
-      "bot_id": "bot_a_bos",
+      "bot_id": "Bot_A",
       "label": "Bot-A 順勢結構",
       "style": "bos",
       "days_tested": 22,
-      "total_trades": 27,
-      "win_rate": 40.7,
-      "total_pnl": -8717.13,
-      "return_pct": -0.87,
-      "profit_factor": 0.76,
-      "max_drawdown_pct": 2.44,
+      "total_trades": 31,
+      "win_rate": 45.2,
+      "total_pnl": -512.94,
+      "return_pct": -0.05,
+      "profit_factor": 0.99,
+      "max_drawdown_pct": 2.31,
       "skip_reasons": {
-        "price_cap": 346,
-        "counter_trend_blocked": 6297,
-        "bos_no_volume_breakout": 1406,
-        "bos_wait": 4105
+        "bos_wait": 5778,
+        "counter_trend_blocked": 8140,
+        "bos_no_volume_breakout": 1921
       }
     },
     {
-      "bot_id": "bot_b_fib",
+      "bot_id": "Bot_B",
       "label": "Bot-B 斐波那契黃金區",
       "style": "fib",
       "days_tested": 22,
       "total_trades": 44,
-      "win_rate": 43.2,
-      "total_pnl": 1095.01,
-      "return_pct": 0.11,
-      "profit_factor": 1.02,
-      "max_drawdown_pct": 1.25,
+      "win_rate": 40.9,
+      "total_pnl": -12010.95,
+      "return_pct": -1.2,
+      "profit_factor": 0.81,
+      "max_drawdown_pct": 2.21,
       "skip_reasons": {
-        "price_cap": 83,
-        "fib_bias_mismatch": 644,
+        "fib_bias_mismatch": 637,
         "committee_veto": 17,
-        "counter_trend_blocked": 1207
+        "counter_trend_blocked": 1336
       }
     },
     {
-      "bot_id": "bot_c_guard",
+      "bot_id": "Bot_C",
       "label": "Bot-C 防軋空保守組",
       "style": "guard",
       "days_tested": 22,
       "total_trades": 22,
-      "win_rate": 45.5,
-      "total_pnl": -3231.76,
-      "return_pct": -0.32,
-      "profit_factor": 0.85,
-      "max_drawdown_pct": 1.18,
+      "win_rate": 54.5,
+      "total_pnl": -151.14,
+      "return_pct": -0.02,
+      "profit_factor": 0.99,
+      "max_drawdown_pct": 1.03,
       "skip_reasons": {
-        "price_cap": 42,
-        "guard_wait": 433,
-        "counter_trend_blocked": 583
+        "counter_trend_blocked": 652,
+        "guard_wait": 670
       }
     }
   ]
