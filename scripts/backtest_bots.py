@@ -374,17 +374,17 @@ class TradeCommitteeGate:
             return "VETO", 0.0, "月線＋週線共振偏空，攔截逆勢做多"
         if side == "long" and prev_reject and not bos_ok:
             return "VETO", 0.0, "前一日爆量收黑／長上影且缺 BOS，攔截做多"
-        if side == "short" and m_trend == "bull" and w_trend == "bull":
-            return "REDUCE", 0.5, "月線＋週線共振偏多，做空減碼"
-        if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -0.8:
+        if side == "short" and (m_trend == "bull" or w_trend == "bull"):
+            return "VETO", 0.0, "月線或週線偏多，攔截做空防軋空"
+        if side == "short" and pct_from_open > -0.8:
+            return "VETO", 0.0, "做空跌幅未達 -0.8% 門檻"
+        if "bot_c" in bot_id.lower() and side == "short" and pct_from_open > -1.0:
             return "VETO", 0.0, "保守組防軋空攔截"
         if side == "long" and not bos_ok and pct_from_open < 0.8:
             return "VETO", 0.0, "做多缺 15m BOS 確認"
-        if side == "short" and pct_from_open > -0.5:
-            return "VETO", 0.0, "做空動能不足"
         if not bos_ok:
             return "REDUCE", 0.5, "結構未完全確認，減碼 0.5x"
-        return "APPROVE", 1.0, "通過委員會 M/W/D 與價量審查"
+        return "APPROVE", 1.0, "通過委員會 v3 M/W/D 與價量審查"
 
     def _extract_verdict(self, decision: Any) -> Tuple[str, float, str]:
         verdict = ""
@@ -462,7 +462,7 @@ class TradeCommitteeGate:
                     target_1272=float(entry_price * 1.03),
                     liquidity_ok=trade_val >= 5.0,
                     flags=[
-                        f"backtest_{stage}_gate",
+                        f"backtest_{stage}_gate_v3",
                         f"m_{m_trend}",
                         f"w_{w_trend}",
                         f"d_{stock.get('t1_trend', 'neutral')}",
@@ -521,13 +521,13 @@ class TradeCommitteeGate:
 
 
 def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """依當日候選池的月／週／日線共振比例，決定委員會當日多空配額與部位係數（v2 收緊做多）。"""
+    """依當日候選池的月／週／日線共振比例，決定委員會當日多空配額與部位係數（v3）。"""
     if not candidates:
         return {
             "regime": "neutral",
-            "long_quota": 0.4,
-            "short_quota": 0.6,
-            "long_mult": 0.5,
+            "long_quota": 0.3,
+            "short_quota": 0.7,
+            "long_mult": 0.35,
             "short_mult": 0.85,
             "bull_score": 0.0,
             "bear_score": 0.0,
@@ -568,9 +568,9 @@ def compute_mtf_regime_allocation(candidates: List[Dict[str, Any]]) -> Dict[str,
         }
     return {
         "regime": "neutral",
-        "long_quota": 0.4,
-        "short_quota": 0.6,
-        "long_mult": 0.5,
+        "long_quota": 0.3,
+        "short_quota": 0.7,
+        "long_mult": 0.35,
         "short_mult": 0.85,
         "bull_score": round(bull_pts, 1),
         "bear_score": round(bear_pts, 1),
@@ -752,11 +752,10 @@ def match_bot_signal(
     if style == "fib":
         if range_pct > 4.5:
             return None, "open_range_too_wide"
-        if bias == "bull" and t1_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
-            return "long", "fib_long"
-        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+        # v3：fib 風格凍結做多，僅保留偏空結構下的空單試探
+        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.8 and c <= or_high:
             return "short", "fib_short"
-        return None, "fib_bias_mismatch"
+        return None, "fib_long_frozen_or_mismatch"
 
     if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull":
         return "long", "guard_long"
@@ -870,12 +869,13 @@ def simulate_bot_on_bars(
 
         day_regime = regime_by_day.get(day) or {
             "regime": "neutral",
-            "long_quota": 0.4,
-            "short_quota": 0.6,
-            "long_mult": 0.5,
+            "long_quota": 0.3,
+            "short_quota": 0.7,
+            "long_mult": 0.35,
             "short_mult": 0.85,
         }
-        is_bear_regime = str(day_regime.get("regime") or "neutral") == "bear"
+        regime_name = str(day_regime.get("regime") or "neutral")
+        is_bear_regime = regime_name == "bear"
         day_trades = 0
         reserved_notional = 0.0
         max_day_notional = cash * 0.60
@@ -896,6 +896,9 @@ def simulate_bot_on_bars(
             opening_mult = min(float(stock.get("opening_mult") or 1.0), 1.0)
             prev_reject = bool(stock.get("prev_bar_bear_reject"))
             open_vol_ok = bool(stock.get("open_volume_breakout"))
+            open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
+            w_trend = str(stock.get("w_trend") or "neutral")
+            m_trend = str(stock.get("m_trend") or "neutral")
 
             entered = False
             for idx in range(min_idx, len(bars) - 1):
@@ -918,13 +921,25 @@ def simulate_bot_on_bars(
                     skip_reasons["bos_no_open_volume_breakout"] += 1
                     continue
 
-                # v2 做多硬門檻：bear 日封鎖非 bos 做多；bear 或前日爆量收黑需開盤量能突破
+                # v3 做多硬門檻：fib 凍結做多；其餘僅在 bull 日且放量 >= 1.8x 才放行
                 if side == "long":
-                    if is_bear_regime and style != "bos":
-                        skip_reasons["bear_regime_fib_blocked"] += 1
+                    if style == "fib":
+                        skip_reasons["fib_long_frozen_v3"] += 1
+                        continue
+                    if regime_name != "bull" or open_vol_ratio < 1.8:
+                        skip_reasons["long_blocked_v3_gate"] += 1
                         continue
                     if (is_bear_regime or prev_reject) and not open_vol_ok:
                         skip_reasons["long_blocked_no_vol_breakout"] += 1
+                        continue
+
+                # v3 空單品質門檻：避開月／週線偏多與跌幅不足
+                if side == "short":
+                    if w_trend == "bull" or m_trend == "bull":
+                        skip_reasons["short_blocked_mtf_bull_v3"] += 1
+                        continue
+                    if pct_from_open > -0.8:
+                        skip_reasons["short_blocked_weak_drop_v3"] += 1
                         continue
 
                 verdict, size_mult, _ = gate.decide(
@@ -1115,7 +1130,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v3")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -1210,7 +1225,7 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v3",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -1231,7 +1246,7 @@ def main() -> None:
     save_json(OUT_PATH, report)
 
     summary = [(r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard]
-    print(f"回測完成 ({len(codes)} 檔 · M/W/D+價量配額 v2 · mode={args.committee_mode})：{summary}")
+    print(f"回測完成 ({len(codes)} 檔 · M/W/D+價量配額 v3 · mode={args.committee_mode})：{summary}")
     print(f"  MTF Regime 分佈 -> {primary['mtf_regime_counts']}")
     for r in leaderboard:
         sb = r["side_breakdown"]
