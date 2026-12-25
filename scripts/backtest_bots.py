@@ -238,6 +238,71 @@ class TradeCommitteeGate:
         return res
 
 
+def daily_open_review(
+    day: str,
+    bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float]]]],
+    stocks_by_code: Dict[str, Dict[str, Any]],
+    min_trade_val: float,
+    price_cap: float,
+    min_or_range_pct: float = 0.4,
+    max_or_range_pct: float = 4.5,
+) -> Tuple[List[Dict[str, Any]], Counter[str]]:
+    """每日開盤 09:00–09:15 (前三根 5m K 棒) 的當日開盤審查。"""
+    passed: List[Dict[str, Any]] = []
+    reasons: Counter[str] = Counter()
+
+    for code, day_map in bars_by_code.items():
+        bars = day_map.get(day) or []
+        if len(bars) < 5:
+            reasons["insufficient_bars"] += 1
+            continue
+
+        stock = stocks_by_code.get(code, {"code": code})
+        trade_val = float(stock.get("trade_val") or 0.0)
+        if trade_val < min_trade_val:
+            reasons["low_trade_val"] += 1
+            continue
+
+        open_px = bars[0][1]
+        if open_px <= 0 or open_px > price_cap:
+            reasons["price_cap"] += 1
+            continue
+
+        or_bars = bars[:3]
+        or_high = max(b[2] for b in or_bars)
+        or_low = min(b[3] for b in or_bars)
+        or_close = or_bars[-1][4]
+        or_range_pct = (or_high - or_low) / open_px * 100.0
+        or_ret_pct = (or_close - open_px) / open_px * 100.0
+
+        # 開盤振幅過死或過於失控直接剔除
+        if or_range_pct < min_or_range_pct:
+            reasons["or_range_too_tight"] += 1
+            continue
+        if or_range_pct > max_or_range_pct:
+            reasons["or_range_too_wild"] += 1
+            continue
+
+        # 開盤強弱評分：結合流動性與開盤振幅穩定度
+        score = round(trade_val * 0.4 + or_range_pct * 10.0 - abs(or_ret_pct) * 2.0, 2)
+        passed.append(
+            {
+                "code": code,
+                "stock": stock,
+                "bars": bars,
+                "open_px": open_px,
+                "or_high": or_high,
+                "or_low": or_low,
+                "or_range_pct": round(or_range_pct, 2),
+                "or_ret_pct": round(or_ret_pct, 2),
+                "open_review_score": score,
+            }
+        )
+
+    passed.sort(key=lambda x: x["open_review_score"], reverse=True)
+    return passed, reasons
+
+
 def match_bot_signal(
     style: str,
     stock: Dict[str, Any],
@@ -345,6 +410,7 @@ def simulate_bot_on_bars(
     bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float]]]],
     gate: TradeCommitteeGate,
     run_id: str,
+    daily_top_k: int = 12,
 ) -> Dict[str, Any]:
     profile = get_bot_profile(bot_id, cfg)
     cash = float(INITIAL_CAPITAL)
@@ -352,6 +418,7 @@ def simulate_bot_on_bars(
     max_dd_pct = 0.0
     trades: List[Dict[str, Any]] = []
     skip_reasons: Counter[str] = Counter()
+    daily_reviews: List[Dict[str, Any]] = []
 
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
     stop_pct = float(profile["stop_pct"])
@@ -368,20 +435,35 @@ def simulate_bot_on_bars(
     all_days = sorted({d for m in bars_by_code.values() for d in m.keys()})
     for day in all_days:
         day_trades = 0
-        for code, day_map in bars_by_code.items():
-            bars = day_map.get(day) or []
+        reviewed, rev_skips = daily_open_review(
+            day=day,
+            bars_by_code=bars_by_code,
+            stocks_by_code=stocks_by_code,
+            min_trade_val=min_trade_val,
+            price_cap=price_cap,
+        )
+        skip_reasons.update(rev_skips)
+        selected_today = reviewed[:daily_top_k]
+
+        daily_reviews.append(
+            {
+                "day": day,
+                "passed_count": len(reviewed),
+                "selected_count": len(selected_today),
+                "top_codes": [x["code"] for x in selected_today[:5]],
+            }
+        )
+
+        for cand in selected_today:
+            code = cand["code"]
+            stock = cand["stock"]
+            bars = cand["bars"]
+            open_px = cand["open_px"]
+            or_high = cand["or_high"]
+            or_low = cand["or_low"]
+
             if len(bars) < min_idx + 2:
                 continue
-            stock = stocks_by_code.get(code, {"code": code})
-            if float(stock.get("trade_val") or 0.0) < min_trade_val:
-                skip_reasons["low_trade_val"] += 1
-                continue
-            open_px = bars[0][1]
-            if open_px <= 0 or open_px > price_cap:
-                skip_reasons["price_cap"] += 1
-                continue
-            or_high = max(b[2] for b in bars[:3])
-            or_low = min(b[3] for b in bars[:3])
 
             entered = False
             for idx in range(min_idx, len(bars) - 1):
@@ -437,6 +519,7 @@ def simulate_bot_on_bars(
                         "pnl": pnl,
                         "verdict": verdict,
                         "reason": gate_reason,
+                        "open_review_score": cand["open_review_score"],
                     }
                 )
                 break
@@ -461,14 +544,16 @@ def simulate_bot_on_bars(
         "profit_factor": pf,
         "max_drawdown_pct": round(max_dd_pct, 2),
         "skip_reasons": dict(skip_reasons),
+        "daily_open_reviews": daily_reviews[-5:],
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="逐筆經 AI 委員會裁決的多機器人差異化回測")
+    parser = argparse.ArgumentParser(description="逐筆經 AI 委員會裁決＋每日開盤審查的多機器人回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--max-evals", type=int, default=60)
+    parser.add_argument("--daily-top-k", type=int, default=12)
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
 
@@ -486,7 +571,15 @@ def main() -> None:
     gate = TradeCommitteeGate(mode=args.committee_mode, max_evals=args.max_evals)
 
     leaderboard = [
-        simulate_bot_on_bars(bot_id, cfg, stocks_by_code, bars_by_code, gate, run_id)
+        simulate_bot_on_bars(
+            bot_id,
+            cfg,
+            stocks_by_code,
+            bars_by_code,
+            gate,
+            run_id,
+            daily_top_k=args.daily_top_k,
+        )
         for bot_id, cfg in BOT_CONFIGS.items()
     ]
 
@@ -494,6 +587,8 @@ def main() -> None:
         "generated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(stocks_by_code),
+        "daily_open_review_enabled": True,
+        "daily_top_k": args.daily_top_k,
         "offset": args.offset,
         "committee_gated": True,
         "committee_mode": args.committee_mode,
@@ -517,7 +612,7 @@ def main() -> None:
         (r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard
     ]
     print(
-        f"回測完成 ({len(stocks_by_code)} 檔 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
+        f"回測完成 (每日開盤審查 top_k={args.daily_top_k} · {len(stocks_by_code)} 檔 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
     )
 
 
