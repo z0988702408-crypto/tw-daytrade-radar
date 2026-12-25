@@ -17,7 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          python -c "import requests" 2>/dev/null || pip install requests
       - name: Run Premarket Pipeline
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -28,5 +32,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ docs/data/latest.json
-          git diff --staged --quiet || (git commit -m "chore: premarket committee update" && git push)
+          git add -A docs/data/latest.json
+          [ -d data ] && git add -A data/ || true
+          git diff --staged --quiet || (
+            git commit -m "chore: premarket committee update"
+            git pull --rebase --autostash origin main
+            git push
+          )
