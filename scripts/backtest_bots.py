@@ -74,44 +74,6 @@ def tick_size_for_price(price: float) -> float:
     return 5.0
 
 
-def extract_committee_event_profile(stock: Dict[str, Any]) -> Dict[str, Any]:
-    """整合財報／法說會／營收事件與歷史量價代理特徵。"""
-    tag = str(stock.get("event_tag") or stock.get("catalyst") or "").lower()
-    tone = str(stock.get("call_tone") or stock.get("earnings_tone") or "").lower()
-    rev_yoy = float(stock.get("rev_yoy") or 0.0)
-    surprise = float(stock.get("earnings_surprise_pct") or 0.0)
-    open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
-    gap_pct = float(stock.get("open_gap_pct") or stock.get("chg_pct") or 0.0)
-
-    has_event = bool(
-        stock.get("has_event")
-        or tag in {"earnings", "call", "conference", "revenue", "guidance"}
-        or abs(surprise) >= 5.0
-        or abs(rev_yoy) >= 20.0
-        or (open_vol_ratio >= 1.6 and abs(gap_pct) >= 1.2)
-    )
-
-    bias = "neutral"
-    if any(k in tone for k in ("bull", "beat", "up", "樂觀", "上修")) or surprise >= 5.0 or rev_yoy >= 25.0:
-        bias = "bull"
-    elif any(k in tone for k in ("bear", "miss", "down", "保守", "下修")) or surprise <= -5.0 or rev_yoy <= -15.0:
-        bias = "bear"
-
-    score = 0.0
-    if has_event:
-        score += 1.0
-    if open_vol_ratio >= 1.5:
-        score += 0.5
-    if abs(gap_pct) >= 1.0:
-        score += 0.5
-
-    return {
-        "has_event": has_event,
-        "event_bias": bias,
-        "event_score": round(score, 2),
-    }
-
-
 def fetch_intraday_5m(
     code: str,
     use_cache: bool = True,
@@ -213,12 +175,12 @@ def get_bot_profile(
     elif "bot_b" in bid or "fib" in bid:
         base = {
             "style": "fib",
-            "stop_pct": 1.6,
-            "tp_pct": 3.6,
+            "stop_pct": 1.8,
+            "tp_pct": 3.8,
             "entry_slippage_ticks": 0,
             "stop_slippage_ticks": 1,
-            "trail_trigger_pct": 1.8,
-            "trail_lock_pct": 0.4,
+            "trail_trigger_pct": 0.0,
+            "trail_lock_pct": 0.0,
             "daily_cap": int(cfg.get("daily_trade_cap") or 2),
             "min_trade_val": float(cfg.get("min_trade_val") or 5.0),
             "min_idx": int(cfg.get("min_idx") or 4),
@@ -227,12 +189,12 @@ def get_bot_profile(
     else:
         base = {
             "style": "guard",
-            "stop_pct": 1.5,
-            "tp_pct": 2.8,
+            "stop_pct": 1.8,
+            "tp_pct": 3.0,
             "entry_slippage_ticks": 0,
             "stop_slippage_ticks": 1,
-            "trail_trigger_pct": 1.5,
-            "trail_lock_pct": 0.3,
+            "trail_trigger_pct": 0.0,
+            "trail_lock_pct": 0.0,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
             "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
             "min_idx": int(cfg.get("min_idx") or 6),
@@ -315,16 +277,6 @@ class TradeCommitteeGate:
             stock=stock,
             day_regime=day_regime,
         )
-
-        ev = extract_committee_event_profile(stock)
-        if allowed and mult > 0:
-            if ev["event_bias"] != "neutral" and ev["event_bias"] != ("bull" if side == "long" else "bear"):
-                mult *= 0.5
-                reason = f"{reason}+event_bias_reduce"
-            elif ev["has_event"]:
-                mult = min(mult * 1.15, 1.0)
-                reason = f"{reason}+event_boost"
-
         if not allowed or mult <= 0:
             res = ("VETO", 0.0, reason)
         elif mult < 0.99:
@@ -457,6 +409,17 @@ def build_daily_opening_pools(
             else:
                 open_bias = "neutral"
 
+            opening_score = score_opening_candidate(
+                est_trade_val_m=est_trade_val_m,
+                open_vol_ratio=open_vol_ratio,
+                or_range_pct=or_range_pct,
+                open_vol_breakout=open_vol_breakout,
+                m_trend=m_trend,
+                w_trend=w_trend,
+                t1_trend=t1_trend,
+                prev_bar_bear_reject=mtf["prev_bar_bear_reject"],
+            )
+
             cand = {
                 "code": code,
                 "name": str(base.get("name") or code),
@@ -477,25 +440,8 @@ def build_daily_opening_pools(
                 "open_vol_ratio": round(open_vol_ratio, 2),
                 "open_volume_breakout": open_vol_breakout,
                 "open_bias": open_bias,
-                "event_tag": base.get("event_tag"),
-                "call_tone": base.get("call_tone"),
-                "rev_yoy": base.get("rev_yoy"),
-                "earnings_surprise_pct": base.get("earnings_surprise_pct"),
-                "has_event": base.get("has_event"),
+                "opening_score": opening_score,
             }
-            ev = extract_committee_event_profile(cand)
-            cand.update(ev)
-            cand["opening_score"] = score_opening_candidate(
-                est_trade_val_m=est_trade_val_m,
-                open_vol_ratio=open_vol_ratio,
-                or_range_pct=or_range_pct,
-                open_vol_breakout=open_vol_breakout,
-                m_trend=m_trend,
-                w_trend=w_trend,
-                t1_trend=t1_trend,
-                prev_bar_bear_reject=mtf["prev_bar_bear_reject"],
-            ) + ev["event_score"] * 10.0
-
             scored.append(cand)
             close_hist_by_code[code].append(float(bars[-1][4]))
             prev_day_vol_by_code[code] = day_vol_so_far
@@ -538,66 +484,41 @@ def match_bot_signal(
     t1_trend = str(stock.get("t1_trend") or "neutral").lower()
     bias = str(stock.get("open_bias") or "neutral").lower()
     range_pct = float(stock.get("or_range_pct") or 0.0)
-    open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
-    prev_reject = bool(stock.get("prev_bar_bear_reject"))
-    has_event = bool(stock.get("has_event"))
-    event_bias = str(stock.get("event_bias") or "neutral").lower()
 
     if style == "event_orb":
         if range_pct > 4.0:
             return None, "or_range_too_wide"
+        open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
         if open_vol_ratio < 1.4:
             return None, "low_open_vol"
+
+        prev_reject = bool(stock.get("prev_bar_bear_reject"))
+
+        # 模式 A：順勢突破（ORB）
         if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
             return "long", "event_orb_long"
         if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
             return "short", "event_orb_short"
+
+        # 模式 B：假突破反手（針對前日爆量收黑／長上影的空方慣性）
         if prev_reject and c < or_high and pct_from_open >= 0.3:
             return "short", "failed_breakout_short"
+
         return None, "event_orb_wait"
 
     if style == "fib":
         if range_pct > 4.5:
             return None, "open_range_too_wide"
-        if not has_event and open_vol_ratio < 1.35:
-            return None, "fib_no_event_or_vol"
-        fib_mid = (or_high + or_low) * 0.5
-        if (
-            bias == "bull"
-            and t1_trend != "bear"
-            and event_bias != "bear"
-            and 0.3 <= pct_from_open <= 1.3
-            and c >= fib_mid
-        ):
-            return "long", "fib_event_long"
-        if (
-            bias == "bear"
-            and t1_trend != "bull"
-            and event_bias != "bull"
-            and -1.3 <= pct_from_open <= -0.3
-            and c <= fib_mid
-        ):
-            return "short", "fib_event_short"
+        if bias == "bull" and t1_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+            return "long", "fib_long"
+        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+            return "short", "fib_short"
         return None, "fib_bias_mismatch"
 
-    # Bot-C：防軋空保守組 + 事件防禦
-    if open_vol_ratio < 1.2:
-        return None, "guard_low_vol"
-    if (
-        c > or_high
-        and pct_from_open >= 0.8
-        and t1_trend == "bull"
-        and event_bias != "bear"
-        and (has_event or open_vol_ratio >= 1.5)
-    ):
-        return "long", "guard_event_long"
-    if (
-        c < or_low
-        and pct_from_open <= -0.8
-        and (t1_trend == "bear" or prev_reject)
-        and event_bias != "bull"
-    ):
-        return "short", "guard_event_short"
+    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull":
+        return "long", "guard_long"
+    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear":
+        return "short", "guard_short"
     return None, "guard_wait"
 
 
@@ -912,7 +833,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（A/B/C 委員會事件版）")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（Bot-A 事件共振版）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -985,7 +906,7 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_abc",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -1003,7 +924,7 @@ def main() -> None:
         },
     }
     save_json(OUT_PATH, report)
-    print(f"回測完成 (v2 A/B/C 事件共振 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
+    print(f"回測完成 (v2 Bot-A 事件共振 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
 if __name__ == "__main__":
