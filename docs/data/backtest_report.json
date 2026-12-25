@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-25 09:22:54",
+  "generated_at": "2026-12-25 09:30:32",
   "cost_round_trip_pct": 0.435,
   "symbols_count": 40,
   "offset": 0,
-  "pool_mode": "daily_opening_no_lookahead_with_slippage",
+  "pool_mode": "t1_trend_opening_1tick_slippage",
   "daily_opening_pool": {
     "pool_limit": 20,
     "max_gap_abs_pct": 8.5,
@@ -21,71 +21,65 @@
         "day": "2026-11-26",
         "scored_count": 38,
         "reviewed_count": 20,
-        "approved_count": 19,
+        "approved_count": 20,
         "audit": {
-          "open_approve": 19,
-          "open_veto": 1
+          "open_approve": 20
         }
       },
       {
         "day": "2026-11-27",
         "scored_count": 39,
         "reviewed_count": 20,
-        "approved_count": 17,
+        "approved_count": 19,
         "audit": {
-          "open_approve": 16,
-          "open_veto": 3,
-          "open_reduce": 1
+          "open_approve": 19,
+          "open_veto": 1
         }
       },
       {
         "day": "2026-11-30",
         "scored_count": 38,
         "reviewed_count": 20,
-        "approved_count": 18,
+        "approved_count": 14,
         "audit": {
-          "open_approve": 18,
-          "open_veto": 2
+          "open_veto": 6,
+          "open_approve": 14
         }
       },
       {
         "day": "2026-12-01",
         "scored_count": 36,
         "reviewed_count": 20,
-        "approved_count": 13,
+        "approved_count": 20,
         "audit": {
-          "open_veto": 7,
-          "open_approve": 13
+          "open_approve": 20
         }
       },
       {
         "day": "2026-12-02",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 19,
+        "approved_count": 20,
         "audit": {
-          "open_approve": 19,
-          "open_veto": 1
+          "open_approve": 20
         }
       },
       {
         "day": "2026-12-03",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 19,
+        "approved_count": 20,
         "audit": {
-          "open_approve": 19,
-          "open_veto": 1
+          "open_approve": 20
         }
       },
       {
         "day": "2026-12-04",
         "scored_count": 39,
         "reviewed_count": 20,
-        "approved_count": 18,
+        "approved_count": 20,
         "audit": {
-          "open_veto": 2,
-          "open_approve": 18
+          "open_approve": 20
         }
       },
       {
@@ -101,29 +95,29 @@
         "day": "2026-12-08",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 18,
+        "approved_count": 20,
         "audit": {
-          "open_approve": 18,
-          "open_veto": 2
+          "open_approve": 20
         }
       },
       {
         "day": "2026-12-09",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 13,
+        "approved_count": 18,
         "audit": {
-          "open_approve": 13,
-          "open_veto": 7
+          "open_veto": 2,
+          "open_approve": 18
         }
       },
       {
         "day": "2026-12-10",
         "scored_count": 39,
         "reviewed_count": 20,
-        "approved_count": 20,
+        "approved_count": 13,
         "audit": {
-          "open_approve": 20
+          "open_approve": 13,
+          "open_veto": 7
         }
       },
       {
@@ -139,44 +133,14 @@
         "day": "2026-12-14",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 16,
+        "approved_count": 8,
         "audit": {
-          "open_approve": 16,
-          "open_veto": 4
+          "open_veto": 12,
+          "open_approve": 8
         }
       },
       {
         "day": "2026-12-15",
-        "scored_count": 40,
-        "reviewed_count": 20,
-        "approved_count": 13,
-        "audit": {
-          "open_veto": 7,
-          "open_approve": 13
-        }
-      },
-      {
-        "day": "2026-12-16",
-        "scored_count": 40,
-        "reviewed_count": 20,
-        "approved_count": 15,
-        "audit": {
-          "open_veto": 5,
-          "open_approve": 15
-        }
-      },
-      {
-        "day": "2026-12-17",
-        "scored_count": 39,
-        "reviewed_count": 20,
-        "approved_count": 19,
-        "audit": {
-          "open_approve": 19,
-          "open_veto": 1
-        }
-      },
-      {
-        "day": "2026-12-18",
         "scored_count": 40,
         "reviewed_count": 20,
         "approved_count": 18,
@@ -186,17 +150,36 @@
         }
       },
       {
-        "day": "2026-12-21",
+        "day": "2026-12-16",
+        "scored_count": 40,
+        "reviewed_count": 20,
+        "approved_count": 16,
+        "audit": {
+          "open_veto": 4,
+          "open_approve": 16
+        }
+      },
+      {
+        "day": "2026-12-17",
+        "scored_count": 39,
+        "reviewed_count": 20,
+        "approved_count": 11,
+        "audit": {
+          "open_approve": 11,
+          "open_veto": 9
+        }
+      },
+      {
+        "day": "2026-12-18",
         "scored_count": 40,
         "reviewed_count": 20,
         "approved_count": 20,
         "audit": {
-          "open_approve": 17,
-          "open_reduce": 3
+          "open_approve": 20
         }
       },
       {
-        "day": "2026-12-22",
+        "day": "2026-12-21",
         "scored_count": 40,
         "reviewed_count": 20,
         "approved_count": 15,
@@ -206,24 +189,33 @@
         }
       },
       {
+        "day": "2026-12-22",
+        "scored_count": 40,
+        "reviewed_count": 20,
+        "approved_count": 18,
+        "audit": {
+          "open_approve": 18,
+          "open_veto": 2
+        }
+      },
+      {
         "day": "2026-12-23",
         "scored_count": 39,
         "reviewed_count": 20,
-        "approved_count": 13,
+        "approved_count": 15,
         "audit": {
-          "open_approve": 12,
-          "open_veto": 7,
-          "open_reduce": 1
+          "open_approve": 15,
+          "open_veto": 5
         }
       },
       {
         "day": "2026-12-24",
         "scored_count": 40,
         "reviewed_count": 20,
-        "approved_count": 16,
+        "approved_count": 9,
         "audit": {
-          "open_approve": 16,
-          "open_veto": 4
+          "open_approve": 9,
+          "open_veto": 11
         }
       }
     ]
@@ -231,83 +223,83 @@
   "committee_gated": true,
   "committee_mode": "hybrid",
   "committee_audit": {
-    "gate_checks": 548,
+    "gate_checks": 533,
     "opening_checks": 440,
     "engine_evals": 0,
     "max_evals": 60,
-    "cache_entries": 460,
+    "cache_entries": 468,
     "llm_configured": false,
     "fallback_rule_cap": 0,
     "rule_veto_short_circuit": 0
   },
   "committee_stats": {
-    "rule_only": 460,
-    "verdict_VETO": 90,
-    "verdict_APPROVE": 441,
-    "verdict_REDUCE": 17,
-    "cache_hits": 88
+    "rule_only": 468,
+    "verdict_VETO": 94,
+    "verdict_APPROVE": 428,
+    "cache_hits": 65,
+    "verdict_REDUCE": 11
   },
   "leaderboard": [
     {
       "bot_id": "Bot_A",
       "label": "Bot-A 順勢結構",
       "style": "bos",
-      "stop_pct": 1.3,
-      "tp_pct": 2.2,
+      "stop_pct": 2.0,
+      "tp_pct": 3.6,
       "max_position_mult": 1.0,
       "days_tested": 22,
-      "total_trades": 40,
+      "total_trades": 30,
       "win_rate": 20.0,
-      "total_pnl": -55889.81,
-      "return_pct": -5.59,
-      "profit_factor": 0.19,
-      "max_drawdown_pct": 5.59,
+      "total_pnl": -43361.03,
+      "return_pct": -4.34,
+      "profit_factor": 0.13,
+      "max_drawdown_pct": 4.35,
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 4818,
-        "bos_wait": 1360
+        "counter_trend_blocked": 6728,
+        "bos_wait": 3140
       }
     },
     {
       "bot_id": "Bot_B",
       "label": "Bot-B 斐波那契黃金區",
       "style": "fib",
-      "stop_pct": 1.15,
-      "tp_pct": 3.0,
+      "stop_pct": 1.8,
+      "tp_pct": 3.8,
       "max_position_mult": 1.0,
       "days_tested": 22,
       "total_trades": 39,
-      "win_rate": 23.1,
-      "total_pnl": -39654.43,
-      "return_pct": -3.97,
-      "profit_factor": 0.31,
-      "max_drawdown_pct": 4.15,
+      "win_rate": 30.8,
+      "total_pnl": -27654.02,
+      "return_pct": -2.77,
+      "profit_factor": 0.47,
+      "max_drawdown_pct": 2.9,
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 6130,
-        "open_range_too_wide": 1448,
-        "fib_bias_mismatch": 538,
-        "committee_veto": 9
+        "counter_trend_blocked": 5585,
+        "open_range_too_wide": 1575,
+        "fib_bias_mismatch": 532,
+        "committee_veto": 8
       }
     },
     {
       "bot_id": "Bot_C",
       "label": "Bot-C 防軋空保守組",
       "style": "guard",
-      "stop_pct": 1.2,
-      "tp_pct": 1.8,
+      "stop_pct": 1.8,
+      "tp_pct": 3.0,
       "max_position_mult": 1.0,
       "days_tested": 22,
-      "total_trades": 20,
-      "win_rate": 20.0,
-      "total_pnl": -19888.8,
-      "return_pct": -1.99,
-      "profit_factor": 0.2,
-      "max_drawdown_pct": 1.99,
+      "total_trades": 16,
+      "win_rate": 31.2,
+      "total_pnl": -11257.62,
+      "return_pct": -1.13,
+      "profit_factor": 0.42,
+      "max_drawdown_pct": 1.58,
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 3149,
-        "guard_wait": 878
+        "counter_trend_blocked": 5677,
+        "guard_wait": 3002
       }
     }
   ]
