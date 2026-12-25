@@ -685,6 +685,20 @@ def simulate_bot_on_bars(
             if entered and day_trades >= daily_cap:
                 break
 
+    def _side_stats(side_name: str) -> Dict[str, Any]:
+        sub = [t for t in trades if t["side"] == side_name]
+        if not sub:
+            return {"trades": 0, "win_rate": 0.0, "pnl": 0.0, "pf": None}
+        w = sum(1 for t in sub if t["pnl"] > 0)
+        gw = sum(t["pnl"] for t in sub if t["pnl"] > 0)
+        gl = abs(sum(t["pnl"] for t in sub if t["pnl"] < 0))
+        return {
+            "trades": len(sub),
+            "win_rate": round(w / len(sub) * 100.0, 1),
+            "pnl": round(sum(t["pnl"] for t in sub), 2),
+            "pf": round(gw / gl, 2) if gl > 0 else None,
+        }
+
     wins = sum(1 for t in trades if t["pnl"] > 0)
     gross_win = sum(t["pnl"] for t in trades if t["pnl"] > 0)
     gross_loss = abs(sum(t["pnl"] for t in trades if t["pnl"] < 0))
@@ -705,12 +719,16 @@ def simulate_bot_on_bars(
         "return_pct": round(total_pnl / INITIAL_CAPITAL * 100.0, 2),
         "profit_factor": pf,
         "max_drawdown_pct": round(max_dd_pct, 2),
+        "side_breakdown": {
+            "long": _side_stats("long"),
+            "short": _side_stats("short"),
+        },
         "skip_reasons": dict(skip_reasons),
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="T-1 日線趨勢 + 合理停損與 1 檔滑價之多機器人回測")
+    parser = argparse.ArgumentParser(description="T-1 日線趨勢 + 合理停損與 1 檔滑價之多機器人回測（含多空拆解）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -778,6 +796,9 @@ def main() -> None:
     print(
         f"回測完成 ({len(stocks_by_code)} 檔 · T-1趨勢+1檔滑價 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
     )
+    for r in leaderboard:
+        sb = r["side_breakdown"]
+        print(f"  {r['bot_id']} 多空拆解 -> 多: {sb['long']} | 空: {sb['short']}")
 
 
 if __name__ == "__main__":
