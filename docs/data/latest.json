@@ -1,12 +1,12 @@
 {
-  "run_id": "20261225_0759_postmarket",
+  "run_id": "20261225_0810_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-25 07:59:42",
-  "backtest_updated_at": "2026-12-25 07:59:17",
+  "updated_at": "2026-12-25 08:10:00",
+  "backtest_updated_at": "2026-12-25 08:09:40",
   "decisions": [
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "6446",
       "name": "藥華藥",
       "source_bots": [],
@@ -43,8 +43,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "3596",
       "name": "智易",
       "source_bots": [],
@@ -81,8 +81,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "8046",
       "name": "南電",
       "source_bots": [],
@@ -119,8 +119,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "6285",
       "name": "啟碁",
       "source_bots": [],
@@ -157,8 +157,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [],
@@ -195,8 +195,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_0759_postmarket",
-      "timestamp": "2026-12-25T07:59:42",
+      "run_id": "20261225_0810_postmarket",
+      "timestamp": "2026-12-25T08:10:00",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [],
@@ -282,15 +282,15 @@
           "max_multiplier": 1.0,
           "trades": 44,
           "win_rate": 43.2,
-          "profit_factor": 0.97,
-          "max_drawdown_pct": 1.47,
+          "profit_factor": 0.99,
+          "max_drawdown_pct": 1.32,
           "strengths": [
             "已累積回測紀錄（勝率：43.2%，44 筆）",
             "回測期間未檢出明顯停損或留倉違規"
           ],
           "weaknesses": [
-            "回測最大回撤（MDD）：1.47%",
-            "獲利因子（PF 0.97）仍低於 1.0"
+            "回測最大回撤（MDD）：1.32%",
+            "獲利因子（PF 0.99）仍低於 1.0"
           ],
           "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
         },
@@ -351,8 +351,8 @@
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：1.47%",
-          "獲利因子（PF 0.97）仍低於 1.0"
+          "回測最大回撤（MDD）：1.32%",
+          "獲利因子（PF 0.99）仍低於 1.0"
         ],
         "violations": [],
         "improvements": [
@@ -406,15 +406,15 @@
         "max_multiplier": 1.0,
         "trades": 44,
         "win_rate": 43.2,
-        "profit_factor": 0.97,
-        "max_drawdown_pct": 1.47,
+        "profit_factor": 0.99,
+        "max_drawdown_pct": 1.32,
         "strengths": [
           "已累積回測紀錄（勝率：43.2%，44 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：1.47%",
-          "獲利因子（PF 0.97）仍低於 1.0"
+          "回測最大回撤（MDD）：1.32%",
+          "獲利因子（PF 0.99）仍低於 1.0"
         ],
         "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
       },
