@@ -1,12 +1,12 @@
 {
-  "run_id": "20261225_1722_postmarket",
+  "run_id": "20261225_1723_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-25 17:22:15",
-  "backtest_updated_at": "2026-12-25 17:21:53",
+  "updated_at": "2026-12-25 17:23:25",
+  "backtest_updated_at": "2026-12-25 17:22:52",
   "decisions": [
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "6446",
       "name": "藥華藥",
       "source_bots": [],
@@ -43,8 +43,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "3596",
       "name": "智易",
       "source_bots": [],
@@ -81,8 +81,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "8046",
       "name": "南電",
       "source_bots": [],
@@ -119,8 +119,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "6285",
       "name": "啟碁",
       "source_bots": [],
@@ -157,8 +157,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [],
@@ -195,8 +195,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261225_1722_postmarket",
-      "timestamp": "2026-12-25T17:22:15",
+      "run_id": "20261225_1723_postmarket",
+      "timestamp": "2026-12-25T17:23:25",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [],
