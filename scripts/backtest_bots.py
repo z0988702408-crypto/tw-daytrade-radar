@@ -80,37 +80,37 @@ def get_bot_profile(bot_id: str, cfg: Dict[str, Any]) -> Dict[str, Any]:
     if "bot_a" in bid or "bos" in bid:
         return {
             "style": "bos",
-            "stop_pct": 1.3,
-            "tp_pct": 2.2,
+            "stop_pct": float(cfg.get("stop_pct") or 1.3),
+            "tp_pct": float(cfg.get("tp_pct") or 2.2),
             "trail_trigger_pct": 0.0,
             "trail_lock_pct": 0.0,
             "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
-            "min_trade_val": 8.0,
-            "min_idx": 8,
-            "size_ratio": 0.20,
+            "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
+            "min_idx": int(cfg.get("min_idx") or 8),
+            "size_ratio": float(cfg.get("size_ratio") or 0.20),
         }
     if "bot_b" in bid or "fib" in bid:
         return {
             "style": "fib",
-            "stop_pct": 1.15,
-            "tp_pct": 3.0,
+            "stop_pct": float(cfg.get("stop_pct") or 1.15),
+            "tp_pct": float(cfg.get("tp_pct") or 3.0),
             "trail_trigger_pct": 0.0,
             "trail_lock_pct": 0.0,
             "daily_cap": int(cfg.get("daily_trade_cap") or 2),
-            "min_trade_val": 5.0,
-            "min_idx": 4,
-            "size_ratio": 0.20,
+            "min_trade_val": float(cfg.get("min_trade_val") or 5.0),
+            "min_idx": int(cfg.get("min_idx") or 4),
+            "size_ratio": float(cfg.get("size_ratio") or 0.20),
         }
     return {
         "style": "guard",
-        "stop_pct": 1.2,
-        "tp_pct": 1.8,
+        "stop_pct": float(cfg.get("stop_pct") or 1.2),
+        "tp_pct": float(cfg.get("tp_pct") or 1.8),
         "trail_trigger_pct": 0.0,
         "trail_lock_pct": 0.0,
         "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 1),
-        "min_trade_val": 8.0,
-        "min_idx": 6,
-        "size_ratio": 0.15,
+        "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
+        "min_idx": int(cfg.get("min_idx") or 6),
+        "size_ratio": float(cfg.get("size_ratio") or 0.15),
     }
 
 
@@ -120,6 +120,7 @@ class TradeCommitteeGate:
         self.max_evals = max_evals
         self.eval_count = 0
         self.gate_checks = 0
+        self.opening_checks = 0
         self.cache: Dict[str, Tuple[str, float, str]] = {}
         self.stats = Counter()
         self.engine = (
@@ -134,10 +135,16 @@ class TradeCommitteeGate:
         )
 
     def _cache_key(
-        self, code: str, bot_id: str, side: str, pct_from_open: float, bos_ok: bool
+        self,
+        code: str,
+        bot_id: str,
+        side: str,
+        pct_from_open: float,
+        bos_ok: bool,
+        stage: str = "trade",
     ) -> str:
         bucket = round(pct_from_open * 2) / 2.0
-        raw = f"{code}|{bot_id}|{side}|{bucket}|{bos_ok}|{self.mode}"
+        raw = f"{stage}|{code}|{bot_id}|{side}|{bucket}|{bos_ok}|{self.mode}"
         return hashlib.md5(raw.encode("utf-8")).hexdigest()
 
     def _rule_verdict(
@@ -181,11 +188,14 @@ class TradeCommitteeGate:
         entry_price: float,
         pct_from_open: float,
         bos_ok: bool,
+        stage: str = "trade",
     ) -> Tuple[str, float, str]:
         self.gate_checks += 1
+        if stage == "opening":
+            self.opening_checks += 1
         code = str(stock.get("code") or "")
         trade_val = float(stock.get("trade_val") or 0.0)
-        key = self._cache_key(code, bot_id, side, pct_from_open, bos_ok)
+        key = self._cache_key(code, bot_id, side, pct_from_open, bos_ok, stage=stage)
 
         if key in self.cache:
             self.stats["cache_hits"] += 1
@@ -223,7 +233,7 @@ class TradeCommitteeGate:
                     bos_confirmed=bool(bos_ok),
                     target_1272=float(stock.get("ext_1272") or entry_price * 1.025),
                     liquidity_ok=trade_val >= 5.0,
-                    flags=["回測逐筆裁決"],
+                    flags=[f"backtest_{stage}_gate"],
                 )
                 decision = self.engine.evaluate_group(run_id, [proposal])
                 v, mult, reason = self._extract_verdict(decision)
@@ -237,70 +247,130 @@ class TradeCommitteeGate:
         self.stats[f"verdict_{res[0]}"] += 1
         return res
 
+    def review_opening_pool(
+        self,
+        run_id: str,
+        day: str,
+        candidates: List[Dict[str, Any]],
+    ) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, int]]:
+        approved_pool: Dict[str, Dict[str, Any]] = {}
+        audit = Counter()
 
-def daily_open_review(
-    day: str,
-    bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float]]]],
+        for cand in candidates:
+            code = str(cand.get("code") or "")
+            gap_pct = float(cand.get("open_gap_pct") or 0.0)
+            open_px = float(cand.get("open_px") or 0.0)
+            bias = str(cand.get("fib_bias") or "").lower()
+            side = "short" if (bias == "bear" or gap_pct <= -0.8) else "long"
+            bos_ok = bool(cand.get("volume_breakout")) and abs(gap_pct) >= 0.6
+
+            verdict, mult, reason = self.decide(
+                run_id=f"{run_id}_{day}_open",
+                bot_id="OpeningCommittee",
+                stock=cand,
+                side=side,
+                entry_price=open_px,
+                pct_from_open=gap_pct,
+                bos_ok=bos_ok,
+                stage="opening",
+            )
+            audit[f"open_{verdict.lower()}"] += 1
+            if verdict == "VETO" or mult <= 0:
+                continue
+
+            enriched = dict(cand)
+            enriched["opening_verdict"] = verdict
+            enriched["opening_mult"] = mult
+            enriched["opening_reason"] = reason
+            approved_pool[code] = enriched
+
+        return approved_pool, dict(audit)
+
+
+def build_daily_opening_pools(
+    all_days: List[str],
     stocks_by_code: Dict[str, Dict[str, Any]],
-    min_trade_val: float,
-    price_cap: float,
-    min_or_range_pct: float = 0.4,
-    max_or_range_pct: float = 4.5,
-) -> Tuple[List[Dict[str, Any]], Counter[str]]:
-    """每日開盤 09:00–09:15 (前三根 5m K 棒) 的當日開盤審查。"""
-    passed: List[Dict[str, Any]] = []
-    reasons: Counter[str] = Counter()
+    bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float]]]],
+    gate: TradeCommitteeGate,
+    run_id: str,
+    pool_limit: int = 20,
+    max_gap_abs_pct: float = 8.5,
+) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, Any]]:
+    prev_close_by_code: Dict[str, float] = {}
+    pools_by_day: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    day_summaries: List[Dict[str, Any]] = []
 
-    for code, day_map in bars_by_code.items():
-        bars = day_map.get(day) or []
-        if len(bars) < 5:
-            reasons["insufficient_bars"] += 1
-            continue
+    for day in all_days:
+        scored: List[Dict[str, Any]] = []
 
-        stock = stocks_by_code.get(code, {"code": code})
-        trade_val = float(stock.get("trade_val") or 0.0)
-        if trade_val < min_trade_val:
-            reasons["low_trade_val"] += 1
-            continue
+        for code, day_map in bars_by_code.items():
+            bars = day_map.get(day) or []
+            if len(bars) < 4:
+                continue
+            base = stocks_by_code.get(code, {"code": code})
+            trade_val = float(base.get("trade_val") or 0.0)
+            if trade_val < 5.0:
+                continue
 
-        open_px = bars[0][1]
-        if open_px <= 0 or open_px > price_cap:
-            reasons["price_cap"] += 1
-            continue
+            open_px = float(bars[0][1])
+            if open_px <= 0:
+                continue
 
-        or_bars = bars[:3]
-        or_high = max(b[2] for b in or_bars)
-        or_low = min(b[3] for b in or_bars)
-        or_close = or_bars[-1][4]
-        or_range_pct = (or_high - or_low) / open_px * 100.0
-        or_ret_pct = (or_close - open_px) / open_px * 100.0
+            prev_close = prev_close_by_code.get(code)
+            gap_pct = ((open_px - prev_close) / prev_close * 100.0) if prev_close else 0.0
+            if prev_close and abs(gap_pct) > max_gap_abs_pct:
+                prev_close_by_code[code] = float(bars[-1][4])
+                continue
 
-        # 開盤振幅過死或過於失控直接剔除
-        if or_range_pct < min_or_range_pct:
-            reasons["or_range_too_tight"] += 1
-            continue
-        if or_range_pct > max_or_range_pct:
-            reasons["or_range_too_wild"] += 1
-            continue
+            or_high = max(b[2] for b in bars[:3])
+            or_low = min(b[3] for b in bars[:3])
+            or_range_pct = ((or_high - or_low) / open_px * 100.0) if open_px > 0 else 0.0
+            vol_ratio = float(base.get("vol_ratio_5d") or 1.0)
+            vol_bonus = 15.0 if base.get("volume_breakout") else 0.0
 
-        # 開盤強弱評分：結合流動性與開盤振幅穩定度
-        score = round(trade_val * 0.4 + or_range_pct * 10.0 - abs(or_ret_pct) * 2.0, 2)
-        passed.append(
+            opening_score = (
+                min(trade_val, 200.0) * 0.25
+                + min(vol_ratio, 5.0) * 8.0
+                + min(or_range_pct, 5.0) * 6.0
+                + vol_bonus
+            )
+
+            cand = dict(base)
+            cand.update(
+                {
+                    "code": code,
+                    "open_px": open_px,
+                    "prev_close": prev_close,
+                    "open_gap_pct": round(gap_pct, 2),
+                    "or_high": or_high,
+                    "or_low": or_low,
+                    "or_range_pct": round(or_range_pct, 2),
+                    "opening_score": round(opening_score, 2),
+                }
+            )
+            scored.append(cand)
+            prev_close_by_code[code] = float(bars[-1][4])
+
+        scored.sort(key=lambda x: float(x.get("opening_score") or 0.0), reverse=True)
+        selected_for_review = scored[:pool_limit]
+        approved_pool, open_audit = gate.review_opening_pool(run_id, day, selected_for_review)
+        pools_by_day[day] = approved_pool
+        day_summaries.append(
             {
-                "code": code,
-                "stock": stock,
-                "bars": bars,
-                "open_px": open_px,
-                "or_high": or_high,
-                "or_low": or_low,
-                "or_range_pct": round(or_range_pct, 2),
-                "or_ret_pct": round(or_ret_pct, 2),
-                "open_review_score": score,
+                "day": day,
+                "scored_count": len(scored),
+                "reviewed_count": len(selected_for_review),
+                "approved_count": len(approved_pool),
+                "audit": open_audit,
             }
         )
 
-    passed.sort(key=lambda x: x["open_review_score"], reverse=True)
-    return passed, reasons
+    meta = {
+        "pool_limit": pool_limit,
+        "max_gap_abs_pct": max_gap_abs_pct,
+        "days": day_summaries,
+    }
+    return pools_by_day, meta
 
 
 def match_bot_signal(
@@ -406,11 +476,10 @@ def _calc_trade_pnl(side: str, entry_px: float, exit_px: float, qty: int) -> flo
 def simulate_bot_on_bars(
     bot_id: str,
     cfg: Dict[str, Any],
-    stocks_by_code: Dict[str, Dict[str, Any]],
+    pools_by_day: Dict[str, Dict[str, Dict[str, Any]]],
     bars_by_code: Dict[str, Dict[str, List[Tuple[str, float, float, float, float]]]],
     gate: TradeCommitteeGate,
     run_id: str,
-    daily_top_k: int = 12,
 ) -> Dict[str, Any]:
     profile = get_bot_profile(bot_id, cfg)
     cash = float(INITIAL_CAPITAL)
@@ -418,7 +487,6 @@ def simulate_bot_on_bars(
     max_dd_pct = 0.0
     trades: List[Dict[str, Any]] = []
     skip_reasons: Counter[str] = Counter()
-    daily_reviews: List[Dict[str, Any]] = []
 
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
     stop_pct = float(profile["stop_pct"])
@@ -432,38 +500,28 @@ def simulate_bot_on_bars(
     size_ratio = float(profile["size_ratio"])
     style = str(profile["style"])
 
-    all_days = sorted({d for m in bars_by_code.values() for d in m.keys()})
+    all_days = sorted(pools_by_day.keys())
     for day in all_days:
+        day_pool = pools_by_day.get(day) or {}
+        if not day_pool:
+            skip_reasons["empty_opening_pool"] += 1
+            continue
+
         day_trades = 0
-        reviewed, rev_skips = daily_open_review(
-            day=day,
-            bars_by_code=bars_by_code,
-            stocks_by_code=stocks_by_code,
-            min_trade_val=min_trade_val,
-            price_cap=price_cap,
-        )
-        skip_reasons.update(rev_skips)
-        selected_today = reviewed[:daily_top_k]
-
-        daily_reviews.append(
-            {
-                "day": day,
-                "passed_count": len(reviewed),
-                "selected_count": len(selected_today),
-                "top_codes": [x["code"] for x in selected_today[:5]],
-            }
-        )
-
-        for cand in selected_today:
-            code = cand["code"]
-            stock = cand["stock"]
-            bars = cand["bars"]
-            open_px = cand["open_px"]
-            or_high = cand["or_high"]
-            or_low = cand["or_low"]
-
+        for code, stock in day_pool.items():
+            bars = (bars_by_code.get(code) or {}).get(day) or []
             if len(bars) < min_idx + 2:
                 continue
+            if float(stock.get("trade_val") or 0.0) < min_trade_val:
+                skip_reasons["low_trade_val"] += 1
+                continue
+            open_px = float(stock.get("open_px") or bars[0][1])
+            if open_px <= 0 or open_px > price_cap:
+                skip_reasons["price_cap"] += 1
+                continue
+            or_high = float(stock.get("or_high") or max(b[2] for b in bars[:3]))
+            or_low = float(stock.get("or_low") or min(b[3] for b in bars[:3]))
+            opening_mult = float(stock.get("opening_mult") or 1.0)
 
             entered = False
             for idx in range(min_idx, len(bars) - 1):
@@ -487,13 +545,14 @@ def simulate_bot_on_bars(
                     continue
 
                 verdict, size_mult, gate_reason = gate.decide(
-                    run_id, bot_id, stock, side, c, pct_from_open, bos_ok
+                    run_id, bot_id, stock, side, c, pct_from_open, bos_ok, stage="trade"
                 )
                 if verdict == "VETO" or size_mult <= 0:
                     skip_reasons["committee_veto"] += 1
                     continue
 
-                qty = max(1, int((cash * size_ratio * size_mult) // max(c, 1.0)))
+                effective_mult = size_mult * opening_mult
+                qty = max(1, int((cash * size_ratio * effective_mult) // max(c, 1.0)))
                 exit_px = resolve_exit_price(
                     side,
                     c,
@@ -517,9 +576,9 @@ def simulate_bot_on_bars(
                         "code": code,
                         "side": side,
                         "pnl": pnl,
+                        "opening_verdict": stock.get("opening_verdict"),
                         "verdict": verdict,
                         "reason": gate_reason,
-                        "open_review_score": cand["open_review_score"],
                     }
                 )
                 break
@@ -544,16 +603,15 @@ def simulate_bot_on_bars(
         "profit_factor": pf,
         "max_drawdown_pct": round(max_dd_pct, 2),
         "skip_reasons": dict(skip_reasons),
-        "daily_open_reviews": daily_reviews[-5:],
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="逐筆經 AI 委員會裁決＋每日開盤審查的多機器人回測")
+    parser = argparse.ArgumentParser(description="每日開盤選股 + 委員會初審與逐筆複審之多機器人回測")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
+    parser.add_argument("--pool-limit", type=int, default=20)
     parser.add_argument("--max-evals", type=int, default=60)
-    parser.add_argument("--daily-top-k", type=int, default=12)
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
 
@@ -565,21 +623,23 @@ def main() -> None:
     selected = stocks[args.offset : args.offset + args.limit_symbols]
     stocks_by_code = {str(s.get("code")): s for s in selected if s.get("code")}
     bars_by_code = {code: fetch_intraday_5m(code) for code in stocks_by_code}
+    all_days = sorted({d for m in bars_by_code.values() for d in m.keys()})
 
     now_tw = datetime.now(TZ_TW)
     run_id = f"bt_{now_tw.strftime('%Y%m%d_%H%M')}"
     gate = TradeCommitteeGate(mode=args.committee_mode, max_evals=args.max_evals)
 
+    pools_by_day, opening_pool_meta = build_daily_opening_pools(
+        all_days=all_days,
+        stocks_by_code=stocks_by_code,
+        bars_by_code=bars_by_code,
+        gate=gate,
+        run_id=run_id,
+        pool_limit=args.pool_limit,
+    )
+
     leaderboard = [
-        simulate_bot_on_bars(
-            bot_id,
-            cfg,
-            stocks_by_code,
-            bars_by_code,
-            gate,
-            run_id,
-            daily_top_k=args.daily_top_k,
-        )
+        simulate_bot_on_bars(bot_id, cfg, pools_by_day, bars_by_code, gate, run_id)
         for bot_id, cfg in BOT_CONFIGS.items()
     ]
 
@@ -587,13 +647,14 @@ def main() -> None:
         "generated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(stocks_by_code),
-        "daily_open_review_enabled": True,
-        "daily_top_k": args.daily_top_k,
         "offset": args.offset,
+        "pool_mode": "daily_opening_selection_and_committee",
+        "daily_opening_pool": opening_pool_meta,
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "committee_audit": {
             "gate_checks": gate.gate_checks,
+            "opening_checks": gate.opening_checks,
             "engine_evals": gate.eval_count,
             "max_evals": gate.max_evals,
             "cache_entries": len(gate.cache),
@@ -612,7 +673,7 @@ def main() -> None:
         (r["bot_id"], r["total_trades"], r["win_rate"], r["total_pnl"]) for r in leaderboard
     ]
     print(
-        f"回測完成 (每日開盤審查 top_k={args.daily_top_k} · {len(stocks_by_code)} 檔 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
+        f"回測完成 ({len(stocks_by_code)} 檔 · 每日開盤選股+委員會 · mode={args.committee_mode})：{summary} · 裁決={dict(gate.stats)}"
     )
 
 
