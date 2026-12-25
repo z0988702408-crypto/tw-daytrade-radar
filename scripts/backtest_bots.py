@@ -158,18 +158,18 @@ def get_bot_profile(
     stop_slippage_override: Optional[int] = None,
 ) -> Dict[str, Any]:
     bid = bot_id.lower()
-    if "bot_a" in bid or "bos" in bid:
+    if "bot_a" in bid or "event_orb" in bid:
         base = {
-            "style": "bos",
-            "stop_pct": 2.0,
-            "tp_pct": 3.6,
+            "style": "event_orb",
+            "stop_pct": 1.5,
+            "tp_pct": 3.2,
             "entry_slippage_ticks": 0,
             "stop_slippage_ticks": 1,
-            "trail_trigger_pct": 0.0,
-            "trail_lock_pct": 0.0,
-            "daily_cap": min(int(cfg.get("daily_trade_cap") or 2), 2),
+            "trail_trigger_pct": 1.8,
+            "trail_lock_pct": 0.5,
+            "daily_cap": int(cfg.get("daily_trade_cap") or 2),
             "min_trade_val": float(cfg.get("min_trade_val") or 8.0),
-            "min_idx": int(cfg.get("min_idx") or 8),
+            "min_idx": int(cfg.get("min_idx") or 3),
             "size_ratio": float(cfg.get("size_ratio") or 0.20),
         }
     elif "bot_b" in bid or "fib" in bid:
@@ -309,7 +309,7 @@ class TradeCommitteeGate:
             verdict, mult, reason = self.decide(
                 run_id=f"{run_id}_{day}_open",
                 bot_id="OpeningCommittee",
-                style="bos",
+                style="event_orb",
                 stock=cand,
                 day_regime=day_regime,
                 side=side,
@@ -485,12 +485,26 @@ def match_bot_signal(
     bias = str(stock.get("open_bias") or "neutral").lower()
     range_pct = float(stock.get("or_range_pct") or 0.0)
 
-    if style == "bos":
-        if c > or_high and pct_from_open >= 0.8 and t1_trend != "bear":
-            return "long", "bos_long"
-        if c < or_low and pct_from_open <= -0.8 and t1_trend != "bull":
-            return "short", "bos_short"
-        return None, "bos_wait"
+    if style == "event_orb":
+        if range_pct > 4.0:
+            return None, "or_range_too_wide"
+        open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
+        if open_vol_ratio < 1.4:
+            return None, "low_open_vol"
+
+        prev_reject = bool(stock.get("prev_bar_bear_reject"))
+
+        # 模式 A：順勢突破（ORB）
+        if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
+            return "long", "event_orb_long"
+        if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
+            return "short", "event_orb_short"
+
+        # 模式 B：假突破反手（針對前日爆量收黑／長上影的空方慣性）
+        if prev_reject and c < or_high and pct_from_open >= 0.3:
+            return "short", "failed_breakout_short"
+
+        return None, "event_orb_wait"
 
     if style == "fib":
         if range_pct > 4.5:
@@ -530,7 +544,14 @@ def resolve_exit_price(
     if side == "long":
         sl_px = entry_px * (1.0 - stop_pct / 100.0)
         tp_px = entry_px * (1.0 + tp_pct / 100.0)
+        trail_active = False
+        trigger_px = entry_px * (1.0 + trail_trigger_pct / 100.0) if trail_trigger_pct > 0 else 0.0
+        lock_px = entry_px * (1.0 + trail_lock_pct / 100.0) if trail_trigger_pct > 0 else 0.0
+
         for _, _, h, l, _, _ in future_bars:
+            if trail_trigger_pct > 0 and not trail_active and h >= trigger_px:
+                trail_active = True
+                sl_px = max(sl_px, lock_px)
             if l <= sl_px:
                 return apply_tick_slippage(sl_px, "long", is_exit_stop=True, ticks=stop_slippage_ticks)
             if h >= tp_px:
@@ -538,7 +559,14 @@ def resolve_exit_price(
     else:
         sl_px = entry_px * (1.0 + stop_pct / 100.0)
         tp_px = entry_px * (1.0 - tp_pct / 100.0)
+        trail_active = False
+        trigger_px = entry_px * (1.0 - trail_trigger_pct / 100.0) if trail_trigger_pct > 0 else 0.0
+        lock_px = entry_px * (1.0 - trail_lock_pct / 100.0) if trail_trigger_pct > 0 else 0.0
+
         for _, _, h, l, _, _ in future_bars:
+            if trail_trigger_pct > 0 and not trail_active and l <= trigger_px:
+                trail_active = True
+                sl_px = min(sl_px, lock_px)
             if h >= sl_px:
                 return apply_tick_slippage(sl_px, "short", is_exit_stop=True, ticks=stop_slippage_ticks)
             if l <= tp_px:
@@ -574,6 +602,8 @@ def simulate_bot_on_bars(
     counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
     stop_pct = float(profile["stop_pct"])
     tp_pct = float(profile["tp_pct"])
+    trail_trigger_pct = float(profile.get("trail_trigger_pct") or 0.0)
+    trail_lock_pct = float(profile.get("trail_lock_pct") or 0.0)
     entry_slippage_ticks = int(profile["entry_slippage_ticks"])
     stop_slippage_ticks = int(profile["stop_slippage_ticks"])
     daily_cap = int(profile["daily_cap"])
@@ -615,7 +645,6 @@ def simulate_bot_on_bars(
             or_high = float(stock.get("or_high") or max(b[2] for b in bars[:3]))
             or_low = float(stock.get("or_low") or min(b[3] for b in bars[:3]))
             opening_mult = min(float(stock.get("opening_mult") or 1.0), 1.0)
-            open_vol_ok = bool(stock.get("open_volume_breakout"))
 
             entered = False
             for idx in range(min_idx, len(bars) - 1):
@@ -625,14 +654,13 @@ def simulate_bot_on_bars(
                 hhmm, _, _, _, c, _ = bars[idx]
                 if hhmm < "09:15" or hhmm > "12:45":
                     continue
+                if style == "event_orb" and hhmm > "10:15":
+                    continue
                 pct_from_open = (c - open_px) / open_px * 100.0
                 bos_ok = idx >= 6
                 side, reason = match_bot_signal(style, stock, pct_from_open, counter_pct, c, or_high, or_low)
                 if not side:
                     skip_reasons[reason] += 1
-                    continue
-                if style == "bos" and not open_vol_ok:
-                    skip_reasons["bos_no_open_volume_breakout"] += 1
                     continue
 
                 verdict, size_mult, gate_reason = gate.decide(
@@ -652,7 +680,14 @@ def simulate_bot_on_bars(
 
                 reserved_notional += entry_exec_px * qty
                 exit_px = resolve_exit_price(
-                    side, entry_exec_px, bars[idx + 1 :], stop_pct, tp_pct, stop_slippage_ticks=stop_slippage_ticks
+                    side,
+                    entry_exec_px,
+                    bars[idx + 1 :],
+                    stop_pct,
+                    tp_pct,
+                    stop_slippage_ticks=stop_slippage_ticks,
+                    trail_trigger_pct=trail_trigger_pct,
+                    trail_lock_pct=trail_lock_pct,
                 )
                 pnl = _calc_trade_pnl(side, entry_exec_px, exit_px, qty)
                 cash += pnl
@@ -692,6 +727,8 @@ def simulate_bot_on_bars(
         "style": style,
         "stop_pct": stop_pct,
         "tp_pct": tp_pct,
+        "trail_trigger_pct": trail_trigger_pct,
+        "trail_lock_pct": trail_lock_pct,
         "stop_slippage_ticks": stop_slippage_ticks,
         "max_position_mult": 1.0,
         "days_tested": len(all_days),
@@ -796,7 +833,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（Bot-A 事件共振版）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -869,7 +906,7 @@ def main() -> None:
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -887,7 +924,7 @@ def main() -> None:
         },
     }
     save_json(OUT_PATH, report)
-    print(f"回測完成 (v2 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
+    print(f"回測完成 (v2 Bot-A 事件共振 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
 if __name__ == "__main__":
