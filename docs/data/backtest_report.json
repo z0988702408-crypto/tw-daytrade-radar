@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-25 17:41:36",
+  "generated_at": "2026-12-25 17:54:40",
   "cost_round_trip_pct": 0.435,
   "symbols_count": 40,
   "offset": 0,
-  "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v3",
+  "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2",
   "committee_gated": true,
   "committee_mode": "hybrid",
   "mtf_regime": {
     "counts": {
       "bear": 14,
-      "neutral": 6,
-      "bull": 2
+      "neutral": 4,
+      "bull": 4
     },
     "latest_day": {
       "day": "2026-12-24",
@@ -22,13 +22,13 @@
       "approved_count": 8,
       "audit": {
         "open_veto": 12,
-        "open_approve": 8
+        "open_reduce": 8
       }
     }
   },
   "leaderboard": [
     {
-      "bot_id": "Bot_A",
+      "bot_id": "bot_a",
       "label": "Bot-A 順勢結構",
       "style": "bos",
       "stop_pct": 2.0,
@@ -36,36 +36,34 @@
       "stop_slippage_ticks": 1,
       "max_position_mult": 1.0,
       "days_tested": 22,
-      "total_trades": 16,
-      "win_rate": 18.8,
-      "total_pnl": -11877.95,
-      "return_pct": -1.19,
-      "profit_factor": 0.2,
-      "max_drawdown_pct": 1.21,
+      "total_trades": 29,
+      "win_rate": 34.5,
+      "total_pnl": -12387.18,
+      "return_pct": -1.24,
+      "profit_factor": 0.23,
+      "max_drawdown_pct": 1.24,
       "side_breakdown": {
         "long": {
-          "trades": 3,
-          "win_rate": 0.0,
-          "pnl": -1682.66,
-          "pf": 0.0
+          "trades": 17,
+          "win_rate": 41.2,
+          "pnl": -8301.95,
+          "pf": 0.12
         },
         "short": {
-          "trades": 13,
-          "win_rate": 23.1,
-          "pnl": -10195.29,
-          "pf": 0.23
+          "trades": 12,
+          "win_rate": 25.0,
+          "pnl": -4085.23,
+          "pf": 0.39
         }
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 6289,
-        "bos_wait": 2673,
-        "long_blocked_v3_gate": 139,
-        "short_blocked_mtf_bull_v3": 73
+        "counter_trend_blocked": 5801,
+        "bos_wait": 2153
       }
     },
     {
-      "bot_id": "Bot_B",
+      "bot_id": "bot_b",
       "label": "Bot-B 斐波那契黃金區",
       "style": "fib",
       "stop_pct": 1.8,
@@ -73,36 +71,38 @@
       "stop_slippage_ticks": 1,
       "max_position_mult": 1.0,
       "days_tested": 22,
-      "total_trades": 17,
-      "win_rate": 41.2,
-      "total_pnl": -7698.37,
-      "return_pct": -0.77,
-      "profit_factor": 0.53,
-      "max_drawdown_pct": 1.05,
+      "total_trades": 30,
+      "win_rate": 40.0,
+      "total_pnl": -12179.61,
+      "return_pct": -1.22,
+      "profit_factor": 0.64,
+      "max_drawdown_pct": 1.48,
       "side_breakdown": {
         "long": {
-          "trades": 0,
-          "win_rate": 0.0,
-          "pnl": 0.0,
-          "pf": null
+          "trades": 13,
+          "win_rate": 23.1,
+          "pnl": -10823.31,
+          "pf": 0.27
         },
         "short": {
           "trades": 17,
-          "win_rate": 41.2,
-          "pnl": -7698.37,
-          "pf": 0.53
+          "win_rate": 52.9,
+          "pnl": -1356.3,
+          "pf": 0.93
         }
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 7026,
-        "open_range_too_wide": 1267,
-        "fib_long_frozen_or_mismatch": 1975,
-        "short_blocked_mtf_bull_v3": 6
+        "counter_trend_blocked": 5941,
+        "open_range_too_wide": 1170,
+        "fib_bias_mismatch": 884,
+        "bear_regime_fib_blocked": 174,
+        "short_weak_momentum": 12,
+        "long_missing_bos": 3
       }
     },
     {
-      "bot_id": "Bot_C",
+      "bot_id": "bot_c",
       "label": "Bot-C 防軋空保守組",
       "style": "guard",
       "stop_pct": 1.8,
@@ -110,31 +110,31 @@
       "stop_slippage_ticks": 1,
       "max_position_mult": 1.0,
       "days_tested": 22,
-      "total_trades": 6,
-      "win_rate": 33.3,
-      "total_pnl": -1992.78,
-      "return_pct": -0.2,
-      "profit_factor": 0.7,
-      "max_drawdown_pct": 0.43,
+      "total_trades": 11,
+      "win_rate": 36.4,
+      "total_pnl": -1862.91,
+      "return_pct": -0.19,
+      "profit_factor": 0.8,
+      "max_drawdown_pct": 0.5,
       "side_breakdown": {
         "long": {
-          "trades": 1,
-          "win_rate": 0.0,
-          "pnl": -171.41,
-          "pf": 0.0
+          "trades": 6,
+          "win_rate": 33.3,
+          "pnl": -67.0,
+          "pf": 0.98
         },
         "short": {
           "trades": 5,
           "win_rate": 40.0,
-          "pnl": -1821.37,
+          "pnl": -1795.91,
           "pf": 0.72
         }
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 5894,
-        "guard_wait": 3116,
-        "long_blocked_v3_gate": 43
+        "counter_trend_blocked": 4899,
+        "guard_wait": 2285,
+        "bear_regime_fib_blocked": 2
       }
     }
   ],
@@ -149,7 +149,7 @@
         "days_count": 22,
         "leaderboard": [
           {
-            "bot_id": "Bot_A",
+            "bot_id": "bot_a",
             "label": "Bot-A 順勢結構",
             "style": "bos",
             "stop_pct": 2.0,
@@ -157,36 +157,34 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 16,
-            "win_rate": 18.8,
-            "total_pnl": -11877.95,
-            "return_pct": -1.19,
-            "profit_factor": 0.2,
-            "max_drawdown_pct": 1.21,
+            "total_trades": 29,
+            "win_rate": 34.5,
+            "total_pnl": -12387.18,
+            "return_pct": -1.24,
+            "profit_factor": 0.23,
+            "max_drawdown_pct": 1.24,
             "side_breakdown": {
               "long": {
-                "trades": 3,
-                "win_rate": 0.0,
-                "pnl": -1682.66,
-                "pf": 0.0
+                "trades": 17,
+                "win_rate": 41.2,
+                "pnl": -8301.95,
+                "pf": 0.12
               },
               "short": {
-                "trades": 13,
-                "win_rate": 23.1,
-                "pnl": -10195.29,
-                "pf": 0.23
+                "trades": 12,
+                "win_rate": 25.0,
+                "pnl": -4085.23,
+                "pf": 0.39
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 6289,
-              "bos_wait": 2673,
-              "long_blocked_v3_gate": 139,
-              "short_blocked_mtf_bull_v3": 73
+              "counter_trend_blocked": 5801,
+              "bos_wait": 2153
             }
           },
           {
-            "bot_id": "Bot_B",
+            "bot_id": "bot_b",
             "label": "Bot-B 斐波那契黃金區",
             "style": "fib",
             "stop_pct": 1.8,
@@ -194,36 +192,38 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 17,
-            "win_rate": 41.2,
-            "total_pnl": -7698.37,
-            "return_pct": -0.77,
-            "profit_factor": 0.53,
-            "max_drawdown_pct": 1.05,
+            "total_trades": 30,
+            "win_rate": 40.0,
+            "total_pnl": -12179.61,
+            "return_pct": -1.22,
+            "profit_factor": 0.64,
+            "max_drawdown_pct": 1.48,
             "side_breakdown": {
               "long": {
-                "trades": 0,
-                "win_rate": 0.0,
-                "pnl": 0.0,
-                "pf": null
+                "trades": 13,
+                "win_rate": 23.1,
+                "pnl": -10823.31,
+                "pf": 0.27
               },
               "short": {
                 "trades": 17,
-                "win_rate": 41.2,
-                "pnl": -7698.37,
-                "pf": 0.53
+                "win_rate": 52.9,
+                "pnl": -1356.3,
+                "pf": 0.93
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 7026,
-              "open_range_too_wide": 1267,
-              "fib_long_frozen_or_mismatch": 1975,
-              "short_blocked_mtf_bull_v3": 6
+              "counter_trend_blocked": 5941,
+              "open_range_too_wide": 1170,
+              "fib_bias_mismatch": 884,
+              "bear_regime_fib_blocked": 174,
+              "short_weak_momentum": 12,
+              "long_missing_bos": 3
             }
           },
           {
-            "bot_id": "Bot_C",
+            "bot_id": "bot_c",
             "label": "Bot-C 防軋空保守組",
             "style": "guard",
             "stop_pct": 1.8,
@@ -231,31 +231,31 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 6,
-            "win_rate": 33.3,
-            "total_pnl": -1992.78,
-            "return_pct": -0.2,
-            "profit_factor": 0.7,
-            "max_drawdown_pct": 0.43,
+            "total_trades": 11,
+            "win_rate": 36.4,
+            "total_pnl": -1862.91,
+            "return_pct": -0.19,
+            "profit_factor": 0.8,
+            "max_drawdown_pct": 0.5,
             "side_breakdown": {
               "long": {
-                "trades": 1,
-                "win_rate": 0.0,
-                "pnl": -171.41,
-                "pf": 0.0
+                "trades": 6,
+                "win_rate": 33.3,
+                "pnl": -67.0,
+                "pf": 0.98
               },
               "short": {
                 "trades": 5,
                 "win_rate": 40.0,
-                "pnl": -1821.37,
+                "pnl": -1795.91,
                 "pf": 0.72
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 5894,
-              "guard_wait": 3116,
-              "long_blocked_v3_gate": 43
+              "counter_trend_blocked": 4899,
+              "guard_wait": 2285,
+              "bear_regime_fib_blocked": 2
             }
           }
         ],
@@ -265,28 +265,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
+                "bot_id": "bot_a",
+                "trades": 13,
+                "win_rate": 38.5,
+                "pf": 0.08,
+                "max_drawdown_pct": 0.59,
+                "total_pnl": -5672.61
+              },
+              {
+                "bot_id": "bot_b",
+                "trades": 14,
+                "win_rate": 28.6,
+                "pf": 0.47,
+                "max_drawdown_pct": 1.31,
+                "total_pnl": -8678.97
+              },
+              {
+                "bot_id": "bot_c",
                 "trades": 5,
-                "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.42,
-                "total_pnl": -4228.67
-              },
-              {
-                "bot_id": "Bot_B",
-                "trades": 4,
-                "win_rate": 50.0,
-                "pf": 0.66,
-                "max_drawdown_pct": 0.26,
-                "total_pnl": -879.52
-              },
-              {
-                "bot_id": "Bot_C",
-                "trades": 2,
-                "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.23,
-                "total_pnl": -2326.89
+                "win_rate": 20.0,
+                "pf": 0.11,
+                "max_drawdown_pct": 0.5,
+                "total_pnl": -4469.84
               }
             ]
           },
@@ -295,28 +295,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 9,
-                "win_rate": 11.1,
-                "pf": 0.17,
-                "max_drawdown_pct": 0.85,
-                "total_pnl": -8508.54
+                "bot_id": "bot_a",
+                "trades": 18,
+                "win_rate": 38.9,
+                "pf": 0.3,
+                "max_drawdown_pct": 0.81,
+                "total_pnl": -7179.96
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 10,
-                "win_rate": 40.0,
-                "pf": 0.76,
-                "max_drawdown_pct": 0.39,
-                "total_pnl": -2051.42
+                "bot_id": "bot_b",
+                "trades": 15,
+                "win_rate": 53.3,
+                "pf": 1.27,
+                "max_drawdown_pct": 0.91,
+                "total_pnl": 3785.77
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 5,
-                "win_rate": 40.0,
-                "pf": 0.72,
-                "max_drawdown_pct": 0.43,
-                "total_pnl": -1821.37
+                "bot_id": "bot_c",
+                "trades": 7,
+                "win_rate": 28.6,
+                "pf": 0.52,
+                "max_drawdown_pct": 0.47,
+                "total_pnl": -4300.12
               }
             ]
           },
@@ -325,28 +325,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 11,
-                "win_rate": 27.3,
-                "pf": 0.28,
-                "max_drawdown_pct": 0.8,
-                "total_pnl": -7687.66
+                "bot_id": "bot_a",
+                "trades": 16,
+                "win_rate": 31.2,
+                "pf": 0.33,
+                "max_drawdown_pct": 0.67,
+                "total_pnl": -6732.67
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 13,
-                "win_rate": 38.5,
-                "pf": 0.5,
-                "max_drawdown_pct": 1.05,
-                "total_pnl": -6827.3
-              },
-              {
-                "bot_id": "Bot_C",
-                "trades": 4,
+                "bot_id": "bot_b",
+                "trades": 16,
                 "win_rate": 50.0,
-                "pf": 1.08,
+                "pf": 0.81,
+                "max_drawdown_pct": 1.48,
+                "total_pnl": -3499.68
+              },
+              {
+                "bot_id": "bot_c",
+                "trades": 6,
+                "win_rate": 50.0,
+                "pf": 1.6,
                 "max_drawdown_pct": 0.43,
-                "total_pnl": 353.05
+                "total_pnl": 2592.93
               }
             ]
           },
@@ -355,36 +355,36 @@
             "days_count": 7,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 3,
-                "win_rate": 66.7,
-                "pf": 1.25,
-                "max_drawdown_pct": 0.11,
-                "total_pnl": 262.52
+                "bot_id": "bot_a",
+                "trades": 6,
+                "win_rate": 33.3,
+                "pf": 0.14,
+                "max_drawdown_pct": 0.39,
+                "total_pnl": -3722.84
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 5,
-                "win_rate": 40.0,
-                "pf": 0.19,
-                "max_drawdown_pct": 0.66,
-                "total_pnl": -5340.09
+                "bot_id": "bot_b",
+                "trades": 8,
+                "win_rate": 25.0,
+                "pf": 0.06,
+                "max_drawdown_pct": 1.26,
+                "total_pnl": -11926.08
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 0,
-                "win_rate": 0.0,
-                "pf": null,
+                "bot_id": "bot_c",
+                "trades": 2,
+                "win_rate": 50.0,
+                "pf": 69.9,
                 "max_drawdown_pct": 0.0,
-                "total_pnl": 0.0
+                "total_pnl": 2252.21
               }
             ]
           }
         ],
         "mtf_regime_counts": {
           "bear": 14,
-          "neutral": 6,
-          "bull": 2
+          "neutral": 4,
+          "bull": 4
         },
         "opening_pool_days": [
           {
@@ -408,8 +408,9 @@
             "reviewed_count": 20,
             "approved_count": 7,
             "audit": {
-              "open_approve": 7,
-              "open_veto": 13
+              "open_reduce": 6,
+              "open_veto": 13,
+              "open_approve": 1
             }
           },
           {
@@ -421,21 +422,21 @@
             "reviewed_count": 20,
             "approved_count": 19,
             "audit": {
-              "open_approve": 19,
+              "open_reduce": 19,
               "open_veto": 1
             }
           },
           {
             "day": "2026-11-30",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 38,
             "reviewed_count": 20,
             "approved_count": 13,
             "audit": {
               "open_veto": 7,
-              "open_approve": 13
+              "open_reduce": 13
             }
           },
           {
@@ -453,13 +454,13 @@
           {
             "day": "2026-12-02",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 40,
             "reviewed_count": 20,
             "approved_count": 18,
             "audit": {
-              "open_approve": 18,
+              "open_reduce": 18,
               "open_veto": 2
             }
           },
@@ -472,15 +473,16 @@
             "reviewed_count": 20,
             "approved_count": 17,
             "audit": {
-              "open_approve": 17,
-              "open_veto": 3
+              "open_reduce": 16,
+              "open_veto": 3,
+              "open_approve": 1
             }
           },
           {
             "day": "2026-12-04",
-            "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "regime": "bull",
+            "long_quota": 0.7,
+            "short_quota": 0.3,
             "scored_count": 39,
             "reviewed_count": 20,
             "approved_count": 19,
@@ -492,13 +494,13 @@
           {
             "day": "2026-12-07",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 40,
             "reviewed_count": 20,
             "approved_count": 19,
             "audit": {
-              "open_approve": 19,
+              "open_reduce": 19,
               "open_veto": 1
             }
           },
@@ -511,7 +513,8 @@
             "reviewed_count": 20,
             "approved_count": 14,
             "audit": {
-              "open_approve": 14,
+              "open_approve": 3,
+              "open_reduce": 11,
               "open_veto": 6
             }
           },
@@ -522,10 +525,11 @@
             "short_quota": 0.9,
             "scored_count": 40,
             "reviewed_count": 20,
-            "approved_count": 13,
+            "approved_count": 14,
             "audit": {
-              "open_veto": 7,
-              "open_approve": 13
+              "open_reduce": 10,
+              "open_veto": 6,
+              "open_approve": 4
             }
           },
           {
@@ -535,10 +539,10 @@
             "short_quota": 0.9,
             "scored_count": 39,
             "reviewed_count": 20,
-            "approved_count": 8,
+            "approved_count": 6,
             "audit": {
-              "open_approve": 8,
-              "open_veto": 12
+              "open_reduce": 6,
+              "open_veto": 14
             }
           },
           {
@@ -548,10 +552,11 @@
             "short_quota": 0.9,
             "scored_count": 34,
             "reviewed_count": 20,
-            "approved_count": 17,
+            "approved_count": 18,
             "audit": {
-              "open_approve": 17,
-              "open_veto": 3
+              "open_reduce": 10,
+              "open_approve": 8,
+              "open_veto": 2
             }
           },
           {
@@ -561,10 +566,11 @@
             "short_quota": 0.9,
             "scored_count": 40,
             "reviewed_count": 20,
-            "approved_count": 7,
+            "approved_count": 8,
             "audit": {
-              "open_veto": 13,
-              "open_approve": 7
+              "open_veto": 12,
+              "open_approve": 2,
+              "open_reduce": 6
             }
           },
           {
@@ -576,7 +582,8 @@
             "reviewed_count": 20,
             "approved_count": 18,
             "audit": {
-              "open_approve": 18,
+              "open_reduce": 9,
+              "open_approve": 9,
               "open_veto": 2
             }
           },
@@ -587,10 +594,11 @@
             "short_quota": 0.9,
             "scored_count": 40,
             "reviewed_count": 20,
-            "approved_count": 14,
+            "approved_count": 15,
             "audit": {
-              "open_approve": 14,
-              "open_veto": 6
+              "open_approve": 12,
+              "open_reduce": 3,
+              "open_veto": 5
             }
           },
           {
@@ -602,21 +610,22 @@
             "reviewed_count": 20,
             "approved_count": 10,
             "audit": {
-              "open_approve": 10,
-              "open_veto": 10
+              "open_reduce": 9,
+              "open_veto": 10,
+              "open_approve": 1
             }
           },
           {
             "day": "2026-12-18",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 40,
             "reviewed_count": 20,
-            "approved_count": 16,
+            "approved_count": 15,
             "audit": {
-              "open_approve": 16,
-              "open_veto": 4
+              "open_reduce": 15,
+              "open_veto": 5
             }
           },
           {
@@ -634,15 +643,15 @@
           },
           {
             "day": "2026-12-22",
-            "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "regime": "bull",
+            "long_quota": 0.7,
+            "short_quota": 0.3,
             "scored_count": 40,
             "reviewed_count": 20,
-            "approved_count": 13,
+            "approved_count": 14,
             "audit": {
-              "open_approve": 13,
-              "open_veto": 7
+              "open_approve": 14,
+              "open_veto": 6
             }
           },
           {
@@ -652,10 +661,11 @@
             "short_quota": 0.9,
             "scored_count": 39,
             "reviewed_count": 20,
-            "approved_count": 11,
+            "approved_count": 12,
             "audit": {
-              "open_approve": 11,
-              "open_veto": 9
+              "open_reduce": 8,
+              "open_approve": 4,
+              "open_veto": 8
             }
           },
           {
@@ -668,16 +678,15 @@
             "approved_count": 8,
             "audit": {
               "open_veto": 12,
-              "open_approve": 8
+              "open_reduce": 8
             }
           }
         ],
         "committee_stats": {
-          "rule_only": 440,
-          "verdict_VETO": 145,
-          "verdict_APPROVE": 391,
-          "cache_hits": 110,
-          "verdict_REDUCE": 14
+          "verdict_VETO": 663,
+          "verdict_REDUCE": 248,
+          "verdict_APPROVE": 246,
+          "cache_hits": 616
         }
       },
       "first_half": {
@@ -686,7 +695,7 @@
         "days_count": 22,
         "leaderboard": [
           {
-            "bot_id": "Bot_A",
+            "bot_id": "bot_a",
             "label": "Bot-A 順勢結構",
             "style": "bos",
             "stop_pct": 2.0,
@@ -694,37 +703,35 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 15,
-            "win_rate": 40.0,
-            "total_pnl": -2756.18,
-            "return_pct": -0.28,
-            "profit_factor": 0.69,
-            "max_drawdown_pct": 0.61,
+            "total_trades": 30,
+            "win_rate": 53.3,
+            "total_pnl": 2261.91,
+            "return_pct": 0.23,
+            "profit_factor": 1.26,
+            "max_drawdown_pct": 0.37,
             "side_breakdown": {
               "long": {
-                "trades": 2,
+                "trades": 16,
                 "win_rate": 50.0,
-                "pnl": -799.56,
-                "pf": 0.33
+                "pnl": -1923.58,
+                "pf": 0.43
               },
               "short": {
-                "trades": 13,
-                "win_rate": 38.5,
-                "pnl": -1956.62,
-                "pf": 0.75
+                "trades": 14,
+                "win_rate": 57.1,
+                "pnl": 4185.49,
+                "pf": 1.8
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 5058,
-              "bos_wait": 3014,
-              "long_blocked_v3_gate": 332,
-              "short_blocked_mtf_bull_v3": 39,
-              "bos_no_open_volume_breakout": 249
+              "counter_trend_blocked": 4053,
+              "bos_wait": 1920,
+              "bos_no_open_volume_breakout": 69
             }
           },
           {
-            "bot_id": "Bot_B",
+            "bot_id": "bot_b",
             "label": "Bot-B 斐波那契黃金區",
             "style": "fib",
             "stop_pct": 1.8,
@@ -732,36 +739,38 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 18,
-            "win_rate": 33.3,
-            "total_pnl": -13030.7,
-            "return_pct": -1.3,
-            "profit_factor": 0.39,
-            "max_drawdown_pct": 1.64,
+            "total_trades": 28,
+            "win_rate": 50.0,
+            "total_pnl": 1407.87,
+            "return_pct": 0.14,
+            "profit_factor": 1.06,
+            "max_drawdown_pct": 1.36,
             "side_breakdown": {
               "long": {
-                "trades": 0,
-                "win_rate": 0.0,
-                "pnl": 0.0,
-                "pf": null
+                "trades": 7,
+                "win_rate": 57.1,
+                "pnl": 4260.54,
+                "pf": 3.33
               },
               "short": {
-                "trades": 18,
-                "win_rate": 33.3,
-                "pnl": -13030.7,
-                "pf": 0.39
+                "trades": 21,
+                "win_rate": 47.6,
+                "pnl": -2852.67,
+                "pf": 0.86
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 5231,
-              "open_range_too_wide": 791,
-              "fib_long_frozen_or_mismatch": 3044,
-              "short_blocked_mtf_bull_v3": 25
+              "counter_trend_blocked": 4201,
+              "open_range_too_wide": 732,
+              "fib_bias_mismatch": 1080,
+              "bear_regime_fib_blocked": 146,
+              "long_missing_bos": 2,
+              "short_weak_momentum": 16
             }
           },
           {
-            "bot_id": "Bot_C",
+            "bot_id": "bot_c",
             "label": "Bot-C 防軋空保守組",
             "style": "guard",
             "stop_pct": 1.8,
@@ -769,32 +778,31 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 7,
-            "win_rate": 28.6,
-            "total_pnl": -6185.36,
-            "return_pct": -0.62,
-            "profit_factor": 0.33,
-            "max_drawdown_pct": 0.65,
+            "total_trades": 11,
+            "win_rate": 45.5,
+            "total_pnl": -4016.11,
+            "return_pct": -0.4,
+            "profit_factor": 0.57,
+            "max_drawdown_pct": 0.64,
             "side_breakdown": {
               "long": {
-                "trades": 1,
-                "win_rate": 0.0,
-                "pnl": -890.74,
-                "pf": 0.0
+                "trades": 5,
+                "win_rate": 60.0,
+                "pnl": 393.67,
+                "pf": 1.3
               },
               "short": {
                 "trades": 6,
                 "win_rate": 33.3,
-                "pnl": -5294.62,
-                "pf": 0.36
+                "pnl": -4409.78,
+                "pf": 0.45
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 4861,
-              "guard_wait": 3165,
-              "long_blocked_v3_gate": 117,
-              "committee_veto": 2
+              "counter_trend_blocked": 4334,
+              "guard_wait": 2297,
+              "bear_regime_fib_blocked": 37
             }
           }
         ],
@@ -804,28 +812,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 4,
-                "win_rate": 50.0,
-                "pf": 2.69,
-                "max_drawdown_pct": 0.12,
-                "total_pnl": 2358.49
+                "bot_id": "bot_a",
+                "trades": 13,
+                "win_rate": 53.8,
+                "pf": 0.92,
+                "max_drawdown_pct": 0.16,
+                "total_pnl": -189.97
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 5,
-                "win_rate": 20.0,
-                "pf": 0.25,
-                "max_drawdown_pct": 0.56,
-                "total_pnl": -4215.79
-              },
-              {
-                "bot_id": "Bot_C",
-                "trades": 2,
-                "win_rate": 0.0,
-                "pf": 0.0,
+                "bot_id": "bot_b",
+                "trades": 11,
+                "win_rate": 45.5,
+                "pf": 1.61,
                 "max_drawdown_pct": 0.27,
-                "total_pnl": -2721.68
+                "total_pnl": 2834.85
+              },
+              {
+                "bot_id": "bot_c",
+                "trades": 4,
+                "win_rate": 25.0,
+                "pf": 0.2,
+                "max_drawdown_pct": 0.29,
+                "total_pnl": -2302.02
               }
             ]
           },
@@ -834,28 +842,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 8,
-                "win_rate": 12.5,
-                "pf": 0.26,
-                "max_drawdown_pct": 0.52,
-                "total_pnl": -4955.6
+                "bot_id": "bot_a",
+                "trades": 16,
+                "win_rate": 50.0,
+                "pf": 1.52,
+                "max_drawdown_pct": 0.37,
+                "total_pnl": 3115.36
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 9,
-                "win_rate": 33.3,
-                "pf": 0.4,
-                "max_drawdown_pct": 0.79,
-                "total_pnl": -5540.68
+                "bot_id": "bot_b",
+                "trades": 15,
+                "win_rate": 60.0,
+                "pf": 1.47,
+                "max_drawdown_pct": 0.51,
+                "total_pnl": 5016.79
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 5,
-                "win_rate": 40.0,
-                "pf": 0.49,
+                "bot_id": "bot_c",
+                "trades": 6,
+                "win_rate": 50.0,
+                "pf": 0.72,
                 "max_drawdown_pct": 0.43,
-                "total_pnl": -3112.61
+                "total_pnl": -1639.94
               }
             ]
           },
@@ -864,28 +872,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 11,
-                "win_rate": 36.4,
-                "pf": 0.32,
-                "max_drawdown_pct": 0.55,
-                "total_pnl": -5115.5
+                "bot_id": "bot_a",
+                "trades": 16,
+                "win_rate": 50.0,
+                "pf": 1.38,
+                "max_drawdown_pct": 0.37,
+                "total_pnl": 2300.31
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 13,
-                "win_rate": 38.5,
-                "pf": 0.44,
-                "max_drawdown_pct": 1.47,
-                "total_pnl": -9006.15
+                "bot_id": "bot_b",
+                "trades": 17,
+                "win_rate": 52.9,
+                "pf": 0.92,
+                "max_drawdown_pct": 1.37,
+                "total_pnl": -1443.77
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 5,
-                "win_rate": 40.0,
-                "pf": 0.46,
-                "max_drawdown_pct": 0.65,
-                "total_pnl": -3464.13
+                "bot_id": "bot_c",
+                "trades": 7,
+                "win_rate": 57.1,
+                "pf": 0.73,
+                "max_drawdown_pct": 0.64,
+                "total_pnl": -1715.94
               }
             ]
           },
@@ -894,28 +902,28 @@
             "days_count": 7,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 4,
-                "win_rate": 75.0,
-                "pf": 0.63,
-                "max_drawdown_pct": 0.1,
-                "total_pnl": -372.49
+                "bot_id": "bot_a",
+                "trades": 8,
+                "win_rate": 62.5,
+                "pf": 0.58,
+                "max_drawdown_pct": 0.07,
+                "total_pnl": -397.83
               },
               {
-                "bot_id": "Bot_B",
+                "bot_id": "bot_b",
                 "trades": 7,
                 "win_rate": 42.9,
-                "pf": 0.58,
-                "max_drawdown_pct": 0.68,
-                "total_pnl": -3375.37
+                "pf": 0.33,
+                "max_drawdown_pct": 0.87,
+                "total_pnl": -5813.45
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 1,
-                "win_rate": 0.0,
-                "pf": 0.0,
+                "bot_id": "bot_c",
+                "trades": 3,
+                "win_rate": 66.7,
+                "pf": 0.52,
                 "max_drawdown_pct": 0.22,
-                "total_pnl": -2200.21
+                "total_pnl": -1053.2
               }
             ]
           }
@@ -945,10 +953,10 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 7,
+            "approved_count": 6,
             "audit": {
-              "open_approve": 7,
-              "open_veto": 12
+              "open_reduce": 6,
+              "open_veto": 13
             }
           },
           {
@@ -958,40 +966,27 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 14,
+            "approved_count": 9,
             "audit": {
-              "open_approve": 14,
-              "open_veto": 5
+              "open_reduce": 9,
+              "open_veto": 10
             }
           },
           {
             "day": "2026-11-30",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 13,
+            "approved_count": 12,
             "audit": {
-              "open_approve": 13,
-              "open_veto": 6
+              "open_reduce": 12,
+              "open_veto": 7
             }
           },
           {
             "day": "2026-12-01",
-            "regime": "bull",
-            "long_quota": 0.7,
-            "short_quota": 0.3,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 18,
-            "audit": {
-              "open_approve": 18,
-              "open_veto": 2
-            }
-          },
-          {
-            "day": "2026-12-02",
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
@@ -1004,10 +999,10 @@
             }
           },
           {
-            "day": "2026-12-03",
-            "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "day": "2026-12-02",
+            "regime": "bull",
+            "long_quota": 0.7,
+            "short_quota": 0.3,
             "scored_count": 20,
             "reviewed_count": 20,
             "approved_count": 14,
@@ -1017,28 +1012,41 @@
             }
           },
           {
+            "day": "2026-12-03",
+            "regime": "neutral",
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "scored_count": 20,
+            "reviewed_count": 20,
+            "approved_count": 14,
+            "audit": {
+              "open_reduce": 14,
+              "open_veto": 6
+            }
+          },
+          {
             "day": "2026-12-04",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 16,
+            "approved_count": 14,
             "audit": {
-              "open_approve": 16,
-              "open_veto": 3
+              "open_reduce": 14,
+              "open_veto": 5
             }
           },
           {
             "day": "2026-12-07",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 20,
             "reviewed_count": 20,
             "approved_count": 17,
             "audit": {
-              "open_approve": 17,
+              "open_reduce": 17,
               "open_veto": 3
             }
           },
@@ -1049,10 +1057,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 12,
+            "approved_count": 15,
             "audit": {
-              "open_approve": 12,
-              "open_veto": 8
+              "open_approve": 3,
+              "open_reduce": 12,
+              "open_veto": 5
             }
           },
           {
@@ -1062,10 +1071,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 14,
+            "approved_count": 11,
             "audit": {
-              "open_veto": 6,
-              "open_approve": 14
+              "open_reduce": 5,
+              "open_veto": 9,
+              "open_approve": 6
             }
           },
           {
@@ -1075,10 +1085,10 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 6,
+            "approved_count": 8,
             "audit": {
-              "open_approve": 6,
-              "open_veto": 13
+              "open_reduce": 8,
+              "open_veto": 11
             }
           },
           {
@@ -1088,10 +1098,11 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 16,
+            "approved_count": 13,
             "audit": {
-              "open_approve": 16,
-              "open_veto": 3
+              "open_reduce": 7,
+              "open_approve": 6,
+              "open_veto": 6
             }
           },
           {
@@ -1101,10 +1112,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 5,
+            "approved_count": 6,
             "audit": {
-              "open_approve": 5,
-              "open_veto": 15
+              "open_approve": 4,
+              "open_veto": 14,
+              "open_reduce": 2
             }
           },
           {
@@ -1114,10 +1126,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 16,
+            "approved_count": 15,
             "audit": {
-              "open_approve": 16,
-              "open_veto": 4
+              "open_reduce": 4,
+              "open_approve": 11,
+              "open_veto": 5
             }
           },
           {
@@ -1127,10 +1140,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 16,
+            "approved_count": 17,
             "audit": {
-              "open_approve": 16,
-              "open_veto": 4
+              "open_approve": 12,
+              "open_veto": 3,
+              "open_reduce": 5
             }
           },
           {
@@ -1140,22 +1154,23 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 11,
+            "approved_count": 6,
             "audit": {
-              "open_veto": 9,
-              "open_approve": 11
+              "open_veto": 14,
+              "open_approve": 1,
+              "open_reduce": 5
             }
           },
           {
             "day": "2026-12-18",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 20,
             "reviewed_count": 20,
             "approved_count": 16,
             "audit": {
-              "open_approve": 16,
+              "open_reduce": 16,
               "open_veto": 4
             }
           },
@@ -1166,22 +1181,22 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 14,
+            "approved_count": 7,
             "audit": {
-              "open_approve": 14,
-              "open_veto": 6
+              "open_reduce": 7,
+              "open_veto": 13
             }
           },
           {
             "day": "2026-12-22",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 20,
             "reviewed_count": 20,
             "approved_count": 14,
             "audit": {
-              "open_approve": 14,
+              "open_reduce": 14,
               "open_veto": 6
             }
           },
@@ -1192,10 +1207,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 10,
+            "approved_count": 9,
             "audit": {
-              "open_approve": 10,
-              "open_veto": 10
+              "open_reduce": 7,
+              "open_approve": 2,
+              "open_veto": 11
             }
           },
           {
@@ -1205,19 +1221,18 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 9,
+            "approved_count": 6,
             "audit": {
-              "open_veto": 11,
-              "open_approve": 9
+              "open_veto": 14,
+              "open_reduce": 6
             }
           }
         ],
         "committee_stats": {
-          "rule_only": 403,
-          "verdict_VETO": 166,
-          "verdict_APPROVE": 368,
-          "cache_hits": 151,
-          "verdict_REDUCE": 20
+          "verdict_VETO": 724,
+          "verdict_REDUCE": 266,
+          "cache_hits": 656,
+          "verdict_APPROVE": 171
         }
       },
       "second_half": {
@@ -1226,7 +1241,7 @@
         "days_count": 22,
         "leaderboard": [
           {
-            "bot_id": "Bot_A",
+            "bot_id": "bot_a",
             "label": "Bot-A 順勢結構",
             "style": "bos",
             "stop_pct": 2.0,
@@ -1234,37 +1249,35 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 19,
-            "win_rate": 21.1,
-            "total_pnl": -23408.85,
-            "return_pct": -2.34,
+            "total_trades": 31,
+            "win_rate": 29.0,
+            "total_pnl": -15484.23,
+            "return_pct": -1.55,
             "profit_factor": 0.19,
-            "max_drawdown_pct": 2.58,
+            "max_drawdown_pct": 1.59,
             "side_breakdown": {
               "long": {
-                "trades": 8,
-                "win_rate": 12.5,
-                "pnl": -11925.86,
-                "pf": 0.12
+                "trades": 19,
+                "win_rate": 31.6,
+                "pnl": -12981.69,
+                "pf": 0.15
               },
               "short": {
-                "trades": 11,
-                "win_rate": 27.3,
-                "pnl": -11482.99,
-                "pf": 0.26
+                "trades": 12,
+                "win_rate": 25.0,
+                "pnl": -2502.54,
+                "pf": 0.35
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 5061,
-              "bos_wait": 2654,
-              "long_blocked_v3_gate": 187,
-              "bos_no_open_volume_breakout": 152,
-              "short_blocked_mtf_bull_v3": 70
+              "counter_trend_blocked": 3913,
+              "bos_wait": 1783,
+              "bos_no_open_volume_breakout": 20
             }
           },
           {
-            "bot_id": "Bot_B",
+            "bot_id": "bot_b",
             "label": "Bot-B 斐波那契黃金區",
             "style": "fib",
             "stop_pct": 1.8,
@@ -1272,36 +1285,38 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 15,
-            "win_rate": 46.7,
-            "total_pnl": 5919.25,
-            "return_pct": 0.59,
-            "profit_factor": 1.63,
-            "max_drawdown_pct": 0.79,
+            "total_trades": 28,
+            "win_rate": 46.4,
+            "total_pnl": -4055.41,
+            "return_pct": -0.41,
+            "profit_factor": 0.83,
+            "max_drawdown_pct": 1.3,
             "side_breakdown": {
               "long": {
-                "trades": 0,
-                "win_rate": 0.0,
-                "pnl": 0.0,
-                "pf": null
+                "trades": 10,
+                "win_rate": 30.0,
+                "pnl": -10220.32,
+                "pf": 0.27
               },
               "short": {
-                "trades": 15,
-                "win_rate": 46.7,
-                "pnl": 5919.25,
-                "pf": 1.63
+                "trades": 18,
+                "win_rate": 55.6,
+                "pnl": 6164.91,
+                "pf": 1.62
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 6338,
-              "open_range_too_wide": 1261,
-              "fib_long_frozen_or_mismatch": 3153,
-              "short_blocked_mtf_bull_v3": 28
+              "counter_trend_blocked": 4648,
+              "open_range_too_wide": 1161,
+              "fib_bias_mismatch": 1278,
+              "bear_regime_fib_blocked": 244,
+              "long_missing_bos": 4,
+              "short_weak_momentum": 8
             }
           },
           {
-            "bot_id": "Bot_C",
+            "bot_id": "bot_c",
             "label": "Bot-C 防軋空保守組",
             "style": "guard",
             "stop_pct": 1.8,
@@ -1309,31 +1324,31 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 22,
-            "total_trades": 7,
-            "win_rate": 28.6,
-            "total_pnl": -5087.7,
-            "return_pct": -0.51,
-            "profit_factor": 0.41,
-            "max_drawdown_pct": 0.51,
+            "total_trades": 10,
+            "win_rate": 30.0,
+            "total_pnl": -5226.33,
+            "return_pct": -0.52,
+            "profit_factor": 0.52,
+            "max_drawdown_pct": 0.75,
             "side_breakdown": {
               "long": {
-                "trades": 4,
-                "win_rate": 25.0,
-                "pnl": -3103.51,
-                "pf": 0.28
+                "trades": 6,
+                "win_rate": 16.7,
+                "pnl": -5506.66,
+                "pf": 0.18
               },
               "short": {
-                "trades": 3,
-                "win_rate": 33.3,
-                "pnl": -1984.19,
-                "pf": 0.54
+                "trades": 4,
+                "win_rate": 50.0,
+                "pnl": 280.33,
+                "pf": 1.07
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 4527,
-              "guard_wait": 3405,
-              "long_blocked_v3_gate": 128
+              "counter_trend_blocked": 4169,
+              "guard_wait": 2503,
+              "bear_regime_fib_blocked": 44
             }
           }
         ],
@@ -1343,28 +1358,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 11,
-                "win_rate": 9.1,
-                "pf": 0.1,
-                "max_drawdown_pct": 1.53,
-                "total_pnl": -15279.04
-              },
-              {
-                "bot_id": "Bot_B",
-                "trades": 3,
-                "win_rate": 66.7,
-                "pf": 1.17,
-                "max_drawdown_pct": 0.12,
-                "total_pnl": 196.82
-              },
-              {
-                "bot_id": "Bot_C",
-                "trades": 4,
+                "bot_id": "bot_a",
+                "trades": 16,
                 "win_rate": 25.0,
-                "pf": 0.28,
-                "max_drawdown_pct": 0.31,
-                "total_pnl": -3103.51
+                "pf": 0.12,
+                "max_drawdown_pct": 1.33,
+                "total_pnl": -13073.96
+              },
+              {
+                "bot_id": "bot_b",
+                "trades": 14,
+                "win_rate": 35.7,
+                "pf": 0.49,
+                "max_drawdown_pct": 1.3,
+                "total_pnl": -8670.58
+              },
+              {
+                "bot_id": "bot_c",
+                "trades": 5,
+                "win_rate": 20.0,
+                "pf": 0.18,
+                "max_drawdown_pct": 0.55,
+                "total_pnl": -5474.47
               }
             ]
           },
@@ -1373,28 +1388,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 12,
-                "win_rate": 16.7,
-                "pf": 0.15,
-                "max_drawdown_pct": 2.09,
-                "total_pnl": -19160.48
+                "bot_id": "bot_a",
+                "trades": 18,
+                "win_rate": 27.8,
+                "pf": 0.18,
+                "max_drawdown_pct": 1.41,
+                "total_pnl": -13192.61
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 7,
-                "win_rate": 42.9,
-                "pf": 3.19,
-                "max_drawdown_pct": 0.14,
-                "total_pnl": 3798.75
+                "bot_id": "bot_b",
+                "trades": 17,
+                "win_rate": 58.8,
+                "pf": 1.48,
+                "max_drawdown_pct": 0.64,
+                "total_pnl": 5158.14
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 5,
-                "win_rate": 40.0,
-                "pf": 0.56,
-                "max_drawdown_pct": 0.29,
-                "total_pnl": -2803.62
+                "bot_id": "bot_c",
+                "trades": 6,
+                "win_rate": 33.3,
+                "pf": 0.41,
+                "max_drawdown_pct": 0.51,
+                "total_pnl": -4956.62
               }
             ]
           },
@@ -1403,28 +1418,28 @@
             "days_count": 10,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 7,
+                "bot_id": "bot_a",
+                "trades": 14,
                 "win_rate": 28.6,
-                "pf": 0.21,
-                "max_drawdown_pct": 1.06,
-                "total_pnl": -9754.76
+                "pf": 0.33,
+                "max_drawdown_pct": 0.29,
+                "total_pnl": -2915.73
               },
               {
-                "bot_id": "Bot_B",
-                "trades": 12,
-                "win_rate": 41.7,
-                "pf": 1.69,
-                "max_drawdown_pct": 0.79,
-                "total_pnl": 5722.43
+                "bot_id": "bot_b",
+                "trades": 13,
+                "win_rate": 61.5,
+                "pf": 1.85,
+                "max_drawdown_pct": 0.61,
+                "total_pnl": 5391.11
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 3,
-                "win_rate": 33.3,
-                "pf": 0.54,
+                "bot_id": "bot_c",
+                "trades": 5,
+                "win_rate": 40.0,
+                "pf": 1.05,
                 "max_drawdown_pct": 0.43,
-                "total_pnl": -1990.62
+                "total_pnl": 235.13
               }
             ]
           },
@@ -1433,28 +1448,28 @@
             "days_count": 7,
             "bots": [
               {
-                "bot_id": "Bot_A",
-                "trades": 3,
-                "win_rate": 66.7,
-                "pf": 0.78,
-                "max_drawdown_pct": 0.31,
-                "total_pnl": -662.85
-              },
-              {
-                "bot_id": "Bot_B",
+                "bot_id": "bot_a",
                 "trades": 6,
                 "win_rate": 50.0,
-                "pf": 1.38,
-                "max_drawdown_pct": 0.65,
-                "total_pnl": 2440.55
+                "pf": 0.51,
+                "max_drawdown_pct": 0.16,
+                "total_pnl": -783.65
               },
               {
-                "bot_id": "Bot_C",
-                "trades": 1,
-                "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.21,
-                "total_pnl": -2122.34
+                "bot_id": "bot_b",
+                "trades": 6,
+                "win_rate": 33.3,
+                "pf": 0.62,
+                "max_drawdown_pct": 0.57,
+                "total_pnl": -2482.4
+              },
+              {
+                "bot_id": "bot_c",
+                "trades": 3,
+                "win_rate": 33.3,
+                "pf": 1.05,
+                "max_drawdown_pct": 0.22,
+                "total_pnl": 105.4
               }
             ]
           }
@@ -1487,7 +1502,8 @@
             "approved_count": 11,
             "audit": {
               "open_veto": 8,
-              "open_approve": 11
+              "open_reduce": 10,
+              "open_approve": 1
             }
           },
           {
@@ -1497,10 +1513,10 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 18,
+            "approved_count": 11,
             "audit": {
-              "open_approve": 18,
-              "open_veto": 2
+              "open_reduce": 11,
+              "open_veto": 9
             }
           },
           {
@@ -1510,10 +1526,10 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 14,
+            "approved_count": 10,
             "audit": {
-              "open_veto": 5,
-              "open_approve": 14
+              "open_veto": 9,
+              "open_reduce": 10
             }
           },
           {
@@ -1523,9 +1539,10 @@
             "short_quota": 0.3,
             "scored_count": 16,
             "reviewed_count": 16,
-            "approved_count": 16,
+            "approved_count": 13,
             "audit": {
-              "open_approve": 16
+              "open_approve": 13,
+              "open_veto": 3
             }
           },
           {
@@ -1535,9 +1552,10 @@
             "short_quota": 0.3,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 20,
+            "approved_count": 19,
             "audit": {
-              "open_approve": 20
+              "open_approve": 19,
+              "open_veto": 1
             }
           },
           {
@@ -1547,9 +1565,10 @@
             "short_quota": 0.3,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 20,
+            "approved_count": 18,
             "audit": {
-              "open_approve": 20
+              "open_approve": 18,
+              "open_veto": 2
             }
           },
           {
@@ -1584,10 +1603,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 15,
+            "approved_count": 14,
             "audit": {
-              "open_approve": 15,
-              "open_veto": 5
+              "open_approve": 1,
+              "open_reduce": 13,
+              "open_veto": 6
             }
           },
           {
@@ -1597,10 +1617,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 13,
+            "approved_count": 11,
             "audit": {
-              "open_veto": 7,
-              "open_approve": 13
+              "open_reduce": 10,
+              "open_veto": 9,
+              "open_approve": 1
             }
           },
           {
@@ -1612,8 +1633,8 @@
             "reviewed_count": 20,
             "approved_count": 11,
             "audit": {
-              "open_approve": 11,
-              "open_veto": 9
+              "open_veto": 9,
+              "open_reduce": 11
             }
           },
           {
@@ -1623,10 +1644,11 @@
             "short_quota": 0.9,
             "scored_count": 15,
             "reviewed_count": 15,
-            "approved_count": 14,
+            "approved_count": 11,
             "audit": {
-              "open_approve": 14,
-              "open_veto": 1
+              "open_approve": 5,
+              "open_reduce": 6,
+              "open_veto": 4
             }
           },
           {
@@ -1639,7 +1661,7 @@
             "approved_count": 10,
             "audit": {
               "open_veto": 10,
-              "open_approve": 10
+              "open_reduce": 10
             }
           },
           {
@@ -1651,7 +1673,8 @@
             "reviewed_count": 20,
             "approved_count": 18,
             "audit": {
-              "open_approve": 18,
+              "open_reduce": 9,
+              "open_approve": 9,
               "open_veto": 2
             }
           },
@@ -1662,10 +1685,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 15,
+            "approved_count": 16,
             "audit": {
-              "open_approve": 15,
-              "open_veto": 5
+              "open_approve": 9,
+              "open_reduce": 7,
+              "open_veto": 4
             }
           },
           {
@@ -1675,23 +1699,23 @@
             "short_quota": 0.9,
             "scored_count": 19,
             "reviewed_count": 19,
-            "approved_count": 9,
+            "approved_count": 8,
             "audit": {
-              "open_approve": 9,
-              "open_veto": 10
+              "open_reduce": 8,
+              "open_veto": 11
             }
           },
           {
             "day": "2026-12-18",
             "regime": "neutral",
-            "long_quota": 0.3,
-            "short_quota": 0.7,
+            "long_quota": 0.4,
+            "short_quota": 0.6,
             "scored_count": 20,
             "reviewed_count": 20,
             "approved_count": 15,
             "audit": {
-              "open_approve": 15,
-              "open_veto": 5
+              "open_veto": 5,
+              "open_reduce": 15
             }
           },
           {
@@ -1701,10 +1725,10 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 10,
+            "approved_count": 7,
             "audit": {
-              "open_approve": 10,
-              "open_veto": 10
+              "open_reduce": 7,
+              "open_veto": 13
             }
           },
           {
@@ -1714,10 +1738,11 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 12,
+            "approved_count": 10,
             "audit": {
-              "open_approve": 12,
-              "open_veto": 8
+              "open_reduce": 9,
+              "open_veto": 10,
+              "open_approve": 1
             }
           },
           {
@@ -1729,8 +1754,9 @@
             "reviewed_count": 19,
             "approved_count": 8,
             "audit": {
-              "open_approve": 8,
-              "open_veto": 11
+              "open_reduce": 5,
+              "open_veto": 11,
+              "open_approve": 3
             }
           },
           {
@@ -1740,19 +1766,18 @@
             "short_quota": 0.9,
             "scored_count": 20,
             "reviewed_count": 20,
-            "approved_count": 9,
+            "approved_count": 7,
             "audit": {
-              "open_veto": 11,
-              "open_approve": 9
+              "open_veto": 13,
+              "open_reduce": 7
             }
           }
         ],
         "committee_stats": {
-          "rule_only": 411,
-          "verdict_VETO": 130,
-          "verdict_APPROVE": 401,
-          "cache_hits": 131,
-          "verdict_REDUCE": 11
+          "verdict_VETO": 931,
+          "verdict_REDUCE": 196,
+          "verdict_APPROVE": 263,
+          "cache_hits": 853
         }
       }
     },
@@ -1762,28 +1787,28 @@
         "days_count": 10,
         "bots": [
           {
-            "bot_id": "Bot_A",
+            "bot_id": "bot_a",
+            "trades": 13,
+            "win_rate": 38.5,
+            "pf": 0.08,
+            "max_drawdown_pct": 0.59,
+            "total_pnl": -5672.61
+          },
+          {
+            "bot_id": "bot_b",
+            "trades": 14,
+            "win_rate": 28.6,
+            "pf": 0.47,
+            "max_drawdown_pct": 1.31,
+            "total_pnl": -8678.97
+          },
+          {
+            "bot_id": "bot_c",
             "trades": 5,
-            "win_rate": 0.0,
-            "pf": 0.0,
-            "max_drawdown_pct": 0.42,
-            "total_pnl": -4228.67
-          },
-          {
-            "bot_id": "Bot_B",
-            "trades": 4,
-            "win_rate": 50.0,
-            "pf": 0.66,
-            "max_drawdown_pct": 0.26,
-            "total_pnl": -879.52
-          },
-          {
-            "bot_id": "Bot_C",
-            "trades": 2,
-            "win_rate": 0.0,
-            "pf": 0.0,
-            "max_drawdown_pct": 0.23,
-            "total_pnl": -2326.89
+            "win_rate": 20.0,
+            "pf": 0.11,
+            "max_drawdown_pct": 0.5,
+            "total_pnl": -4469.84
           }
         ]
       },
@@ -1792,28 +1817,28 @@
         "days_count": 10,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 9,
-            "win_rate": 11.1,
-            "pf": 0.17,
-            "max_drawdown_pct": 0.85,
-            "total_pnl": -8508.54
+            "bot_id": "bot_a",
+            "trades": 18,
+            "win_rate": 38.9,
+            "pf": 0.3,
+            "max_drawdown_pct": 0.81,
+            "total_pnl": -7179.96
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 10,
-            "win_rate": 40.0,
-            "pf": 0.76,
-            "max_drawdown_pct": 0.39,
-            "total_pnl": -2051.42
+            "bot_id": "bot_b",
+            "trades": 15,
+            "win_rate": 53.3,
+            "pf": 1.27,
+            "max_drawdown_pct": 0.91,
+            "total_pnl": 3785.77
           },
           {
-            "bot_id": "Bot_C",
-            "trades": 5,
-            "win_rate": 40.0,
-            "pf": 0.72,
-            "max_drawdown_pct": 0.43,
-            "total_pnl": -1821.37
+            "bot_id": "bot_c",
+            "trades": 7,
+            "win_rate": 28.6,
+            "pf": 0.52,
+            "max_drawdown_pct": 0.47,
+            "total_pnl": -4300.12
           }
         ]
       },
@@ -1822,28 +1847,28 @@
         "days_count": 10,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 11,
-            "win_rate": 27.3,
-            "pf": 0.28,
-            "max_drawdown_pct": 0.8,
-            "total_pnl": -7687.66
+            "bot_id": "bot_a",
+            "trades": 16,
+            "win_rate": 31.2,
+            "pf": 0.33,
+            "max_drawdown_pct": 0.67,
+            "total_pnl": -6732.67
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 13,
-            "win_rate": 38.5,
-            "pf": 0.5,
-            "max_drawdown_pct": 1.05,
-            "total_pnl": -6827.3
-          },
-          {
-            "bot_id": "Bot_C",
-            "trades": 4,
+            "bot_id": "bot_b",
+            "trades": 16,
             "win_rate": 50.0,
-            "pf": 1.08,
+            "pf": 0.81,
+            "max_drawdown_pct": 1.48,
+            "total_pnl": -3499.68
+          },
+          {
+            "bot_id": "bot_c",
+            "trades": 6,
+            "win_rate": 50.0,
+            "pf": 1.6,
             "max_drawdown_pct": 0.43,
-            "total_pnl": 353.05
+            "total_pnl": 2592.93
           }
         ]
       },
@@ -1852,28 +1877,28 @@
         "days_count": 7,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 3,
-            "win_rate": 66.7,
-            "pf": 1.25,
-            "max_drawdown_pct": 0.11,
-            "total_pnl": 262.52
+            "bot_id": "bot_a",
+            "trades": 6,
+            "win_rate": 33.3,
+            "pf": 0.14,
+            "max_drawdown_pct": 0.39,
+            "total_pnl": -3722.84
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 5,
-            "win_rate": 40.0,
-            "pf": 0.19,
-            "max_drawdown_pct": 0.66,
-            "total_pnl": -5340.09
+            "bot_id": "bot_b",
+            "trades": 8,
+            "win_rate": 25.0,
+            "pf": 0.06,
+            "max_drawdown_pct": 1.26,
+            "total_pnl": -11926.08
           },
           {
-            "bot_id": "Bot_C",
-            "trades": 0,
-            "win_rate": 0.0,
-            "pf": null,
+            "bot_id": "bot_c",
+            "trades": 2,
+            "win_rate": 50.0,
+            "pf": 69.9,
             "max_drawdown_pct": 0.0,
-            "total_pnl": 0.0
+            "total_pnl": 2252.21
           }
         ]
       }
@@ -1883,28 +1908,28 @@
         "stop_slippage_ticks": 0,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 16,
-            "win_rate": 18.8,
-            "pf": 0.21,
-            "max_drawdown_pct": 1.15,
-            "total_pnl": -11212.55
+            "bot_id": "bot_a",
+            "trades": 29,
+            "win_rate": 34.5,
+            "pf": 0.24,
+            "max_drawdown_pct": 1.17,
+            "total_pnl": -11678.98
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 17,
-            "win_rate": 41.2,
-            "pf": 0.56,
-            "max_drawdown_pct": 0.99,
-            "total_pnl": -6771.92
+            "bot_id": "bot_b",
+            "trades": 30,
+            "win_rate": 40.0,
+            "pf": 0.69,
+            "max_drawdown_pct": 1.4,
+            "total_pnl": -10197.56
           },
           {
-            "bot_id": "Bot_C",
-            "trades": 6,
-            "win_rate": 33.3,
-            "pf": 0.74,
-            "max_drawdown_pct": 0.4,
-            "total_pnl": -1610.06
+            "bot_id": "bot_c",
+            "trades": 11,
+            "win_rate": 36.4,
+            "pf": 0.84,
+            "max_drawdown_pct": 0.48,
+            "total_pnl": -1375.21
           }
         ]
       },
@@ -1912,28 +1937,28 @@
         "stop_slippage_ticks": 1,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 16,
-            "win_rate": 18.8,
-            "pf": 0.2,
-            "max_drawdown_pct": 1.21,
-            "total_pnl": -11877.95
+            "bot_id": "bot_a",
+            "trades": 29,
+            "win_rate": 34.5,
+            "pf": 0.23,
+            "max_drawdown_pct": 1.24,
+            "total_pnl": -12387.18
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 17,
-            "win_rate": 41.2,
-            "pf": 0.53,
-            "max_drawdown_pct": 1.05,
-            "total_pnl": -7698.37
+            "bot_id": "bot_b",
+            "trades": 30,
+            "win_rate": 40.0,
+            "pf": 0.64,
+            "max_drawdown_pct": 1.48,
+            "total_pnl": -12179.61
           },
           {
-            "bot_id": "Bot_C",
-            "trades": 6,
-            "win_rate": 33.3,
-            "pf": 0.7,
-            "max_drawdown_pct": 0.43,
-            "total_pnl": -1992.78
+            "bot_id": "bot_c",
+            "trades": 11,
+            "win_rate": 36.4,
+            "pf": 0.8,
+            "max_drawdown_pct": 0.5,
+            "total_pnl": -1862.91
           }
         ]
       },
@@ -1941,28 +1966,28 @@
         "stop_slippage_ticks": 2,
         "bots": [
           {
-            "bot_id": "Bot_A",
-            "trades": 16,
-            "win_rate": 18.8,
-            "pf": 0.19,
-            "max_drawdown_pct": 1.28,
-            "total_pnl": -12562.59
+            "bot_id": "bot_a",
+            "trades": 29,
+            "win_rate": 34.5,
+            "pf": 0.22,
+            "max_drawdown_pct": 1.31,
+            "total_pnl": -13100.03
           },
           {
-            "bot_id": "Bot_B",
-            "trades": 17,
-            "win_rate": 41.2,
-            "pf": 0.5,
-            "max_drawdown_pct": 1.11,
-            "total_pnl": -8627.62
+            "bot_id": "bot_b",
+            "trades": 30,
+            "win_rate": 40.0,
+            "pf": 0.61,
+            "max_drawdown_pct": 1.56,
+            "total_pnl": -14125.04
           },
           {
-            "bot_id": "Bot_C",
-            "trades": 6,
-            "win_rate": 33.3,
-            "pf": 0.66,
-            "max_drawdown_pct": 0.45,
-            "total_pnl": -2375.51
+            "bot_id": "bot_c",
+            "trades": 11,
+            "win_rate": 36.4,
+            "pf": 0.76,
+            "max_drawdown_pct": 0.53,
+            "total_pnl": -2350.01
           }
         ]
       }
