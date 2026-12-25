@@ -2,252 +2,358 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>台股雷達 · 模擬機器人</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>機器人回測與交叉驗證</title>
   <style>
     :root {
-      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
-      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
-      --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+      --bg: #0b111b;
+      --card: #131c2b;
+      --card-2: #182336;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e6eef8;
+      --muted: #9fb0c7;
+      --accent: #3b82f6;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
+      margin: 0;
+      padding: 16px 14px 88px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     }
-    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
-    h1 { font-size: 1.15rem; margin: 0; }
-    .meta { font-size: 0.74rem; color: var(--muted); }
-    .actions { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
-    .btn {
-      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45);
-      border-radius: 10px; padding: 7px 11px; font-size: 0.78rem; font-weight: 700;
-      text-decoration: none; cursor: pointer;
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .btn.green { background: rgba(34,197,94,.16); color: #86efac; border-color: rgba(34,197,94,.45); }
-    .btn.danger { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.45); }
-    .filters { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    .title { font-size: 18px; font-weight: 700; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .chip.active { background: var(--accent); color: #061224; border-color: var(--accent); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; font-size: 0.76rem; color: var(--muted); }
-    .grid strong { display: block; color: var(--text); font-size: 0.86rem; }
-    .good { color: var(--good); } .bad { color: var(--bad); }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2,6,23,.78); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 10000;
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
     }
-    .modal input {
-      width: 100%; margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .tabbar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
     }
-    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
-    .tab span { display: block; font-size: 1.05rem; margin-bottom: 2px; }
-    .tab.active { color: var(--accent); }
+    .bot-name { font-size: 15px; font-weight: 700; }
+    .bot-sub { font-size: 12px; color: var(--muted); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .m-label { font-size: 11px; color: var(--muted); }
+    .m-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .pos { color: var(--good); }
+    .neg { color: var(--bad); }
+    .side-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .sub-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--card-2);
+      font-size: 11px;
+      margin: 1px 4px 1px 0;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(11, 17, 27, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-item {
+      text-align: center;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 4px 0;
+    }
+    .nav-item.active { color: #fff; font-weight: 700; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>模擬機器人 · Bot A / B / C</h1>
-      <div class="meta" id="botsMeta">來源：./data/paper_bots.json · 載入中...</div>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">歷史試跑（Backtest）</div>
+      <div class="meta" id="report-meta">載入中...</div>
     </div>
-    <button class="btn danger" id="resetBtn" onclick="confirmReset()">確認重置</button>
-  </header>
 
-  <div class="actions">
-    <button class="btn green" onclick="runBacktestDispatch()">▶ 執行回測</button>
-    <button class="btn" onclick="openTokenModal()">⚙ 觸發設定</button>
-    <a class="btn" href="https://github.com/z0988702408-crypto/tw-daytrade-radar/actions" target="_blank" rel="noopener">開啟 Actions</a>
-    <button class="btn" onclick="loadAll()">重整</button>
+    <div class="tabs" id="bot-tabs">
+      <button class="tab active" data-bot="ALL">全部</button>
+      <button class="tab" data-bot="bot_a">Bot A</button>
+      <button class="tab" data-bot="bot_b">Bot B</button>
+      <button class="tab" data-bot="bot_c">Bot C</button>
+    </div>
+
+    <div id="leaderboard-list"></div>
+    <div id="cv-panel"></div>
   </div>
 
-  <div class="meta" id="dispatchStatus" style="margin-bottom:10px;"></div>
-
-  <div id="botsBox"><div class="card meta">讀取中...</div></div>
-
-  <div class="card">
-    <strong style="display:block;">歷史試跑（Backtest）</strong>
-    <div class="meta" id="btMeta">./data/backtest_report.json · 載入中...</div>
-    <div class="filters" style="margin-top:8px;">
-      <button class="chip active" data-b="ALL" onclick="setBotFilter('ALL', this)">全部</button>
-      <button class="chip" data-b="bot_a_bos" onclick="setBotFilter('bot_a_bos', this)">Bot A</button>
-      <button class="chip" data-b="bot_b_fib" onclick="setBotFilter('bot_b_fib', this)">Bot B</button>
-      <button class="chip" data-b="bot_c_guard" onclick="setBotFilter('bot_c_guard', this)">Bot C</button>
-    </div>
-    <div id="btBox"><div class="meta">讀取中...</div></div>
-  </div>
-
-  <div class="modal-backdrop" id="tokenModal">
-    <div class="modal">
-      <strong style="font-size:1rem;">觸發設定 · GitHub Token</strong>
-      <div class="meta" style="margin-top:4px;">僅保存在本機瀏覽器（localStorage），用於呼叫 backtest.yml workflow_dispatch。</div>
-      <input id="patInput" type="password" placeholder="貼上 GitHub PAT (ghp_... 或 github_pat_...)" />
-      <div class="row" style="justify-content:flex-end;gap:8px;">
-        <button class="btn danger" onclick="clearToken()">清除金鑰</button>
-        <button class="btn" onclick="closeTokenModal()">取消</button>
-        <button class="btn green" onclick="saveToken()">儲存</button>
-      </div>
-    </div>
-  </div>
-
-  <nav class="tabbar">
-    <a class="tab" href="./index.html"><span>🏠</span>主頁</a>
-    <a class="tab" href="./intraday.html"><span>⚡</span>盤中</a>
-    <a class="tab active" href="./bots.html"><span>🤖</span>機器人</a>
-    <a class="tab" href="./committee.html"><span>🧠</span>委員會</a>
+  <nav class="bottom-nav">
+    <a class="nav-item" href="./index.html">主頁</a>
+    <a class="nav-item" href="./intraday.html">盤中</a>
+    <a class="nav-item active" href="./bots.html">機器人</a>
+    <a class="nav-item" href="./committee.html">委員會</a>
   </nav>
 
   <script>
-    const OWNER = 'z0988702408-crypto';
-    const REPO = 'tw-daytrade-radar';
-    const TOKEN_KEY = 'tw_radar_gh_pat';
-    let paperData = null, btData = null, botFilter = 'ALL', resetArmed = false;
+    let currentReport = null;
+    let selectedBot = "ALL";
 
-    async function tryJson(path) {
-      try {
-        const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
-        return r.ok ? await r.json() : null;
-      } catch { return null; }
+    function fmtNum(v, digits = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return "-";
+      return Number(v).toFixed(digits);
     }
 
-    function openTokenModal() {
-      document.getElementById('patInput').value = localStorage.getItem(TOKEN_KEY) || '';
-      document.getElementById('tokenModal').classList.add('open');
-    }
-    function closeTokenModal() {
-      document.getElementById('tokenModal').classList.remove('open');
-    }
-    function saveToken() {
-      const v = document.getElementById('patInput').value.trim();
-      if (v) localStorage.setItem(TOKEN_KEY, v);
-      closeTokenModal();
-      document.getElementById('dispatchStatus').textContent = v ? '已儲存本機金鑰。' : '未輸入金鑰。';
-    }
-    function clearToken() {
-      localStorage.removeItem(TOKEN_KEY);
-      document.getElementById('patInput').value = '';
-      closeTokenModal();
-      document.getElementById('dispatchStatus').textContent = '已清除本機金鑰。';
+    function fmtMoney(v) {
+      const n = Number(v || 0);
+      const sign = n > 0 ? "+" : "";
+      return `${sign}${n.toLocaleString("zh-Hant-TW", { maximumFractionDigits: 0 })}`;
     }
 
-    async function runBacktestDispatch() {
-      const pat = localStorage.getItem(TOKEN_KEY) || '';
-      const st = document.getElementById('dispatchStatus');
-      if (!pat) {
-        st.textContent = '尚未綁定金鑰，請先點「觸發設定」。';
-        openTokenModal();
-        return;
+    function matchFilter(botId) {
+      if (selectedBot === "ALL") return true;
+      return String(botId || "").toLowerCase().includes(selectedBot.toLowerCase());
+    }
+
+    function renderSideBreakdown(sb) {
+      if (!sb) {
+        return `<div class="side-row"><span>多空拆解：尚無資料（請重跑含 side_breakdown 的回測）</span></div>`;
       }
-      st.textContent = '正在觸發 Backtest Multi Bots...';
-      try {
-        const r = await fetch(
-          `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/backtest.yml/dispatches`,
-          {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${pat}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ ref: 'main' })
-          }
-        );
-        st.textContent = r.status === 204
-          ? '已送出回測排程（204），約 1 分鐘後按「重整」查看新報告。'
-          : `觸發失敗（HTTP ${r.status}），請檢查 Token 權限。`;
-      } catch (e) {
-        st.textContent = `網路或請求錯誤：${e.message}`;
-      }
+      const l = sb.long || { trades: 0, win_rate: 0, pf: null, pnl: 0 };
+      const s = sb.short || { trades: 0, win_rate: 0, pf: null, pnl: 0 };
+      return `
+        <div class="side-row">
+          <span>多：${l.trades} 筆 · ${fmtNum(l.win_rate, 1)}% · PF ${fmtNum(l.pf)} (${fmtMoney(l.pnl)})</span>
+          <span>空：${s.trades} 筆 · ${fmtNum(s.win_rate, 1)}% · PF ${fmtNum(s.pf)} (${fmtMoney(s.pnl)})</span>
+        </div>
+      `;
     }
 
-    function setBotFilter(botId, el) {
-      botFilter = botId;
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderBacktest();
-    }
-
-    function confirmReset() {
-      const btn = document.getElementById('resetBtn');
-      if (!resetArmed) {
-        resetArmed = true;
-        btn.textContent = '再按一次清除本機快取';
-        setTimeout(() => { resetArmed = false; btn.textContent = '確認重置'; }, 4000);
-        return;
-      }
-      const pat = localStorage.getItem(TOKEN_KEY);
-      localStorage.clear();
-      sessionStorage.clear();
-      if (pat) localStorage.setItem(TOKEN_KEY, pat);
-      resetArmed = false;
-      btn.textContent = '確認重置';
-      loadAll();
-    }
-
-    function renderBots() {
-      const box = document.getElementById('botsBox');
-      const botsObj = paperData?.bots;
-      if (!botsObj || typeof botsObj !== 'object') {
-        box.innerHTML = '<div class="card meta">檔案已讀取，但尚無機器人明細。</div>';
-        return;
-      }
-      const entries = Object.entries(botsObj);
-      box.innerHTML = entries.map(([botId, b]) => {
-        const s = b.summary || {};
-        const pnl = Number(s.total_pnl ?? 0);
-        const pnlCls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
-        const pf = s.profit_factor == null ? '-' : Number(s.profit_factor).toFixed(2);
-        return `<div class="card"><div class="row"><strong>${b.label || botId}</strong><span class="meta">持倉 ${(b.positions || []).length} · 已平倉 ${(b.closed_trades || []).length}</span></div><div class="grid"><div><span>現金</span><strong>${Number(b.cash ?? 0).toLocaleString()}</strong></div><div><span>累計損益</span><strong class="${pnlCls}">${pnl.toFixed(2)}</strong></div><div><span>勝率 / PF</span><strong>${Number(s.win_rate ?? 0).toFixed(1)}% / ${pf}</strong></div></div></div>`;
-      }).join('');
-    }
-
-    function renderBacktest() {
-      const box = document.getElementById('btBox');
-      const board = Array.isArray(btData?.leaderboard) ? btData.leaderboard : [];
-      const rows = botFilter === 'ALL' ? board : board.filter(r => r.bot_id === botFilter);
+    function renderLeaderboard(report) {
+      const host = document.getElementById("leaderboard-list");
+      const rows = (report?.leaderboard || []).filter((b) => matchFilter(b.bot_id));
       if (!rows.length) {
-        box.innerHTML = '<div class="meta">此篩選條件下沒有歷史試跑紀錄。</div>';
+        host.innerHTML = `<div class="card empty">查無對應機器人回測紀錄</div>`;
         return;
       }
-      box.innerHTML = rows.map(r => {
-        const pnl = Number(r.total_pnl ?? 0);
-        const pnlCls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
-        const pf = r.profit_factor == null ? '-' : Number(r.profit_factor).toFixed(2);
-        return `<div class="card" style="margin-top:8px;background:var(--surface);"><div class="row"><strong>${r.label || r.bot_id}</strong><span class="meta">${r.days_tested ?? '-'} 天 · ${r.total_trades ?? 0} 筆</span></div><div class="grid"><div><span>勝率</span><strong>${Number(r.win_rate ?? 0).toFixed(1)}%</strong></div><div><span>報酬 / MDD</span><strong>${Number(r.return_pct ?? 0).toFixed(2)}% / ${Number(r.max_drawdown_pct ?? 0).toFixed(2)}%</strong></div><div><span>損益 / PF</span><strong class="${pnlCls}">${pnl.toFixed(0)} / ${pf}</strong></div></div></div>`;
-      }).join('');
+      host.innerHTML = rows.map((b) => {
+        const pnl = Number(b.total_pnl || 0);
+        const pnlClass = pnl > 0 ? "pos" : pnl < 0 ? "neg" : "";
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="bot-name">${b.label || b.bot_id}</div>
+                <div class="bot-sub">停損 ${fmtNum(b.stop_pct, 1)}% / 停利 ${fmtNum(b.tp_pct, 1)}% · 滑價 ${b.stop_slippage_ticks ?? 1} 檔</div>
+              </div>
+              <div class="bot-sub">${b.days_tested ?? "-"} 天 · ${b.total_trades ?? 0} 筆</div>
+            </div>
+            <div class="metrics">
+              <div>
+                <div class="m-label">勝率</div>
+                <div class="m-val">${fmtNum(b.win_rate, 1)}%</div>
+              </div>
+              <div>
+                <div class="m-label">報酬 / MDD</div>
+                <div class="m-val">${fmtNum(b.return_pct)}% / ${fmtNum(b.max_drawdown_pct)}%</div>
+              </div>
+              <div>
+                <div class="m-label">損益 / PF</div>
+                <div class="m-val ${pnlClass}">${fmtMoney(pnl)} / ${fmtNum(b.profit_factor)}</div>
+              </div>
+            </div>
+            ${renderSideBreakdown(b.side_breakdown)}
+          </div>
+        `;
+      }).join("");
     }
 
-    async function loadAll() {
-      [paperData, btData] = await Promise.all([
-        tryJson('./data/paper_bots.json'),
-        tryJson('./data/backtest_report.json')
-      ]);
-      document.getElementById('botsMeta').textContent = `來源：./data/paper_bots.json · 更新：${paperData?.updated_at || '-'}`;
-      document.getElementById('btMeta').textContent = `./data/backtest_report.json · 更新：${btData?.generated_at || '-'}`;
-      const hasPat = Boolean(localStorage.getItem(TOKEN_KEY));
-      document.getElementById('dispatchStatus').textContent = hasPat ? '本機金鑰已綁定，可直接按「執行回測」。' : '尚未綁定本機金鑰。';
-      renderBots();
-      renderBacktest();
+    function renderCrossValidation(report) {
+      const host = document.getElementById("cv-panel");
+      const cv = report?.cross_validation;
+      if (!cv) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const slices = cv.slices || {};
+      const sliceOrder = ["full", "first_half", "second_half"].filter((k) => slices[k]);
+      const sliceHtml = sliceOrder.length ? `
+        <div class="sub-title">股票池切片對照</div>
+        <table>
+          <thead>
+            <tr><th style="width:96px;">切片</th><th>各機器人 PF / 勝率</th></tr>
+          </thead>
+          <tbody>
+            ${sliceOrder.map((name) => {
+              const bots = (slices[name].leaderboard || []).filter((b) => matchFilter(b.bot_id));
+              const pills = bots.map((b) => {
+                const pf = Number(b.profit_factor || 0);
+                const cls = pf >= 1 ? "pos" : "neg";
+                return `<span class="pill">${b.bot_id}: <b class="${cls}">${fmtNum(b.profit_factor)}</b> (${fmtNum(b.win_rate, 1)}%)</span>`;
+              }).join("");
+              return `<tr><td><b>${name}</b></td><td>${pills || "-"}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : "";
+
+      const matrix = cv.friction_matrix || [];
+      const matrixHtml = matrix.length ? `
+        <div class="sub-title">停損滑價敏感度矩陣（0 / 1 / 2 檔）</div>
+        <table>
+          <thead>
+            <tr><th style="width:96px;">滑價</th><th>PF / MDD</th></tr>
+          </thead>
+          <tbody>
+            ${matrix.map((m) => {
+              const bots = (m.bots || []).filter((b) => matchFilter(b.bot_id));
+              const pills = bots.map((b) => (
+                `<span class="pill">${b.bot_id}: <b>PF ${fmtNum(b.pf)}</b> / MDD ${fmtNum(b.max_drawdown_pct)}%</span>`
+              )).join("");
+              return `<tr><td><b>${m.stop_slippage_ticks} 檔</b></td><td>${pills || "-"}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : "";
+
+      const windows = cv.rolling_windows || [];
+      const winHtml = windows.length ? `
+        <div class="sub-title">滾動時間視窗（${cv.window_days ?? 10} 天 / 步長 ${cv.step_days ?? 5} 天）</div>
+        <table>
+          <thead>
+            <tr><th style="width:130px;">視窗</th><th>PF / 損益</th></tr>
+          </thead>
+          <tbody>
+            ${windows.map((w) => {
+              const bots = (w.bots || []).filter((b) => matchFilter(b.bot_id));
+              const pills = bots.map((b) => (
+                `<span class="pill">${b.bot_id}: PF ${fmtNum(b.pf)} (${fmtMoney(b.total_pnl)})</span>`
+              )).join("");
+              return `<tr><td>${w.window}</td><td>${pills || "-"}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : "";
+
+      host.innerHTML = `
+        <div class="card">
+          <div class="section-title">交叉驗證摘要</div>
+          ${sliceHtml}
+          ${matrixHtml}
+          ${winHtml}
+          ${(!sliceHtml && !matrixHtml && !winHtml) ? `<div class="empty">尚無交叉驗證欄位</div>` : ""}
+        </div>
+      `;
     }
 
-    loadAll();
+    async function loadReport() {
+      const meta = document.getElementById("report-meta");
+      try {
+        const res = await fetch(`./data/backtest_report.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        currentReport = await res.json();
+        meta.textContent = `更新：${currentReport.generated_at || "-"} · ${currentReport.pool_mode || "baseline"}`;
+        renderLeaderboard(currentReport);
+        renderCrossValidation(currentReport);
+      } catch (err) {
+        meta.textContent = "讀取失敗";
+        document.getElementById("leaderboard-list").innerHTML =
+          `<div class="card empty">無法載入 ./data/backtest_report.json（${err.message}）</div>`;
+      }
+    }
+
+    document.getElementById("bot-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      selectedBot = btn.dataset.bot || "ALL";
+      document.querySelectorAll("#bot-tabs .tab").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      if (currentReport) {
+        renderLeaderboard(currentReport);
+        renderCrossValidation(currentReport);
+      }
+    });
+
+    loadReport();
   </script>
 </body>
 </html>
