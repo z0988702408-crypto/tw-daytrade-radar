@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from datetime import datetime, timedelta, timezone
@@ -28,13 +29,52 @@ INITIAL_CAPITAL = 1_000_000.0
 COST_ROUND_TRIP_PCT = 0.435
 
 BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
-    "bot_a": {"label": "Bot-A 順勢結構", "daily_trade_cap": 2, "min_trade_val": 8.0, "min_idx": 8, "size_ratio": 0.20, "max_price": 999999.0, "counter_trend_pct": 2.5},
-    "bot_b": {"label": "Bot-B 斐波那契黃金區", "daily_trade_cap": 2, "min_trade_val": 5.0, "min_idx": 4, "size_ratio": 0.20, "max_price": 999999.0, "counter_trend_pct": 2.5},
-    "bot_c": {"label": "Bot-C 防軋空保守組", "daily_trade_cap": 1, "min_trade_val": 8.0, "min_idx": 6, "size_ratio": 0.15, "max_price": 999999.0, "counter_trend_pct": 2.5},
+    "bot_a": {
+        "label": "Bot-A 順勢結構",
+        "style": "bos",
+        "stop_pct": 2.0,
+        "tp_pct": 3.6,
+        "daily_trade_cap": 2,
+        "min_trade_val": 8.0,
+        "min_idx": 8,
+        "size_ratio": 0.20,
+        "max_price": 999999.0,
+        "counter_trend_pct": 2.5,
+    },
+    "bot_b": {
+        "label": "Bot-B 斐波那契黃金區",
+        "style": "fib",
+        "stop_pct": 1.8,
+        "tp_pct": 3.8,
+        "daily_trade_cap": 2,
+        "min_trade_val": 5.0,
+        "min_idx": 4,
+        "size_ratio": 0.20,
+        "max_price": 999999.0,
+        "counter_trend_pct": 2.5,
+    },
+    "bot_c": {
+        "label": "Bot-C 防軋空保守組",
+        "style": "guard",
+        "stop_pct": 1.8,
+        "tp_pct": 3.0,
+        "daily_trade_cap": 1,
+        "min_trade_val": 8.0,
+        "min_idx": 6,
+        "size_ratio": 0.15,
+        "max_price": 999999.0,
+        "counter_trend_pct": 2.5,
+    },
 }
 
 
-def calc_pnl(side: str, entry_px: float, exit_px: float, qty: int, cost_pct: float = COST_ROUND_TRIP_PCT) -> float:
+def calc_pnl(
+    side: str,
+    entry_px: float,
+    exit_px: float,
+    qty: int,
+    cost_pct: float = COST_ROUND_TRIP_PCT,
+) -> float:
     notional = entry_px * qty
     gross = (exit_px - entry_px) * qty if side == "long" else (entry_px - exit_px) * qty
     fee = notional * (cost_pct / 100.0)
@@ -52,7 +92,22 @@ def save_json(path: Path, payload: Any) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def build_v2_live_candidates(stocks: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _extract_price(stock: Dict[str, Any]) -> float:
+    for k in ("price", "close", "last_price", "open_px", "open"):
+        v = stock.get(k)
+        if v is not None:
+            try:
+                f = float(v)
+                if f > 0:
+                    return f
+            except Exception:
+                continue
+    return 0.0
+
+
+def build_v2_live_candidates(
+    stocks: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     today_str = datetime.now(TZ_TW).strftime("%Y-%m-%d")
     scored: List[Dict[str, Any]] = []
 
@@ -63,6 +118,9 @@ def build_v2_live_candidates(stocks: List[Dict[str, Any]]) -> Tuple[List[Dict[st
         trade_val = float(s.get("trade_val") or 0.0)
         if trade_val < 5.0:
             continue
+        px = _extract_price(s)
+        if px <= 0:
+            continue
 
         mtf_ctx = fetch_mtf_context(code, use_cache=True)
         mtf = get_mtf_snapshot_before_day(mtf_ctx, today_str)
@@ -71,7 +129,11 @@ def build_v2_live_candidates(stocks: List[Dict[str, Any]]) -> Tuple[List[Dict[st
         or_range_pct = max(abs(chg_pct), float(s.get("or_range_pct") or 0.8))
         open_vol_breakout = vol_ratio >= 1.4 and or_range_pct >= 0.8
 
-        d_trend = mtf["d_trend"] if mtf["d_trend"] != "neutral" else ("bull" if chg_pct > 0 else ("bear" if chg_pct < 0 else "neutral"))
+        d_trend = (
+            mtf["d_trend"]
+            if mtf["d_trend"] != "neutral"
+            else ("bull" if chg_pct > 0 else ("bear" if chg_pct < 0 else "neutral"))
+        )
         score = score_opening_candidate(
             est_trade_val_m=trade_val,
             open_vol_ratio=vol_ratio,
@@ -82,19 +144,22 @@ def build_v2_live_candidates(stocks: List[Dict[str, Any]]) -> Tuple[List[Dict[st
             t1_trend=d_trend,
             prev_bar_bear_reject=mtf["prev_bar_bear_reject"],
         )
-        scored.append({
-            "code": code,
-            "name": str(s.get("name") or code),
-            "trade_val": trade_val,
-            "chg_pct": chg_pct,
-            "open_vol_ratio": vol_ratio,
-            "open_volume_breakout": open_vol_breakout,
-            "t1_trend": d_trend,
-            "w_trend": mtf["w_trend"],
-            "m_trend": mtf["m_trend"],
-            "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
-            "v2_score": score,
-        })
+        scored.append(
+            {
+                "code": code,
+                "name": str(s.get("name") or code),
+                "price": px,
+                "trade_val": trade_val,
+                "chg_pct": chg_pct,
+                "open_vol_ratio": vol_ratio,
+                "open_volume_breakout": open_vol_breakout,
+                "t1_trend": d_trend,
+                "w_trend": mtf["w_trend"],
+                "m_trend": mtf["m_trend"],
+                "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
+                "v2_score": score,
+            }
+        )
 
     scored.sort(key=lambda x: x["v2_score"], reverse=True)
     top_pool = scored[:20]
@@ -102,23 +167,112 @@ def build_v2_live_candidates(stocks: List[Dict[str, Any]]) -> Tuple[List[Dict[st
     return top_pool, regime
 
 
-def run_paper_bots_v2() -> Dict[str, Any]:
+def _compute_metrics(trades: List[Dict[str, Any]]) -> Tuple[float, float, Any]:
+    if not trades:
+        return 0.0, 0.0, None
+    wins = sum(1 for t in trades if float(t.get("pnl") or 0.0) > 0)
+    gross_win = sum(float(t.get("pnl") or 0.0) for t in trades if float(t.get("pnl") or 0.0) > 0)
+    gross_loss = abs(sum(float(t.get("pnl") or 0.0) for t in trades if float(t.get("pnl") or 0.0) < 0))
+    total_pnl = round(sum(float(t.get("pnl") or 0.0) for t in trades), 2)
+    win_rate = round(wins / len(trades) * 100.0, 1)
+    pf = round(gross_win / gross_loss, 2) if gross_loss > 0 else None
+    return total_pnl, win_rate, pf
+
+
+def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dict[str, Any]:
+    now_tw = datetime.now(TZ_TW)
+    today_str = now_tw.strftime("%Y-%m-%d")
+    hhmm = now_tw.hour * 100 + now_tw.minute
+    should_close_all = force_eod_close or hhmm >= 1325
+
     payload = load_json(DATA_PATH, {})
     stocks = payload.get("stocks") if isinstance(payload, dict) else []
     if not isinstance(stocks, list):
         stocks = []
 
+    price_map = {
+        str(s.get("code")).strip(): _extract_price(s)
+        for s in stocks
+        if s.get("code") and _extract_price(s) > 0
+    }
+
     pool, regime = build_v2_live_candidates(stocks)
-    prev = load_json(PAPER_OUT_PATH, {})
+    prev = {} if reset else load_json(PAPER_OUT_PATH, {})
     prev_map = {str(b.get("bot_id")): b for b in (prev.get("bots") or []) if isinstance(b, dict)}
 
     bots_out: List[Dict[str, Any]] = []
     for bot_id, cfg in BOT_CONFIGS.items():
         old = prev_map.get(bot_id, {})
+        cash = float(old.get("cash") if old.get("cash") is not None else INITIAL_CAPITAL)
+        positions: List[Dict[str, Any]] = list(old.get("positions") or [])
+        trades: List[Dict[str, Any]] = list(old.get("trades") or [])
+
+        # 1. 先處理既有持倉的停損／停利／尾盤平倉
+        still_open: List[Dict[str, Any]] = []
+        for pos in positions:
+            code = str(pos.get("code") or "")
+            side = str(pos.get("side") or "long")
+            entry_px = float(pos.get("entry_px") or 0.0)
+            qty = int(pos.get("qty") or 0)
+            cur_px = price_map.get(code, entry_px)
+            stop_pct = float(cfg["stop_pct"])
+            tp_pct = float(cfg["tp_pct"])
+
+            move_pct = (
+                ((cur_px - entry_px) / entry_px * 100.0)
+                if side == "long"
+                else ((entry_px - cur_px) / entry_px * 100.0)
+            )
+            exit_reason = None
+            if move_pct <= -stop_pct:
+                exit_reason = "stop_loss"
+            elif move_pct >= tp_pct:
+                exit_reason = "take_profit"
+            elif should_close_all and str(pos.get("opened_date") or "") == today_str:
+                exit_reason = "eod_flat"
+
+            if exit_reason and qty > 0 and entry_px > 0:
+                pnl = calc_pnl(side, entry_px, cur_px, qty)
+                cash = round(cash + pnl, 2)
+                trades.append(
+                    {
+                        "date": today_str,
+                        "time": now_tw.strftime("%H:%M:%S"),
+                        "code": code,
+                        "name": pos.get("name") or code,
+                        "side": side,
+                        "qty": qty,
+                        "entry_px": entry_px,
+                        "exit_px": cur_px,
+                        "pnl": pnl,
+                        "reason": exit_reason,
+                    }
+                )
+            else:
+                pos["last_px"] = cur_px
+                pos["unrealized_pnl"] = calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
+                still_open.append(pos)
+
+        positions = still_open
+
+        # 2. 計算今日已成交與已占用額度
+        day_trades_count = sum(1 for t in trades if str(t.get("date") or "") == today_str) + sum(
+            1 for p in positions if str(p.get("opened_date") or "") == today_str
+        )
+        open_keys = {(str(p.get("code")), str(p.get("side"))) for p in positions}
+        reserved_notional = sum(float(p.get("entry_px") or 0.0) * int(p.get("qty") or 0) for p in positions)
+        max_day_notional = cash * 0.60
+
         approved: List[Dict[str, Any]] = []
+        style = str(cfg["style"])
+        daily_cap = int(cfg["daily_trade_cap"])
+        size_ratio = float(cfg["size_ratio"])
+        min_trade_val = float(cfg["min_trade_val"])
+
         for item in pool:
+            if item["trade_val"] < min_trade_val:
+                continue
             side = "short" if item["t1_trend"] == "bear" else "long"
-            style = "bos" if bot_id == "bot_a" else ("fib" if bot_id == "bot_b" else "guard")
             ok, mult, reason = evaluate_v2_committee_gate(
                 bot_id=bot_id,
                 side=side,
@@ -129,25 +283,71 @@ def run_paper_bots_v2() -> Dict[str, Any]:
                 stock=item,
                 day_regime=regime,
             )
-            if ok and mult > 0:
-                approved.append({"code": item["code"], "side": side, "mult": mult, "reason": reason})
+            if not (ok and mult > 0):
+                continue
 
-        bots_out.append({
-            "bot_id": bot_id,
-            "label": cfg["label"],
-            "cash": float(old.get("cash") if old.get("cash") is not None else INITIAL_CAPITAL),
-            "total_pnl": float(old.get("total_pnl") or 0.0),
-            "win_rate": float(old.get("win_rate") or 0.0),
-            "profit_factor": old.get("profit_factor"),
-            "open_positions": int(old.get("open_positions") or 0),
-            "closed_trades": int(old.get("closed_trades") or 0),
-            "v2_approved_count": len(approved),
-            "v2_watchlist": approved[:5],
-        })
+            entry_rec = {"code": item["code"], "side": side, "mult": mult, "reason": reason}
+            approved.append(entry_rec)
+
+            if should_close_all:
+                continue
+            if day_trades_count >= daily_cap:
+                continue
+            if (item["code"], side) in open_keys:
+                continue
+
+            entry_px = float(item["price"])
+            avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
+            qty = int((avail_cash * size_ratio * float(mult)) // max(entry_px, 1.0))
+            if qty < 1:
+                continue
+
+            positions.append(
+                {
+                    "code": item["code"],
+                    "name": item["name"],
+                    "side": side,
+                    "qty": qty,
+                    "entry_px": entry_px,
+                    "last_px": entry_px,
+                    "unrealized_pnl": 0.0,
+                    "opened_date": today_str,
+                    "opened_at": now_tw.strftime("%H:%M:%S"),
+                    "mult": mult,
+                    "reason": reason,
+                }
+            )
+            open_keys.add((item["code"], side))
+            reserved_notional += entry_px * qty
+            day_trades_count += 1
+
+        realized_pnl, win_rate, pf = _compute_metrics(trades)
+        unrealized_pnl = round(sum(float(p.get("unrealized_pnl") or 0.0) for p in positions), 2)
+        total_pnl = round(realized_pnl + unrealized_pnl, 2)
+
+        bots_out.append(
+            {
+                "bot_id": bot_id,
+                "label": cfg["label"],
+                "cash": cash,
+                "realized_pnl": realized_pnl,
+                "unrealized_pnl": unrealized_pnl,
+                "total_pnl": total_pnl,
+                "win_rate": win_rate,
+                "profit_factor": pf,
+                "open_positions": len(positions),
+                "closed_trades": len(trades),
+                "positions": positions,
+                "trades": trades[-50:],
+                "v2_approved_count": len(approved),
+                "v2_watchlist": approved[:5],
+            }
+        )
 
     out = {
-        "updated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S"),
+        "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
+        "execution_mode": "live_paper_entry",
         "mtf_regime": regime,
         "bots": bots_out,
     }
@@ -155,6 +355,15 @@ def run_paper_bots_v2() -> Dict[str, Any]:
     return out
 
 
+def main() -> None:
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場")
+    parser.add_argument("--force-eod-close", action="store_true")
+    parser.add_argument("--reset", action="store_true")
+    args = parser.parse_args()
+    res = run_paper_bots_v2(force_eod_close=args.force_eod_close, reset=args.reset)
+    summary = [(b["bot_id"], b["open_positions"], b["closed_trades"], b["total_pnl"]) for b in res["bots"]]
+    print(f"紙上交易 v2 實際進場完成 · regime={res['mtf_regime']['regime']} -> {summary}")
+
+
 if __name__ == "__main__":
-    res = run_paper_bots_v2()
-    print(f"紙上交易 v2 同步完成 · regime={res['mtf_regime']['regime']}")
+    main()
