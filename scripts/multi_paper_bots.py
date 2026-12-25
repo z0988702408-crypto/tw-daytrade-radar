@@ -44,12 +44,12 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "counter_trend_pct": 2.5,
     },
     "bot_b": {
-        "label": "Bot-B 斐波那契事件回測",
+        "label": "Bot-B 斐波那契黃金區",
         "style": "fib",
-        "stop_pct": 1.6,
-        "tp_pct": 3.6,
-        "trail_trigger_pct": 1.8,
-        "trail_lock_pct": 0.4,
+        "stop_pct": 1.8,
+        "tp_pct": 3.8,
+        "trail_trigger_pct": 0.0,
+        "trail_lock_pct": 0.0,
         "daily_trade_cap": 2,
         "min_trade_val": 5.0,
         "min_idx": 4,
@@ -58,12 +58,12 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "counter_trend_pct": 2.5,
     },
     "bot_c": {
-        "label": "Bot-C 防軋空事件保守組",
+        "label": "Bot-C 防軋空保守組",
         "style": "guard",
-        "stop_pct": 1.5,
-        "tp_pct": 2.8,
-        "trail_trigger_pct": 1.5,
-        "trail_lock_pct": 0.3,
+        "stop_pct": 1.8,
+        "tp_pct": 3.0,
+        "trail_trigger_pct": 0.0,
+        "trail_lock_pct": 0.0,
         "daily_trade_cap": 1,
         "min_trade_val": 8.0,
         "min_idx": 6,
@@ -133,33 +133,6 @@ def _extract_price(stock: Dict[str, Any]) -> float:
     return 0.0
 
 
-def _extract_event_fields(stock: Dict[str, Any], vol_ratio: float, chg_pct: float) -> Dict[str, Any]:
-    tag = str(stock.get("event_tag") or stock.get("catalyst") or "").lower()
-    tone = str(stock.get("call_tone") or stock.get("earnings_tone") or "").lower()
-    rev_yoy = _extract_float(stock, ("rev_yoy",), 0.0)
-    surprise = _extract_float(stock, ("earnings_surprise_pct",), 0.0)
-    has_event = bool(
-        stock.get("has_event")
-        or tag in {"earnings", "call", "conference", "revenue", "guidance"}
-        or abs(surprise) >= 5.0
-        or abs(rev_yoy) >= 20.0
-        or (vol_ratio >= 1.6 and abs(chg_pct) >= 1.2)
-    )
-    bias = "neutral"
-    if any(k in tone for k in ("bull", "beat", "up", "樂觀", "上修")) or surprise >= 5.0 or rev_yoy >= 25.0:
-        bias = "bull"
-    elif any(k in tone for k in ("bear", "miss", "down", "保守", "下修")) or surprise <= -5.0 or rev_yoy <= -15.0:
-        bias = "bear"
-    return {
-        "has_event": has_event,
-        "event_bias": bias,
-        "event_tag": stock.get("event_tag"),
-        "call_tone": stock.get("call_tone"),
-        "rev_yoy": rev_yoy,
-        "earnings_surprise_pct": surprise,
-    }
-
-
 def build_v2_live_candidates(
     stocks: List[Dict[str, Any]],
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, Any]]:
@@ -191,7 +164,6 @@ def build_v2_live_candidates(
             if mtf["d_trend"] != "neutral"
             else ("bull" if chg_pct > 0 else ("bear" if chg_pct < 0 else "neutral"))
         )
-        ev = _extract_event_fields(s, vol_ratio, chg_pct)
 
         score = score_opening_candidate(
             est_trade_val_m=trade_val,
@@ -202,7 +174,7 @@ def build_v2_live_candidates(
             w_trend=mtf["w_trend"],
             t1_trend=d_trend,
             prev_bar_bear_reject=mtf["prev_bar_bear_reject"],
-        ) + (10.0 if ev["has_event"] else 0.0)
+        )
 
         item = {
             "code": code,
@@ -218,7 +190,6 @@ def build_v2_live_candidates(
             "m_trend": mtf["m_trend"],
             "prev_bar_bear_reject": mtf["prev_bar_bear_reject"],
             "v2_score": score,
-            **ev,
         }
 
         if len(fallback_candidates) < 20:
@@ -369,12 +340,8 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             if item["trade_val"] < min_trade_val:
                 continue
 
-            ev_bias = str(item.get("event_bias") or "neutral")
-            has_event = bool(item.get("has_event"))
-            vol_ratio = float(item.get("open_vol_ratio") or 1.0)
-
             if style == "event_orb":
-                if item["or_range_pct"] > 4.0 or vol_ratio < 1.4:
+                if item["or_range_pct"] > 4.0 or item["open_vol_ratio"] < 1.4:
                     continue
                 if item["t1_trend"] == "bull" and item["chg_pct"] >= 0.4:
                     side = "long"
@@ -384,24 +351,8 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                     side = "short"
                 else:
                     continue
-            elif style == "fib":
-                if not has_event and vol_ratio < 1.35:
-                    continue
-                if item["t1_trend"] == "bear" and ev_bias != "bull":
-                    side = "short"
-                elif item["t1_trend"] == "bull" and ev_bias != "bear":
-                    side = "long"
-                else:
-                    continue
             else:
-                if vol_ratio < 1.2:
-                    continue
-                if item["t1_trend"] == "bear" and ev_bias != "bull":
-                    side = "short"
-                elif item["t1_trend"] == "bull" and ev_bias != "bear" and (has_event or vol_ratio >= 1.5):
-                    side = "long"
-                else:
-                    continue
+                side = "short" if item["t1_trend"] == "bear" else "long"
 
             ok, mult, reason = evaluate_v2_committee_gate(
                 bot_id=bot_id,
@@ -415,13 +366,6 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             )
             if not (ok and mult > 0):
                 continue
-
-            if ev_bias != "neutral" and ev_bias != ("bull" if side == "long" else "bear"):
-                mult = round(float(mult) * 0.5, 2)
-                reason = f"{reason}+event_bias_reduce"
-            elif has_event:
-                mult = min(round(float(mult) * 1.15, 2), 1.0)
-                reason = f"{reason}+event_boost"
 
             entry_rec = {"code": item["code"], "side": side, "mult": mult, "reason": reason}
             approved.append(entry_rec)
@@ -488,7 +432,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
     out = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
-        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_abc",
+        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
         "execution_mode": "live_paper_entry",
         "candidate_pool_size": len(pool),
         "diagnostics": diagnostics,
@@ -500,7 +444,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（A/B/C 事件版）")
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（Bot-A 事件共振版）")
     parser.add_argument("--force-eod-close", action="store_true")
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
@@ -510,7 +454,7 @@ def main() -> None:
         for b in res["bots"]
     ]
     print(
-        f"紙上交易 v2 (A/B/C 事件版) 完成 · pool={res['candidate_pool_size']} · "
+        f"紙上交易 v2 (Bot-A 事件共振) 完成 · pool={res['candidate_pool_size']} · "
         f"regime={res['mtf_regime']['regime']} -> {summary}"
     )
 
