@@ -30,13 +30,15 @@ COST_ROUND_TRIP_PCT = 0.435
 
 BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
     "bot_a": {
-        "label": "Bot-A 順勢結構",
-        "style": "bos",
-        "stop_pct": 2.0,
-        "tp_pct": 3.6,
+        "label": "Bot-A 事件共振(ORB/假突破)",
+        "style": "event_orb",
+        "stop_pct": 1.5,
+        "tp_pct": 3.2,
+        "trail_trigger_pct": 1.8,
+        "trail_lock_pct": 0.5,
         "daily_trade_cap": 2,
         "min_trade_val": 8.0,
-        "min_idx": 8,
+        "min_idx": 3,
         "size_ratio": 0.20,
         "max_price": 999999.0,
         "counter_trend_pct": 2.5,
@@ -46,6 +48,8 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "style": "fib",
         "stop_pct": 1.8,
         "tp_pct": 3.8,
+        "trail_trigger_pct": 0.0,
+        "trail_lock_pct": 0.0,
         "daily_trade_cap": 2,
         "min_trade_val": 5.0,
         "min_idx": 4,
@@ -58,6 +62,8 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "style": "guard",
         "stop_pct": 1.8,
         "tp_pct": 3.0,
+        "trail_trigger_pct": 0.0,
+        "trail_lock_pct": 0.0,
         "daily_trade_cap": 1,
         "min_trade_val": 8.0,
         "min_idx": 6,
@@ -98,7 +104,7 @@ def _extract_float(stock: Dict[str, Any], keys: Tuple[str, ...], default: float 
         if v is not None and v != "":
             try:
                 f = float(v)
-                if f == f:  # 非 NaN
+                if f == f:
                     return f
             except Exception:
                 continue
@@ -176,6 +182,7 @@ def build_v2_live_candidates(
             "price": px,
             "trade_val": trade_val,
             "chg_pct": chg_pct,
+            "or_range_pct": or_range_pct,
             "open_vol_ratio": vol_ratio,
             "open_volume_breakout": open_vol_breakout,
             "t1_trend": d_trend,
@@ -256,7 +263,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         positions: List[Dict[str, Any]] = list(old.get("positions") or [])
         trades: List[Dict[str, Any]] = list(old.get("trades") or [])
 
-        # 1. 處理既有持倉的停損／停利／尾盤平倉
+        # 1. 處理既有持倉的停損／停利／保本移動停損／尾盤平倉
         still_open: List[Dict[str, Any]] = []
         for pos in positions:
             code = str(pos.get("code") or "")
@@ -266,15 +273,23 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             cur_px = price_map.get(code, entry_px)
             stop_pct = float(cfg["stop_pct"])
             tp_pct = float(cfg["tp_pct"])
+            trail_trigger_pct = float(cfg.get("trail_trigger_pct") or 0.0)
+            trail_lock_pct = float(cfg.get("trail_lock_pct") or 0.0)
 
             move_pct = (
                 ((cur_px - entry_px) / entry_px * 100.0)
                 if side == "long"
                 else ((entry_px - cur_px) / entry_px * 100.0)
             )
+            trail_active = bool(pos.get("trail_active"))
+            if trail_trigger_pct > 0 and move_pct >= trail_trigger_pct:
+                trail_active = True
+
             exit_reason = None
             if move_pct <= -stop_pct:
                 exit_reason = "stop_loss"
+            elif trail_active and move_pct <= trail_lock_pct:
+                exit_reason = "trail_lock_profit"
             elif move_pct >= tp_pct:
                 exit_reason = "take_profit"
             elif should_close_all and str(pos.get("opened_date") or "") == today_str:
@@ -299,6 +314,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 )
             else:
                 pos["last_px"] = cur_px
+                pos["trail_active"] = trail_active
                 pos["unrealized_pnl"] = (
                     calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
                 )
@@ -325,7 +341,21 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         for item in pool:
             if item["trade_val"] < min_trade_val:
                 continue
-            side = "short" if item["t1_trend"] == "bear" else "long"
+
+            if style == "event_orb":
+                if item["or_range_pct"] > 4.0 or item["open_vol_ratio"] < 1.4:
+                    continue
+                if item["t1_trend"] == "bull" and item["chg_pct"] >= 0.4:
+                    side = "long"
+                elif item["t1_trend"] == "bear" and item["chg_pct"] <= -0.4:
+                    side = "short"
+                elif item["prev_bar_bear_reject"] and item["chg_pct"] >= 0.3:
+                    side = "short"
+                else:
+                    continue
+            else:
+                side = "short" if item["t1_trend"] == "bear" else "long"
+
             ok, mult, reason = evaluate_v2_committee_gate(
                 bot_id=bot_id,
                 side=side,
@@ -343,6 +373,8 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             approved.append(entry_rec)
 
             if should_close_all:
+                continue
+            if style == "event_orb" and hhmm > 1015:
                 continue
             if day_trades_count >= daily_cap:
                 continue
@@ -363,6 +395,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                     "qty": qty,
                     "entry_px": entry_px,
                     "last_px": entry_px,
+                    "trail_active": False,
                     "unrealized_pnl": 0.0,
                     "opened_date": today_str,
                     "opened_at": now_tw.strftime("%H:%M:%S"),
@@ -401,7 +434,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
     out = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
-        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
+        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
         "execution_mode": "live_paper_entry",
         "candidate_pool_size": len(pool),
         "diagnostics": diagnostics,
@@ -413,7 +446,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場")
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（Bot-A 事件共振版）")
     parser.add_argument("--force-eod-close", action="store_true")
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
@@ -423,7 +456,7 @@ def main() -> None:
         for b in res["bots"]
     ]
     print(
-        f"紙上交易 v2 實際進場完成 · pool={res['candidate_pool_size']} · "
+        f"紙上交易 v2 (Bot-A 事件共振) 完成 · pool={res['candidate_pool_size']} · "
         f"regime={res['mtf_regime']['regime']} -> {summary}"
     )
 
