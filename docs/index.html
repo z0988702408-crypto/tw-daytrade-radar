@@ -124,18 +124,43 @@
       const cost = dataJson?.cost_threshold ?? latestJson?.cost_round_trip_pct ?? 0.435;
       document.getElementById('kpiCost').textContent = `${Number(cost).toFixed(3)}%`;
 
-      const review =
+      let review =
         latestJson?.summary ||
         latestJson?.review_summary ||
         postJson?.summary ||
         postJson?.postmarket_review?.summary ||
         dataJson?.summary ||
-        '已完成排程同步，可切換下方分頁查看盤中 15m BOS、多空機器人與 AI 委員會審查。';
+        '';
+
+      if (!review && Array.isArray(latestJson?.decisions) && latestJson.decisions.length) {
+        const counts = { APPROVE: 0, REDUCE: 0, VETO: 0 };
+        for (const d of latestJson.decisions) {
+          const v = String(d?.cro_decision?.verdict || '').toUpperCase();
+          if (v.includes('VETO')) counts.VETO += 1;
+          else if (v.includes('REDUCE')) counts.REDUCE += 1;
+          else counts.APPROVE += 1;
+        }
+        const btTs = latestJson.backtest_updated_at || '-';
+        review = `委員會審查 ${latestJson.decisions.length} 檔（通過 ${counts.APPROVE}、減碼 ${counts.REDUCE}、否決 ${counts.VETO}）；回測基準：${btTs}（排程：週一至五 08:00 / 17:00）。`;
+      }
+      if (!review) {
+        review = '已完成排程同步，可切換下方分頁查看盤中 15m BOS、多空機器人與 AI 委員會審查。';
+      }
       document.getElementById('summaryText').textContent = review;
+
+      const dataTs = toTs(dataJson?.updated_at);
+      const latestTs = toTs(latestJson?.updated_at);
+      const dataIsStale =
+        Array.isArray(latestJson?.decisions) &&
+        latestJson.decisions.length &&
+        (!dataTs || (latestTs - dataTs > 20 * 3600 * 1000));
 
       let rawList = [];
       let sourceLabel = '無來源';
-      if (Array.isArray(dataJson?.stocks) && dataJson.stocks.length) {
+      if (dataIsStale) {
+        rawList = latestJson.decisions;
+        sourceLabel = `latest.json · decisions (${latestJson.updated_at || '-'})`;
+      } else if (Array.isArray(dataJson?.stocks) && dataJson.stocks.length) {
         rawList = dataJson.stocks;
         sourceLabel = `data.json · stocks (${dataJson.updated_at || '-'})`;
       } else if (Array.isArray(dataJson)) {
