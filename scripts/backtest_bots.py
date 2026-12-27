@@ -34,9 +34,10 @@ from multi_paper_bots import (  # type: ignore
 )
 
 try:
-    from multi_paper_bots import LOT_SIZE  # type: ignore
+    from multi_paper_bots import LOT_SIZE, MAX_STOCK_PRICE  # type: ignore
 except Exception:
     LOT_SIZE = 1000
+    MAX_STOCK_PRICE = 1000.0
 
 try:
     from committee_engine import CommitteeEngine  # type: ignore
@@ -363,6 +364,10 @@ def build_daily_opening_pools(
             open_px = float(bars[0][1])
             if open_px <= 0:
                 continue
+            if open_px >= MAX_STOCK_PRICE:
+                close_hist_by_code[code].append(float(bars[-1][4]))
+                prev_day_vol_by_code[code] = sum(b[5] for b in bars)
+                continue
 
             mtf = get_mtf_snapshot_before_day(mtf_by_code.get(code) or {}, day)
             hist = close_hist_by_code[code]
@@ -608,7 +613,7 @@ def simulate_bot_on_bars(
     entry_slippage_ticks = int(profile["entry_slippage_ticks"])
     stop_slippage_ticks = int(profile["stop_slippage_ticks"])
     daily_cap = int(profile["daily_cap"])
-    price_cap = float(cfg.get("max_price") or 999999.0)
+    price_cap = min(float(cfg.get("max_price") or MAX_STOCK_PRICE), MAX_STOCK_PRICE)
     min_trade_val = float(profile["min_trade_val"])
     min_idx = int(profile["min_idx"])
     size_ratio = float(profile["size_ratio"])
@@ -640,7 +645,7 @@ def simulate_bot_on_bars(
                 skip_reasons["low_trade_val"] += 1
                 continue
             open_px = float(stock.get("open_px") or bars[0][1])
-            if open_px <= 0 or open_px > price_cap:
+            if open_px <= 0 or open_px >= price_cap:
                 skip_reasons["price_cap"] += 1
                 continue
             or_high = float(stock.get("or_high") or max(b[2] for b in bars[:3]))
@@ -729,6 +734,7 @@ def simulate_bot_on_bars(
         "label": cfg.get("label") or bot_id,
         "style": style,
         "lot_size": LOT_SIZE,
+        "max_price": price_cap,
         "stop_pct": stop_pct,
         "tp_pct": tp_pct,
         "trail_trigger_pct": trail_trigger_pct,
@@ -837,7 +843,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股版）")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股 · <1000元）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -909,9 +915,10 @@ def main() -> None:
         "generated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
         "lot_size": LOT_SIZE,
+        "max_stock_price": MAX_STOCK_PRICE,
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000_sub_1000",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -929,7 +936,7 @@ def main() -> None:
         },
     }
     save_json(OUT_PATH, report)
-    print(f"回測完成 (v2 Bot-A 事件共振 · 整張 1000 股 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
+    print(f"回測完成 (v2 Bot-A 事件共振 · 整張 1000 股 · <1000元 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
 if __name__ == "__main__":
