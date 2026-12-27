@@ -7,7 +7,7 @@ import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
@@ -31,7 +31,6 @@ from multi_paper_bots import (  # type: ignore
     COST_ROUND_TRIP_PCT,
     INITIAL_CAPITAL,
     calc_pnl,
-    resolve_suite_route,
 )
 
 try:
@@ -480,6 +479,55 @@ def build_daily_opening_pools(
     return pools_by_day, regime_by_day, {"pool_limit": pool_limit, "max_gap_abs_pct": max_gap_abs_pct, "days": day_summaries}
 
 
+def match_bot_signal(
+    style: str,
+    stock: Dict[str, Any],
+    pct_from_open: float,
+    counter_pct: float,
+    c: float,
+    or_high: float,
+    or_low: float,
+) -> Tuple[Optional[str], str]:
+    if abs(pct_from_open) >= counter_pct:
+        return None, "counter_trend_blocked"
+
+    t1_trend = str(stock.get("t1_trend") or "neutral").lower()
+    bias = str(stock.get("open_bias") or "neutral").lower()
+    range_pct = float(stock.get("or_range_pct") or 0.0)
+
+    if style == "event_orb":
+        if range_pct > 4.0:
+            return None, "or_range_too_wide"
+        open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
+        if open_vol_ratio < 1.4:
+            return None, "low_open_vol"
+
+        prev_reject = bool(stock.get("prev_bar_bear_reject"))
+
+        if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
+            return "long", "event_orb_long"
+        if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
+            return "short", "event_orb_short"
+        if prev_reject and c < or_high and pct_from_open >= 0.3:
+            return "short", "failed_breakout_short"
+        return None, "event_orb_wait"
+
+    if style == "fib":
+        if range_pct > 4.5:
+            return None, "open_range_too_wide"
+        if bias == "bull" and t1_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+            return "long", "fib_long"
+        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+            return "short", "fib_short"
+        return None, "fib_bias_mismatch"
+
+    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull":
+        return "long", "guard_long"
+    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear":
+        return "short", "guard_short"
+    return None, "guard_wait"
+
+
 def apply_tick_slippage(price: float, side: str, is_exit_stop: bool, ticks: int) -> float:
     if ticks <= 0:
         return price
@@ -586,7 +634,6 @@ def simulate_bot_on_bars(
             "short_mult": 0.85,
         }
         day_trades = 0
-        traded_keys: Set[Tuple[str, str]] = set()
         reserved_notional = 0.0
         max_day_notional = cash * 0.60
 
@@ -616,28 +663,12 @@ def simulate_bot_on_bars(
                 if style == "event_orb" and hhmm > "10:15":
                     continue
                 pct_from_open = (c - open_px) / open_px * 100.0
-                if abs(pct_from_open) >= counter_pct:
-                    skip_reasons["counter_trend_blocked"] += 1
-                    continue
-
-                side, _, suite_mult, route_reason = resolve_suite_route(
-                    bot_id=bot_id,
-                    style=style,
-                    stock=stock,
-                    regime=day_regime,
-                    pct_from_open=pct_from_open,
-                    c=c,
-                    or_high=or_high,
-                    or_low=or_low,
-                )
-                if not side or suite_mult <= 0:
-                    skip_reasons[route_reason] += 1
-                    continue
-                if (code, side) in traded_keys:
-                    skip_reasons["same_day_symbol_locked"] += 1
-                    continue
-
                 bos_ok = idx >= 6
+                side, reason = match_bot_signal(style, stock, pct_from_open, counter_pct, c, or_high, or_low)
+                if not side:
+                    skip_reasons[reason] += 1
+                    continue
+
                 verdict, size_mult, gate_reason = gate.decide(
                     run_id, bot_id, style, stock, day_regime, side, c, pct_from_open, bos_ok, stage="trade"
                 )
@@ -645,7 +676,7 @@ def simulate_bot_on_bars(
                     skip_reasons[gate_reason] += 1
                     continue
 
-                effective_mult = min(float(size_mult) * opening_mult * suite_mult, 1.0)
+                effective_mult = min(float(size_mult) * opening_mult, 1.0)
                 avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
                 entry_exec_px = apply_tick_slippage(c, side, is_exit_stop=False, ticks=entry_slippage_ticks)
                 lot_cost = max(entry_exec_px, 1.0) * LOT_SIZE
@@ -669,7 +700,6 @@ def simulate_bot_on_bars(
                 pnl = _calc_trade_pnl(side, entry_exec_px, exit_px, qty)
                 cash += pnl
                 day_trades += 1
-                traded_keys.add((code, side))
                 entered = True
                 peak = max(peak, cash)
                 dd = (peak - cash) / peak * 100.0 if peak > 0 else 0.0
@@ -813,7 +843,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（5 套組路由 · 整張 · <1000元）")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股 · <1000元）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -888,7 +918,7 @@ def main() -> None:
         "max_stock_price": MAX_STOCK_PRICE,
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_suites_abc_lot_1000_sub_1000",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000_sub_1000",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -906,7 +936,7 @@ def main() -> None:
         },
     }
     save_json(OUT_PATH, report)
-    print(f"回測完成 (v2 5套組路由 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
+    print(f"回測完成 (v2 Bot-A 事件共振 · 整張 1000 股 · <1000元 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
 if __name__ == "__main__":
