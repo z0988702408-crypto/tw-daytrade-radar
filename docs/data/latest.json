@@ -1,12 +1,12 @@
 {
-  "run_id": "20261227_1747_postmarket",
+  "run_id": "20261227_1753_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-27 17:47:58",
-  "backtest_updated_at": "2026-12-27 17:47:39",
+  "updated_at": "2026-12-27 17:53:14",
+  "backtest_updated_at": "2026-12-27 17:52:59",
   "decisions": [
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "6446",
       "name": "藥華藥",
       "source_bots": [],
@@ -43,8 +43,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "3596",
       "name": "智易",
       "source_bots": [],
@@ -81,8 +81,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "8046",
       "name": "南電",
       "source_bots": [],
@@ -119,8 +119,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "6285",
       "name": "啟碁",
       "source_bots": [],
@@ -157,8 +157,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [],
@@ -195,8 +195,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261227_1747_postmarket",
-      "timestamp": "2026-12-27T17:47:58",
+      "run_id": "20261227_1753_postmarket",
+      "timestamp": "2026-12-27T17:53:14",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [],
@@ -261,17 +261,16 @@
           "discipline_score": 100,
           "status": "HEALTHY",
           "max_multiplier": 1.0,
-          "trades": 8,
-          "win_rate": 25.0,
-          "profit_factor": 0.88,
-          "max_drawdown_pct": 0.32,
+          "trades": 5,
+          "win_rate": 40.0,
+          "profit_factor": 1.15,
+          "max_drawdown_pct": 0.26,
           "strengths": [
-            "已累積回測紀錄（勝率：25.0%，8 筆）",
+            "已累積回測紀錄（勝率：40.0%，5 筆）",
             "回測期間未檢出明顯停損或留倉違規"
           ],
           "weaknesses": [
-            "回測最大回撤（MDD）：0.32%",
-            "獲利因子（PF 0.88）仍低於 1.0"
+            "回測最大回撤（MDD）：0.26%"
           ],
           "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
         },
@@ -280,17 +279,17 @@
           "discipline_score": 100,
           "status": "HEALTHY",
           "max_multiplier": 1.0,
-          "trades": 9,
-          "win_rate": 33.3,
-          "profit_factor": 0.27,
-          "max_drawdown_pct": 0.54,
+          "trades": 8,
+          "win_rate": 25.0,
+          "profit_factor": 0.45,
+          "max_drawdown_pct": 0.73,
           "strengths": [
-            "已累積回測紀錄（勝率：33.3%，9 筆）",
+            "已累積回測紀錄（勝率：25.0%，8 筆）",
             "回測期間未檢出明顯停損或留倉違規"
           ],
           "weaknesses": [
-            "回測最大回撤（MDD）：0.54%",
-            "獲利因子（PF 0.27）仍低於 1.0"
+            "回測最大回撤（MDD）：0.73%",
+            "獲利因子（PF 0.45）仍低於 1.0"
           ],
           "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
         },
@@ -299,17 +298,17 @@
           "discipline_score": 100,
           "status": "HEALTHY",
           "max_multiplier": 1.0,
-          "trades": 4,
-          "win_rate": 25.0,
-          "profit_factor": 0.65,
+          "trades": 3,
+          "win_rate": 33.3,
+          "profit_factor": 0.28,
           "max_drawdown_pct": 0.3,
           "strengths": [
-            "已累積回測紀錄（勝率：25.0%，4 筆）",
+            "已累積回測紀錄（勝率：33.3%，3 筆）",
             "回測期間未檢出明顯停損或留倉違規"
           ],
           "weaknesses": [
             "回測最大回撤（MDD）：0.30%",
-            "獲利因子（PF 0.65）仍低於 1.0"
+            "獲利因子（PF 0.28）仍低於 1.0"
           ],
           "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
         }
@@ -330,12 +329,11 @@
         "status": "HEALTHY",
         "max_multiplier": 1.0,
         "strengths": [
-          "已累積回測紀錄（勝率：25.0%，8 筆）",
+          "已累積回測紀錄（勝率：40.0%，5 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：0.32%",
-          "獲利因子（PF 0.88）仍低於 1.0"
+          "回測最大回撤（MDD）：0.26%"
         ],
         "violations": [],
         "improvements": [
@@ -347,12 +345,12 @@
         "status": "HEALTHY",
         "max_multiplier": 1.0,
         "strengths": [
-          "已累積回測紀錄（勝率：33.3%，9 筆）",
+          "已累積回測紀錄（勝率：25.0%，8 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：0.54%",
-          "獲利因子（PF 0.27）仍低於 1.0"
+          "回測最大回撤（MDD）：0.73%",
+          "獲利因子（PF 0.45）仍低於 1.0"
         ],
         "violations": [],
         "improvements": [
@@ -364,12 +362,12 @@
         "status": "HEALTHY",
         "max_multiplier": 1.0,
         "strengths": [
-          "已累積回測紀錄（勝率：25.0%，4 筆）",
+          "已累積回測紀錄（勝率：33.3%，3 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
           "回測最大回撤（MDD）：0.30%",
-          "獲利因子（PF 0.65）仍低於 1.0"
+          "獲利因子（PF 0.28）仍低於 1.0"
         ],
         "violations": [],
         "improvements": [
@@ -385,17 +383,16 @@
         "discipline_score": 100,
         "status": "HEALTHY",
         "max_multiplier": 1.0,
-        "trades": 8,
-        "win_rate": 25.0,
-        "profit_factor": 0.88,
-        "max_drawdown_pct": 0.32,
+        "trades": 5,
+        "win_rate": 40.0,
+        "profit_factor": 1.15,
+        "max_drawdown_pct": 0.26,
         "strengths": [
-          "已累積回測紀錄（勝率：25.0%，8 筆）",
+          "已累積回測紀錄（勝率：40.0%，5 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：0.32%",
-          "獲利因子（PF 0.88）仍低於 1.0"
+          "回測最大回撤（MDD）：0.26%"
         ],
         "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
       },
@@ -404,17 +401,17 @@
         "discipline_score": 100,
         "status": "HEALTHY",
         "max_multiplier": 1.0,
-        "trades": 9,
-        "win_rate": 33.3,
-        "profit_factor": 0.27,
-        "max_drawdown_pct": 0.54,
+        "trades": 8,
+        "win_rate": 25.0,
+        "profit_factor": 0.45,
+        "max_drawdown_pct": 0.73,
         "strengths": [
-          "已累積回測紀錄（勝率：33.3%，9 筆）",
+          "已累積回測紀錄（勝率：25.0%，8 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
-          "回測最大回撤（MDD）：0.54%",
-          "獲利因子（PF 0.27）仍低於 1.0"
+          "回測最大回撤（MDD）：0.73%",
+          "獲利因子（PF 0.45）仍低於 1.0"
         ],
         "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
       },
@@ -423,17 +420,17 @@
         "discipline_score": 100,
         "status": "HEALTHY",
         "max_multiplier": 1.0,
-        "trades": 4,
-        "win_rate": 25.0,
-        "profit_factor": 0.65,
+        "trades": 3,
+        "win_rate": 33.3,
+        "profit_factor": 0.28,
         "max_drawdown_pct": 0.3,
         "strengths": [
-          "已累積回測紀錄（勝率：25.0%，4 筆）",
+          "已累積回測紀錄（勝率：33.3%，3 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
           "回測最大回撤（MDD）：0.30%",
-          "獲利因子（PF 0.65）仍低於 1.0"
+          "獲利因子（PF 0.28）仍低於 1.0"
         ],
         "action": "維持 1.5% 硬停損與 1.8% 分批停利，每週抽檢被 VETO 標的的事後走勢"
       }
