@@ -5,7 +5,7 @@ import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
@@ -74,6 +74,71 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "counter_trend_pct": 2.5,
     },
 }
+
+
+def resolve_suite_route(
+    bot_id: str,
+    style: str,
+    stock: Dict[str, Any],
+    regime: Dict[str, Any],
+    pct_from_open: float,
+    c: float,
+    or_high: float,
+    or_low: float,
+) -> Tuple[str, str, float, str]:
+    """把 5 套組路由為 Bot-A/B/C 的 (side, suite_name, suite_mult, reason)。"""
+    reg = str(regime.get("regime") or "neutral").lower()
+    t1_trend = str(stock.get("t1_trend") or "neutral").lower()
+    prev_reject = bool(stock.get("prev_bar_bear_reject"))
+    range_pct = float(stock.get("or_range_pct") or 0.0)
+    vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
+    trade_val = float(stock.get("trade_val") or 0.0)
+
+    # 套組 5：流動性 / 防軋空總開關
+    if trade_val < 5.0 or float(stock.get("price") or stock.get("open_px") or 0.0) >= MAX_STOCK_PRICE:
+        return "", "suite_5_liquidity_guard", 0.0, "suite5_blocked"
+
+    # 套組 4：事件 / 量能催化標籤
+    event_catalyst = vol_ratio >= 1.6 and abs(pct_from_open) >= 0.8
+    suite_boost = 1.15 if event_catalyst else 1.0
+
+    if style == "event_orb":
+        # 套組 1：ORB 突破 / 假突破反手
+        if range_pct > 4.0 or vol_ratio < 1.4:
+            return "", "suite_1_orb", 0.0, "orb_filter_skip"
+        if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
+            return "long", "suite_1_orb+suite_4_event", min(1.0, suite_boost), "event_orb_long"
+        if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
+            return "short", "suite_1_orb+suite_4_event", min(1.0, suite_boost), "event_orb_short"
+        if prev_reject and c < or_high and pct_from_open >= 0.3:
+            return "short", "suite_1_orb+suite_4_event", min(1.0, suite_boost), "failed_breakout_short"
+        return "", "suite_1_orb", 0.0, "event_orb_wait"
+
+    if style == "fib":
+        if range_pct > 4.5:
+            return "", "suite_3_mtf_trend", 0.0, "open_range_too_wide"
+        # 盤整日（neutral）：套組 2 均值回歸 / 乖離拉回
+        if reg == "neutral":
+            if pct_from_open >= 1.0 and (prev_reject or t1_trend != "bull"):
+                return "short", "suite_2_mean_reversion", 0.75, "mr_fade_high"
+            if pct_from_open <= -1.0 and t1_trend != "bear":
+                return "long", "suite_2_mean_reversion", 0.75, "mr_fade_low"
+            return "", "suite_2_mean_reversion", 0.0, "mr_wait"
+        # 趨勢日：套組 3 多週期均線順勢
+        if t1_trend == "bear" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
+            return "short", "suite_3_mtf_trend", min(1.0, 0.9 * suite_boost), "fib_trend_short"
+        if t1_trend == "bull" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+            return "long", "suite_3_mtf_trend", min(1.0, 0.85 * suite_boost), "fib_trend_long"
+        return "", "suite_3_mtf_trend", 0.0, "fib_bias_mismatch"
+
+    # Bot-C：套組 5 防軋空保守組 + 套組 3 順勢確認
+    if vol_ratio < 1.25:
+        return "", "suite_5_liquidity_guard", 0.0, "guard_low_vol"
+    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear":
+        return "short", "suite_5_liquidity_guard", 0.85, "guard_short"
+    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull" and reg != "bear":
+        return "long", "suite_5_liquidity_guard", 0.75, "guard_long"
+    return "", "suite_5_liquidity_guard", 0.0, "guard_wait"
 
 
 def calc_pnl(
@@ -333,7 +398,15 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         day_trades_count = sum(1 for t in trades if str(t.get("date") or "") == today_str) + sum(
             1 for p in positions if str(p.get("opened_date") or "") == today_str
         )
-        open_keys = {(str(p.get("code")), str(p.get("side"))) for p in positions}
+        traded_keys: Set[Tuple[str, str]] = {
+            (str(p.get("code")), str(p.get("side")))
+            for p in positions
+            if str(p.get("opened_date") or "") == today_str
+        } | {
+            (str(t.get("code")), str(t.get("side")))
+            for t in trades
+            if str(t.get("date") or "") == today_str
+        }
         reserved_notional = sum(
             float(p.get("entry_px") or 0.0) * int(p.get("qty") or 0) for p in positions
         )
@@ -345,26 +418,29 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         size_ratio = float(cfg["size_ratio"])
         min_trade_val = float(cfg["min_trade_val"])
         max_price = float(cfg.get("max_price") or MAX_STOCK_PRICE)
+        counter_pct = float(cfg.get("counter_trend_pct") or 2.5)
 
         for item in pool:
             if item["trade_val"] < min_trade_val:
                 continue
-            if float(item["price"]) >= max_price:
+            entry_px = float(item["price"])
+            if entry_px >= max_price:
+                continue
+            if abs(float(item["chg_pct"])) >= counter_pct:
                 continue
 
-            if style == "event_orb":
-                if item["or_range_pct"] > 4.0 or item["open_vol_ratio"] < 1.4:
-                    continue
-                if item["t1_trend"] == "bull" and item["chg_pct"] >= 0.4:
-                    side = "long"
-                elif item["t1_trend"] == "bear" and item["chg_pct"] <= -0.4:
-                    side = "short"
-                elif item["prev_bar_bear_reject"] and item["chg_pct"] >= 0.3:
-                    side = "short"
-                else:
-                    continue
-            else:
-                side = "short" if item["t1_trend"] == "bear" else "long"
+            side, suite_name, suite_mult, route_reason = resolve_suite_route(
+                bot_id=bot_id,
+                style=style,
+                stock=item,
+                regime=regime,
+                pct_from_open=float(item["chg_pct"]),
+                c=entry_px,
+                or_high=entry_px * 1.005,
+                or_low=entry_px * 0.995,
+            )
+            if not side or suite_mult <= 0:
+                continue
 
             ok, mult, reason = evaluate_v2_committee_gate(
                 bot_id=bot_id,
@@ -379,7 +455,9 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
             if not (ok and mult > 0):
                 continue
 
-            entry_rec = {"code": item["code"], "side": side, "mult": mult, "reason": reason}
+            effective_mult = round(min(float(mult) * suite_mult, 1.0), 3)
+            full_reason = f"{suite_name}:{route_reason}|{reason}"
+            entry_rec = {"code": item["code"], "side": side, "mult": effective_mult, "reason": full_reason}
             approved.append(entry_rec)
 
             if should_close_all:
@@ -388,13 +466,12 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 continue
             if day_trades_count >= daily_cap:
                 continue
-            if (item["code"], side) in open_keys:
+            if (item["code"], side) in traded_keys:
                 continue
 
-            entry_px = float(item["price"])
             avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
             lot_cost = max(entry_px, 1.0) * LOT_SIZE
-            lots = int((avail_cash * size_ratio * float(mult)) // lot_cost)
+            lots = int((avail_cash * size_ratio * effective_mult) // lot_cost)
             qty = lots * LOT_SIZE
             if lots < 1:
                 continue
@@ -412,11 +489,11 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                     "unrealized_pnl": 0.0,
                     "opened_date": today_str,
                     "opened_at": now_tw.strftime("%H:%M:%S"),
-                    "mult": mult,
-                    "reason": reason,
+                    "mult": effective_mult,
+                    "reason": full_reason,
                 }
             )
-            open_keys.add((item["code"], side))
+            traded_keys.add((item["code"], side))
             reserved_notional += entry_px * qty
             day_trades_count += 1
 
@@ -447,7 +524,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
     out = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
-        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
+        "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_suites_abc_lot_1000_sub_1000",
         "execution_mode": "live_paper_entry_lot_1000_sub_1000",
         "lot_size": LOT_SIZE,
         "max_stock_price": MAX_STOCK_PRICE,
@@ -461,7 +538,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（整張 1,000 股 · 股價 < 1000）")
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2（5 套組路由 · 整張 1,000 股 · <1000元）")
     parser.add_argument("--force-eod-close", action="store_true")
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
@@ -471,7 +548,7 @@ def main() -> None:
         for b in res["bots"]
     ]
     print(
-        f"紙上交易 v2 (整張 1000 股 · <1000元) 完成 · pool={res['candidate_pool_size']} · "
+        f"紙上交易 v2 (5套組路由) 完成 · pool={res['candidate_pool_size']} · "
         f"regime={res['mtf_regime']['regime']} -> {summary}"
     )
 
