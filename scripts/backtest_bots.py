@@ -34,6 +34,11 @@ from multi_paper_bots import (  # type: ignore
 )
 
 try:
+    from multi_paper_bots import LOT_SIZE  # type: ignore
+except Exception:
+    LOT_SIZE = 1000
+
+try:
     from committee_engine import CommitteeEngine  # type: ignore
     from schemas import BotProposal  # type: ignore
 except Exception:
@@ -494,16 +499,12 @@ def match_bot_signal(
 
         prev_reject = bool(stock.get("prev_bar_bear_reject"))
 
-        # 模式 A：順勢突破（ORB）
         if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
             return "long", "event_orb_long"
         if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
             return "short", "event_orb_short"
-
-        # 模式 B：假突破反手（針對前日爆量收黑／長上影的空方慣性）
         if prev_reject and c < or_high and pct_from_open >= 0.3:
             return "short", "failed_breakout_short"
-
         return None, "event_orb_wait"
 
     if style == "fib":
@@ -673,8 +674,10 @@ def simulate_bot_on_bars(
                 effective_mult = min(float(size_mult) * opening_mult, 1.0)
                 avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
                 entry_exec_px = apply_tick_slippage(c, side, is_exit_stop=False, ticks=entry_slippage_ticks)
-                qty = int((avail_cash * size_ratio * effective_mult) // max(entry_exec_px, 1.0))
-                if qty < 1:
+                lot_cost = max(entry_exec_px, 1.0) * LOT_SIZE
+                lots = int((avail_cash * size_ratio * effective_mult) // lot_cost)
+                qty = lots * LOT_SIZE
+                if lots < 1:
                     skip_reasons["insufficient_budget"] += 1
                     continue
 
@@ -696,7 +699,7 @@ def simulate_bot_on_bars(
                 peak = max(peak, cash)
                 dd = (peak - cash) / peak * 100.0 if peak > 0 else 0.0
                 max_dd_pct = max(max_dd_pct, dd)
-                trades.append({"day": day, "code": code, "side": side, "pnl": pnl})
+                trades.append({"day": day, "code": code, "side": side, "lots": lots, "qty": qty, "pnl": pnl})
                 break
             if entered and day_trades >= daily_cap:
                 break
@@ -725,6 +728,7 @@ def simulate_bot_on_bars(
         "bot_id": bot_id,
         "label": cfg.get("label") or bot_id,
         "style": style,
+        "lot_size": LOT_SIZE,
         "stop_pct": stop_pct,
         "tp_pct": tp_pct,
         "trail_trigger_pct": trail_trigger_pct,
@@ -833,7 +837,7 @@ def run_slice_evaluation(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（Bot-A 事件共振版）")
+    parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股版）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
     parser.add_argument("--limit-symbols", type=int, default=40)
     parser.add_argument("--pool-limit", type=int, default=20)
@@ -904,9 +908,10 @@ def main() -> None:
     report = {
         "generated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "cost_round_trip_pct": float(COST_ROUND_TRIP_PCT),
+        "lot_size": LOT_SIZE,
         "symbols_count": len(codes),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
+        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
@@ -924,7 +929,7 @@ def main() -> None:
         },
     }
     save_json(OUT_PATH, report)
-    print(f"回測完成 (v2 Bot-A 事件共振 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
+    print(f"回測完成 (v2 Bot-A 事件共振 · 整張 1000 股 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
 if __name__ == "__main__":
