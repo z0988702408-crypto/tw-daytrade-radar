@@ -27,6 +27,7 @@ PAPER_OUT_PATH = Path("docs/data/paper_bots.json")
 
 INITIAL_CAPITAL = 1_000_000.0
 COST_ROUND_TRIP_PCT = 0.435
+LOT_SIZE = 1000
 
 BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
     "bot_a": {
@@ -304,6 +305,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                         "code": code,
                         "name": pos.get("name") or code,
                         "side": side,
+                        "lots": qty // LOT_SIZE,
                         "qty": qty,
                         "entry_px": entry_px,
                         "exit_px": cur_px,
@@ -313,6 +315,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 )
             else:
                 pos["last_px"] = cur_px
+                pos["lots"] = qty // LOT_SIZE
                 pos["trail_active"] = trail_active
                 pos["unrealized_pnl"] = (
                     calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
@@ -381,8 +384,10 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
             entry_px = float(item["price"])
             avail_cash = max(0.0, min(cash, max_day_notional - reserved_notional))
-            qty = int((avail_cash * size_ratio * float(mult)) // max(entry_px, 1.0))
-            if qty < 1:
+            lot_cost = max(entry_px, 1.0) * LOT_SIZE
+            lots = int((avail_cash * size_ratio * float(mult)) // lot_cost)
+            qty = lots * LOT_SIZE
+            if lots < 1:
                 continue
 
             positions.append(
@@ -390,6 +395,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                     "code": item["code"],
                     "name": item["name"],
                     "side": side,
+                    "lots": lots,
                     "qty": qty,
                     "entry_px": entry_px,
                     "last_px": entry_px,
@@ -433,7 +439,8 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
     out = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
-        "execution_mode": "live_paper_entry",
+        "execution_mode": "live_paper_entry_lot_1000",
+        "lot_size": LOT_SIZE,
         "candidate_pool_size": len(pool),
         "diagnostics": diagnostics,
         "mtf_regime": regime,
@@ -444,7 +451,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（Bot-A 事件共振版）")
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（整張 1,000 股版）")
     parser.add_argument("--force-eod-close", action="store_true")
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
@@ -454,7 +461,7 @@ def main() -> None:
         for b in res["bots"]
     ]
     print(
-        f"紙上交易 v2 (Bot-A 事件共振) 完成 · pool={res['candidate_pool_size']} · "
+        f"紙上交易 v2 (整張 1,000 股) 完成 · pool={res['candidate_pool_size']} · "
         f"regime={res['mtf_regime']['regime']} -> {summary}"
     )
 
