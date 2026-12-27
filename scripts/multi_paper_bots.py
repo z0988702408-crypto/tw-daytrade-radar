@@ -28,6 +28,7 @@ PAPER_OUT_PATH = Path("docs/data/paper_bots.json")
 INITIAL_CAPITAL = 1_000_000.0
 COST_ROUND_TRIP_PCT = 0.435
 LOT_SIZE = 1000
+MAX_STOCK_PRICE = 1000.0
 
 BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
     "bot_a": {
@@ -41,7 +42,7 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "min_trade_val": 8.0,
         "min_idx": 3,
         "size_ratio": 0.20,
-        "max_price": 999999.0,
+        "max_price": MAX_STOCK_PRICE,
         "counter_trend_pct": 2.5,
     },
     "bot_b": {
@@ -55,7 +56,7 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "min_trade_val": 5.0,
         "min_idx": 4,
         "size_ratio": 0.20,
-        "max_price": 999999.0,
+        "max_price": MAX_STOCK_PRICE,
         "counter_trend_pct": 2.5,
     },
     "bot_c": {
@@ -69,7 +70,7 @@ BOT_CONFIGS: Dict[str, Dict[str, Any]] = {
         "min_trade_val": 8.0,
         "min_idx": 6,
         "size_ratio": 0.15,
-        "max_price": 999999.0,
+        "max_price": MAX_STOCK_PRICE,
         "counter_trend_pct": 2.5,
     },
 }
@@ -144,6 +145,7 @@ def build_v2_live_candidates(
     skipped_no_code = 0
     skipped_low_trade_val = 0
     skipped_no_price = 0
+    skipped_high_price = 0
 
     for s in stocks:
         code = str(s.get("code") or s.get("symbol") or "").strip()
@@ -202,6 +204,9 @@ def build_v2_live_candidates(
         if px <= 0:
             skipped_no_price += 1
             continue
+        if px >= MAX_STOCK_PRICE:
+            skipped_high_price += 1
+            continue
 
         scored.append(item)
 
@@ -217,6 +222,7 @@ def build_v2_live_candidates(
         "skipped_no_code": skipped_no_code,
         "skipped_low_trade_val": skipped_low_trade_val,
         "skipped_no_price": skipped_no_price,
+        "skipped_high_price": skipped_high_price,
     }
     return top_pool, regime, diagnostics
 
@@ -338,9 +344,12 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         daily_cap = int(cfg["daily_trade_cap"])
         size_ratio = float(cfg["size_ratio"])
         min_trade_val = float(cfg["min_trade_val"])
+        max_price = float(cfg.get("max_price") or MAX_STOCK_PRICE)
 
         for item in pool:
             if item["trade_val"] < min_trade_val:
+                continue
+            if float(item["price"]) >= max_price:
                 continue
 
             if style == "event_orb":
@@ -439,8 +448,9 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
     out = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
         "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
-        "execution_mode": "live_paper_entry_lot_1000",
+        "execution_mode": "live_paper_entry_lot_1000_sub_1000",
         "lot_size": LOT_SIZE,
+        "max_stock_price": MAX_STOCK_PRICE,
         "candidate_pool_size": len(pool),
         "diagnostics": diagnostics,
         "mtf_regime": regime,
@@ -451,7 +461,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（整張 1,000 股版）")
+    parser = argparse.ArgumentParser(description="盤中模擬機器人 v2 實際進場（整張 1,000 股 · 股價 < 1000）")
     parser.add_argument("--force-eod-close", action="store_true")
     parser.add_argument("--reset", action="store_true")
     args = parser.parse_args()
@@ -461,7 +471,7 @@ def main() -> None:
         for b in res["bots"]
     ]
     print(
-        f"紙上交易 v2 (整張 1,000 股) 完成 · pool={res['candidate_pool_size']} · "
+        f"紙上交易 v2 (整張 1000 股 · <1000元) 完成 · pool={res['candidate_pool_size']} · "
         f"regime={res['mtf_regime']['regime']} -> {summary}"
     )
 
