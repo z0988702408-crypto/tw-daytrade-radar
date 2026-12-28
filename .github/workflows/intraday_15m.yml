@@ -34,13 +34,28 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
+      - name: Refresh base market data if available
+        if: ${{ inputs.reset_seed != true }}
+        env:
+          PYTHONPATH: scripts
+        run: |
+          if [ -f scripts/fetch_data.py ]; then
+            python scripts/fetch_data.py || echo "fetch_data.py skipped/failed, keeping existing data.json"
+          fi
+
       - name: Run intraday scanner
         if: ${{ inputs.reset_seed != true }}
+        env:
+          PYTHONPATH: scripts
         run: |
           if [ -f scripts/intraday_scanner.py ]; then
             python scripts/intraday_scanner.py
           else
             echo "intraday_scanner.py not found, skipping scan step."
+          fi
+          if [ -f docs/intraday.json ]; then
+            mkdir -p docs/data
+            cp docs/intraday.json docs/data/intraday.json
           fi
 
       - name: Run multi paper bots
@@ -58,10 +73,11 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git add docs/data/paper_bots.json docs/data/paper_portfolio.json
-          if [ -f docs/data/intraday.json ]; then
-            git add docs/data/intraday.json
-          fi
+          for f in docs/data/data.json docs/data/intraday.json docs/data/paper_bots.json docs/data/paper_portfolio.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
 
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit."
