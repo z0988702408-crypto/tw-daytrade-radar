@@ -8,7 +8,7 @@
     :root {
       --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
       --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
-      --good: #22c55e; --bad: #ef4444;
+      --good: #22c55e; --bad: #ef4444; --warn: #f59e0b;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -16,14 +16,38 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.45;
     }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     h1 { font-size: 1.15rem; margin: 0; }
     .meta { font-size: 0.74rem; color: var(--muted); }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(148,163,184,.14); gap: 10px; }
     .row:last-child { border-bottom: none; }
     .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap; }
-    .good { color: var(--good); } .bad { color: var(--bad); }
+    .good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+    .action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .action-btn {
+      padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid rgba(56,189,248,.45); background: rgba(56,189,248,.16); color: #e0f2fe;
+      cursor: pointer;
+    }
+    .action-btn.secondary {
+      border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.16); color: #dcfce7;
+    }
+    .action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .mini-btn {
+      padding: 5px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .cfg-panel {
+      display: none; margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed rgba(148,163,184,.25);
+    }
+    .cfg-panel.open { display: block; }
+    .cfg-grid { display: grid; gap: 8px; }
+    .cfg-input {
+      width: 100%; padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.82rem;
+    }
     .seg-bar { display: flex; gap: 8px; margin: 8px 0 10px; }
     .seg-btn {
       flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
@@ -46,11 +70,43 @@
       <h1>台股雷達 · 中長期投研</h1>
       <div class="meta" id="meta">載入中...</div>
     </div>
-    <span class="tag">波段 / 持股</span>
+    <button type="button" class="mini-btn" onclick="toggleCfg()">API 設定</button>
   </header>
 
   <div class="card">
-    <strong>盤前 / 盤後投研摘要</strong>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>快速觸發 Actions</strong>
+      <span class="meta" id="apiStatus">尚未設定 Token</span>
+    </div>
+    <div class="action-bar">
+      <button type="button" class="action-btn" id="btnRunPost" onclick="triggerWorkflow('postmarket', this)">
+        跑盤後投研
+      </button>
+      <button type="button" class="action-btn secondary" id="btnRunBt" onclick="triggerWorkflow('backtest', this)">
+        跑 3Y/5Y 回測
+      </button>
+    </div>
+    <div class="meta" id="actionMsg" style="margin-top:8px;">點選按鈕會呼叫 GitHub workflow_dispatch。</div>
+
+    <div class="cfg-panel" id="cfgPanel">
+      <div class="cfg-grid">
+        <input class="cfg-input" id="ghOwner" placeholder="GitHub Owner（例如 z0988702408-crypto）" />
+        <input class="cfg-input" id="ghRepo" placeholder="Repo 名稱（例如 tw-daytrade-radar）" />
+        <input class="cfg-input" id="ghWorkflow" placeholder="Workflow 檔名（預設 swing-pipeline.yml）" />
+        <input class="cfg-input" id="ghToken" type="password" placeholder="Fine-grained PAT（僅存於本機 localStorage）" />
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="mini-btn" onclick="saveCfg()">儲存設定</button>
+          <button type="button" class="mini-btn" onclick="clearToken()">清除 Token</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>盤前 / 盤後投研摘要</strong>
+      <button type="button" class="mini-btn" onclick="init()">重新整理</button>
+    </div>
     <div id="reportSummary" class="meta" style="margin-top:6px;">讀取中...</div>
   </div>
 
@@ -79,16 +135,123 @@
   </nav>
 
   <script>
+    const STORAGE_KEY = 'tw_radar_gh_cfg_v1';
     const BT_MAP = {
       '3y': './data/backtest_swing_3y.json',
       '5y': './data/backtest_swing_5y.json',
     };
+
+    function guessRepoInfo() {
+      const parts = location.pathname.split('/').filter(Boolean);
+      const host = location.hostname || '';
+      const owner = host.endsWith('.github.io') ? host.replace('.github.io', '') : '';
+      const repo = parts.length > 0 ? parts[0] : '';
+      return { owner, repo, workflow: 'swing-pipeline.yml', token: '' };
+    }
+
+    function loadCfg() {
+      const fallback = guessRepoInfo();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+          owner: (saved.owner || fallback.owner || '').trim(),
+          repo: (saved.repo || fallback.repo || '').trim(),
+          workflow: (saved.workflow || fallback.workflow || 'swing-pipeline.yml').trim(),
+          token: (saved.token || '').trim(),
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function syncCfgInputs() {
+      const cfg = loadCfg();
+      document.getElementById('ghOwner').value = cfg.owner;
+      document.getElementById('ghRepo').value = cfg.repo;
+      document.getElementById('ghWorkflow').value = cfg.workflow;
+      document.getElementById('ghToken').value = cfg.token;
+      const statusEl = document.getElementById('apiStatus');
+      if (cfg.token && cfg.owner && cfg.repo) {
+        statusEl.textContent = `${cfg.owner}/${cfg.repo} · 已就緒`;
+        statusEl.className = 'meta good';
+      } else {
+        statusEl.textContent = '尚未設定 Token';
+        statusEl.className = 'meta warn';
+      }
+    }
+
+    function toggleCfg() {
+      document.getElementById('cfgPanel').classList.toggle('open');
+    }
+
+    function saveCfg() {
+      const cfg = {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        workflow: document.getElementById('ghWorkflow').value.trim() || 'swing-pipeline.yml',
+        token: document.getElementById('ghToken').value.trim(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      syncCfgInputs();
+      document.getElementById('actionMsg').textContent = '已儲存 API 設定至本機瀏覽器。';
+    }
+
+    function clearToken() {
+      const cfg = loadCfg();
+      cfg.token = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      syncCfgInputs();
+      document.getElementById('actionMsg').textContent = '已清除 Token。';
+    }
+
+    async function triggerWorkflow(mode, btnEl) {
+      const cfg = loadCfg();
+      const msgEl = document.getElementById('actionMsg');
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        document.getElementById('cfgPanel').classList.add('open');
+        msgEl.innerHTML = '<span class="warn">請先填寫 Owner、Repo 與 Fine-grained PAT 再觸發。</span>';
+        return;
+      }
+
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = '送出中...';
+      msgEl.textContent = `正在呼叫 ${cfg.workflow} (mode=${mode})...`;
+
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/actions/workflows/${encodeURIComponent(cfg.workflow)}/dispatches`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${cfg.token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ref: 'main', inputs: { mode } }),
+        });
+
+        if (resp.status === 204) {
+          msgEl.innerHTML = `<span class="good">已觸發 ${mode}（HTTP 204），請等 Actions 跑完後再重新整理。</span>`;
+        } else {
+          const errText = await resp.text();
+          msgEl.innerHTML = `<span class="bad">觸發失敗（HTTP ${resp.status}）：${errText.slice(0, 120)}</span>`;
+        }
+      } catch (err) {
+        msgEl.innerHTML = `<span class="bad">網路錯誤：${err.message}</span>`;
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    }
+
     async function getJson(path) {
       try {
         const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
         return r.ok ? await r.json() : null;
       } catch { return null; }
     }
+
     async function loadBt(horizon) {
       document.getElementById('btn3y').classList.toggle('active', horizon === '3y');
       document.getElementById('btn5y').classList.toggle('active', horizon === '5y');
@@ -97,7 +260,7 @@
       const meta = document.getElementById('btMeta');
       if (!rep || !Array.isArray(rep.leaderboard)) {
         meta.textContent = horizon;
-        box.innerHTML = `<div class="meta">尚未產出 ${BT_MAP[horizon]}，請先執行回測 Workflow。</div>`;
+        box.innerHTML = `<div class="meta">尚未產出 ${BT_MAP[horizon]}，可點上方「跑 3Y/5Y 回測」。</div>`;
         return;
       }
       meta.textContent = `${rep.generated_at} · ${rep.mode}`;
@@ -107,7 +270,9 @@
         return `<div class="row"><div><strong>${b.label}</strong><div class="meta">平倉 ${b.closed_trades} · 持倉 ${b.open_positions} · PF ${b.profit_factor ?? '-'} · MDD ${b.max_drawdown_pct}%</div></div><span class="tag ${cls}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()}</span></div>`;
       }).join('');
     }
+
     async function init() {
+      syncCfgInputs();
       const [post, latest] = await Promise.all([getJson('./data/post_market.json'), getJson('./data/latest.json')]);
       document.getElementById('meta').textContent = `更新：${latest?.updated_at || post?.generated_at || '-'}`;
       document.getElementById('reportSummary').textContent = post?.summary || latest?.summary || '尚無盤前/盤後報告。';
@@ -117,6 +282,7 @@
         : '<div class="meta">尚無投研裁決。</div>';
       await loadBt('3y');
     }
+
     init();
   </script>
 </body>
