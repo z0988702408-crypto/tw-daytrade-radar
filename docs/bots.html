@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 持股機器人與回測</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
+    .kpi .val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .seg-bar { display: flex; gap: 8px; margin: 8px 0 10px; }
+    .seg-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .seg-btn.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.18); }
+    .filter-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 8px 0 10px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.2); }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid rgba(148,163,184,.14); gap: 10px;
+    }
+    .row:last-child { border-bottom: none; }
+    .tag {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap;
+    }
+    .tag.good, .good { color: #86efac; }
+    .tag.good { background: rgba(34,197,94,.2); }
+    .tag.bad, .bad { color: #fca5a5; }
+    .tag.bad { background: rgba(239,68,68,.2); }
+    .tag.warn, .warn { color: #fcd34d; }
+    .tag.warn { background: rgba(245,158,11,.18); }
+    .pos-card {
+      background: var(--surface); border: 1px solid rgba(148,163,184,.18);
+      border-radius: 12px; padding: 10px 11px; margin-bottom: 8px;
+    }
+    .pos-card:last-child { margin-bottom: 0; }
+    .pos-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pos-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed rgba(148,163,184,.16);
+      font-size: 0.72rem;
+    }
+    .pos-grid .lbl { color: var(--muted); font-size: 0.67rem; }
+    .pos-grid .val { font-weight: 700; margin-top: 1px; }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>中長期持股機器人 · 庫存與回測</h1>
+      <div class="meta" id="meta">載入中...</div>
+    </div>
+    <button class="btn" type="button" onclick="init()">重新整理</button>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">跨日總持股檔數</div><div class="val" id="kpiPosCount">-</div></div>
+    <div class="kpi"><div class="lbl">未實現損益合計</div><div class="val" id="kpiUnrealized">-</div></div>
+  </div>
+
+  <!-- 3Y / 5Y 回測對照卡片 -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>3Y / 5Y 回測績效對照</strong>
+      <span class="meta" id="btMeta">-</span>
+    </div>
+    <div class="seg-bar">
+      <button type="button" id="btn3y" class="seg-btn active" onclick="loadBacktest('3y')">日K / 3年</button>
+      <button type="button" id="btn5y" class="seg-btn" onclick="loadBacktest('5y')">週K / 5年</button>
+    </div>
+    <div id="btBox"><div class="meta">讀取回測報表中...</div></div>
+  </section>
+
+  <!-- Bot-A / B / C 跨日持倉明細 -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>跨日持倉明細</strong>
+      <span class="meta" id="posMeta">-</span>
+    </div>
+    <div class="filter-bar" id="botFilterBar">
+      <button type="button" class="chip active" data-bot="ALL">全部</button>
+      <button type="button" class="chip" data-bot="bot_a">Bot-A 趨勢成長</button>
+      <button type="button" class="chip" data-bot="bot_b">Bot-B 斐波低接</button>
+      <button type="button" class="chip" data-bot="bot_c">Bot-C 存股核心</button>
+    </div>
+    <div id="posBox"><div class="meta">讀取持倉明細中...</div></div>
+  </section>
+
+  <nav class="tabbar">
+    <a class="tab" href="./index.html">主頁</a>
+    <a class="tab" href="./intraday.html">盤中監控</a>
+    <a class="tab active" href="./bots.html">持股機器人</a>
+    <a class="tab" href="./committee.html">投研委員會</a>
+  </nav>
+
+  <script>
+    const BT_FILES = {
+      '3y': './data/backtest_swing_3y.json',
+      '5y': './data/backtest_swing_5y.json'
+    };
+
+    const BOT_LABELS = {
+      bot_a: 'Bot-A 趨勢成長',
+      bot_b: 'Bot-B 斐波低接',
+      bot_c: 'Bot-C 存股核心'
+    };
+
+    let currentHorizon = '3y';
+    let currentBotFilter = 'ALL';
+    let allPositions = [];
+    let latestBtReport = null;
+
+    async function tryJson(path) {
+      try {
+        const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function fmtNum(v, digits = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      return Number(v).toFixed(digits);
+    }
+
+    function fmtMoney(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      const n = Math.round(Number(v));
+      return `${n > 0 ? '+' : ''}${n.toLocaleString()}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderBacktest(report) {
+      const box = document.getElementById('btBox');
+      const meta = document.getElementById('btMeta');
+      if (!report || !Array.isArray(report.leaderboard)) {
+        meta.textContent = currentHorizon;
+        box.innerHTML = `<div class="meta">尚未產出 ${BT_FILES[currentHorizon]}，請先執行回測 Workflow。</div>`;
+        return;
+      }
+      meta.textContent = `${report.generated_at || '-'} · ${report.mode || currentHorizon}`;
+      box.innerHTML = report.leaderboard.map(b => {
+        const pnl = Number(b.total_pnl || 0);
+        const cls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
+        const pf = b.profit_factor == null ? '-' : Number(b.profit_factor).toFixed(2);
+        const ret = b.return_pct == null ? '-' : `${Number(b.return_pct) > 0 ? '+' : ''}${Number(b.return_pct).toFixed(2)}%`;
+        return `
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(b.label || b.bot_id)}</strong>
+              <div class="meta">
+                報酬 ${ret} · 平倉 ${b.closed_trades ?? 0} · 持倉 ${b.open_positions ?? 0}<br/>
+                勝率 ${fmtNum(b.win_rate, 1)}% · PF ${pf} · MDD ${fmtNum(b.max_drawdown_pct, 2)}%
+              </div>
+            </div>
+            <span class="tag ${cls}">${fmtMoney(pnl)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadBacktest(horizon) {
+      currentHorizon = horizon in BT_FILES ? horizon : '3y';
+      document.getElementById('btn3y')?.classList.toggle('active', currentHorizon === '3y');
+      document.getElementById('btn5y')?.classList.toggle('active', currentHorizon === '5y');
+      const rep = await tryJson(BT_FILES[currentHorizon]);
+      latestBtReport = rep;
+      renderBacktest(rep);
+    }
+
+    function renderPositions() {
+      const box = document.getElementById('posBox');
+      const kpiCount = document.getElementById('kpiPosCount');
+      const kpiUnreal = document.getElementById('kpiUnrealized');
+
+      const filtered = currentBotFilter === 'ALL'
+        ? allPositions
+        : allPositions.filter(p => String(p.bot_id || '').toLowerCase() === currentBotFilter);
+
+      const totalUnreal = allPositions.reduce((acc, p) => {
+        const px = Number(p.current_price ?? p.avg_cost ?? 0);
+        const cost = Number(p.avg_cost ?? 0);
+        const shares = Number(p.shares ?? 0);
+        const pnl = p.unrealized_pnl != null ? Number(p.unrealized_pnl) : (px - cost) * shares;
+        return acc + (Number.isFinite(pnl) ? pnl : 0);
+      }, 0);
+
+      kpiCount.textContent = allPositions.length;
+      kpiUnreal.textContent = allPositions.length ? fmtMoney(totalUnreal) : '-';
+      kpiUnreal.style.color = totalUnreal > 0 ? 'var(--good)' : (totalUnreal < 0 ? 'var(--bad)' : 'var(--accent)');
+
+      if (!filtered.length) {
+        const openHint = latestBtReport?.leaderboard?.map(b => `${b.bot_id}: ${b.open_positions ?? 0}檔`).join(' · ');
+        box.innerHTML = allPositions.length
+          ? `<div class="meta">此機器人目前無跨日持倉。</div>`
+          : `<div class="meta">尚未讀取到 ./data/bots_positions.json 詳細庫存。<br/>${openHint ? `最近回測持倉數參考：${openHint}` : '請在 pipeline 輸出 bots_positions.json 後重新整理。'}</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(p => {
+        const botId = String(p.bot_id || '').toLowerCase();
+        const botName = BOT_LABELS[botId] || p.bot_label || p.bot_id || '-';
+        const shares = Number(p.shares || 0);
+        const avg = Number(p.avg_cost || 0);
+        const cur = Number(p.current_price ?? avg);
+        const high = Number(p.highest_px ?? Math.max(avg, cur));
+        const pnl = p.unrealized_pnl != null ? Number(p.unrealized_pnl) : (cur - avg) * shares;
+        const pct = avg > 0 ? ((cur - avg) / avg * 100) : 0;
+        const ddFromPeak = high > 0 ? ((high - cur) / high * 100) : 0;
+        const cls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
+        const ddCls = ddFromPeak >= 10 ? 'warn' : '';
+        return `
+          <div class="pos-card">
+            <div class="pos-head">
+              <div>
+                <strong>${escapeHtml(p.code)} ${escapeHtml(p.name || '')}</strong>
+                <div class="meta">${escapeHtml(botName)} · 進場 ${escapeHtml(p.entry_day || '-')}</div>
+              </div>
+              <span class="tag ${cls}">${fmtMoney(pnl)} (${pct > 0 ? '+' : ''}${fmtNum(pct, 1)}%)</span>
+            </div>
+            <div class="pos-grid">
+              <div><div class="lbl">股數</div><div class="val">${shares.toLocaleString()}</div></div>
+              <div><div class="lbl">均價 / 現價</div><div class="val">${fmtNum(avg)} / ${fmtNum(cur)}</div></div>
+              <div><div class="lbl">高點回檔</div><div class="val ${ddCls}">-${fmtNum(ddFromPeak, 1)}%</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function init() {
+      const [posJson] = await Promise.all([
+        tryJson('./data/bots_positions.json'),
+        loadBacktest(currentHorizon)
+      ]);
+
+      if (posJson && Array.isArray(posJson.positions)) {
+        allPositions = posJson.positions;
+        document.getElementById('posMeta').textContent = `更新：${posJson.updated_at || '-'}`;
+      } else if (Array.isArray(posJson)) {
+        allPositions = posJson;
+        document.getElementById('posMeta').textContent = `${allPositions.length} 筆`;
+      } else {
+        allPositions = [];
+        document.getElementById('posMeta').textContent = '無明細檔';
+      }
+
+      document.getElementById('meta').textContent =
+        `更新：${posJson?.updated_at || latestBtReport?.generated_at || '-'}`;
+      renderPositions();
+    }
+
+    document.querySelectorAll('#botFilterBar .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentBotFilter = btn.dataset.bot;
+        document.querySelectorAll('#botFilterBar .chip').forEach(c => c.classList.toggle('active', c === btn));
+        renderPositions();
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>
