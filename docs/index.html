@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 中長期投研總覽</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --good: #22c55e; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(148,163,184,.14); gap: 10px; }
+    .row:last-child { border-bottom: none; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap; }
+    .good { color: var(--good); } .bad { color: var(--bad); }
+    .seg-bar { display: flex; gap: 8px; margin: 8px 0 10px; }
+    .seg-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .seg-btn.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.18); }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>台股雷達 · 中長期投研</h1>
+      <div class="meta" id="meta">載入中...</div>
+    </div>
+    <span class="tag">波段 / 持股</span>
+  </header>
+
+  <div class="card">
+    <strong>盤前 / 盤後投研摘要</strong>
+    <div id="reportSummary" class="meta" style="margin-top:6px;">讀取中...</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>中長期機器人回測</strong>
+      <span class="meta" id="btMeta">-</span>
+    </div>
+    <div class="seg-bar">
+      <button type="button" id="btn3y" class="seg-btn active" onclick="loadBt('3y')">日K / 3年</button>
+      <button type="button" id="btn5y" class="seg-btn" onclick="loadBt('5y')">週K / 5年</button>
+    </div>
+    <div id="btBox"></div>
+  </div>
+
+  <div class="card">
+    <strong>AI 委員會 5 維度最新裁決</strong>
+    <div id="decisionBox"></div>
+  </div>
+
+  <nav class="tabbar">
+    <a class="tab active" href="./index.html">主頁</a>
+    <a class="tab" href="./intraday.html">盤中監控</a>
+    <a class="tab" href="./bots.html">持股機器人</a>
+    <a class="tab" href="./committee.html">投研委員會</a>
+  </nav>
+
+  <script>
+    const BT_MAP = {
+      '3y': './data/backtest_swing_3y.json',
+      '5y': './data/backtest_swing_5y.json',
+    };
+    async function getJson(path) {
+      try {
+        const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
+        return r.ok ? await r.json() : null;
+      } catch { return null; }
+    }
+    async function loadBt(horizon) {
+      document.getElementById('btn3y').classList.toggle('active', horizon === '3y');
+      document.getElementById('btn5y').classList.toggle('active', horizon === '5y');
+      const rep = await getJson(BT_MAP[horizon]);
+      const box = document.getElementById('btBox');
+      const meta = document.getElementById('btMeta');
+      if (!rep || !Array.isArray(rep.leaderboard)) {
+        meta.textContent = horizon;
+        box.innerHTML = `<div class="meta">尚未產出 ${BT_MAP[horizon]}，請先執行回測 Workflow。</div>`;
+        return;
+      }
+      meta.textContent = `${rep.generated_at} · ${rep.mode}`;
+      box.innerHTML = rep.leaderboard.map(b => {
+        const pnl = Number(b.total_pnl || 0);
+        const cls = pnl >= 0 ? 'good' : 'bad';
+        return `<div class="row"><div><strong>${b.label}</strong><div class="meta">平倉 ${b.closed_trades} · 持倉 ${b.open_positions} · PF ${b.profit_factor ?? '-'} · MDD ${b.max_drawdown_pct}%</div></div><span class="tag ${cls}">${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()}</span></div>`;
+      }).join('');
+    }
+    async function init() {
+      const [post, latest] = await Promise.all([getJson('./data/post_market.json'), getJson('./data/latest.json')]);
+      document.getElementById('meta').textContent = `更新：${latest?.updated_at || post?.generated_at || '-'}`;
+      document.getElementById('reportSummary').textContent = post?.summary || latest?.summary || '尚無盤前/盤後報告。';
+      const decs = Array.isArray(latest?.decisions) ? latest.decisions.slice(0, 12) : [];
+      document.getElementById('decisionBox').innerHTML = decs.length
+        ? decs.map(d => `<div class="row"><div><strong>${d.code} ${d.name || ''}</strong><div class="meta">${d.thesis || ''}</div></div><span class="tag">${d.cio_rating || 'HOLD'}</span></div>`).join('')
+        : '<div class="meta">尚無投研裁決。</div>';
+      await loadBt('3y');
+    }
+    init();
+  </script>
+</body>
+</html>
