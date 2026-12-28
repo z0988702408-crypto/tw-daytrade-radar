@@ -842,6 +842,18 @@ def run_slice_evaluation(
     }
 
 
+def _eligible_stock(s: Dict[str, Any]) -> bool:
+    if not s.get("code"):
+        return False
+    px = float(s.get("close") or s.get("price") or s.get("last_price") or 0.0)
+    if px >= MAX_STOCK_PRICE:
+        return False
+    trade_val = float(s.get("trade_val") or 0.0)
+    if trade_val > 0 and trade_val < 5.0:
+        return False
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股 · <1000元）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
@@ -860,7 +872,9 @@ def main() -> None:
     if not isinstance(stocks, list):
         stocks = []
 
-    selected = stocks[args.offset : args.offset + args.limit_symbols]
+    # 修正：切片前先排除高價股與低流動性標的，避免浪費有效樣本數
+    eligible = [s for s in stocks if _eligible_stock(s)]
+    selected = eligible[args.offset : args.offset + args.limit_symbols]
     codes = [str(s.get("code")) for s in selected if s.get("code")]
     use_cache = not args.no_cache
     bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache) for code in codes}
@@ -917,6 +931,7 @@ def main() -> None:
         "lot_size": LOT_SIZE,
         "max_stock_price": MAX_STOCK_PRICE,
         "symbols_count": len(codes),
+        "eligible_before_slice": len(eligible),
         "offset": args.offset,
         "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000_sub_1000",
         "committee_gated": True,

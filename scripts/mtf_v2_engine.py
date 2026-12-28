@@ -254,9 +254,10 @@ def evaluate_v2_committee_gate(
     if side == "long":
         if m_trend == "bear" and w_trend == "bear":
             return False, 0.0, "mw_bear_blocks_long"
-        if is_bear_regime and style != "bos":
+        # 修正：原本寫 style != "bos" 會誤殺所有 event_orb / guard 策略；改為只擋空方日的純 fib 逆勢多
+        if is_bear_regime and style == "fib":
             return False, 0.0, "bear_regime_fib_blocked"
-        if (is_bear_regime or prev_reject) and not open_vol_ok:
+        if (is_bear_regime or prev_reject) and not (open_vol_ok or bos_ok):
             return False, 0.0, "long_blocked_no_vol_breakout"
         if not bos_ok and pct_from_open < 0.8:
             return False, 0.0, "long_missing_bos"

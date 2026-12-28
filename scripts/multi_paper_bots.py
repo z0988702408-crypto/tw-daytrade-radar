@@ -271,12 +271,22 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         trades: List[Dict[str, Any]] = list(old.get("trades") or [])
 
         still_open: List[Dict[str, Any]] = []
+        missing_quote_codes: List[str] = []
         for pos in positions:
             code = str(pos.get("code") or "")
             side = str(pos.get("side") or "long")
             entry_px = float(pos.get("entry_px") or 0.0)
             qty = int(pos.get("qty") or 0)
-            cur_px = price_map.get(code, entry_px)
+
+            # 修正：缺即時報價時不退回 entry_px 硬扣 0.435% 造成假虧損
+            if code not in price_map:
+                missing_quote_codes.append(code)
+                pos["quote_missing"] = True
+                still_open.append(pos)
+                continue
+
+            cur_px = price_map[code]
+            pos["quote_missing"] = False
             stop_pct = float(cfg["stop_pct"])
             tp_pct = float(cfg["tp_pct"])
             trail_trigger_pct = float(cfg.get("trail_trigger_pct") or 0.0)
@@ -302,7 +312,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 exit_reason = "eod_flat"
 
             if exit_reason and qty > 0 and entry_px > 0:
-                pnl = calc_pnl(side, entry_px, cur_px, qty)
+                pnl = calc_pnl(side, entry_px, cur_px, qty, cost_pct=COST_ROUND_TRIP_PCT)
                 cash = round(cash + pnl, 2)
                 trades.append(
                     {
@@ -323,8 +333,11 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 pos["last_px"] = cur_px
                 pos["lots"] = qty // LOT_SIZE
                 pos["trail_active"] = trail_active
+                # 修正：未實現損益與已實現損益統一扣除來回成本口徑
                 pos["unrealized_pnl"] = (
-                    calc_pnl(side, entry_px, cur_px, qty, cost_pct=0.0) if qty > 0 else 0.0
+                    calc_pnl(side, entry_px, cur_px, qty, cost_pct=COST_ROUND_TRIP_PCT)
+                    if qty > 0
+                    else 0.0
                 )
                 still_open.append(pos)
 
@@ -344,7 +357,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
         daily_cap = int(cfg["daily_trade_cap"])
         size_ratio = float(cfg["size_ratio"])
         min_trade_val = float(cfg["min_trade_val"])
-        max_price = float(cfg.get("max_price") or MAX_STOCK_PRICE)
+        max_price = min(float(cfg.get("max_price") or MAX_STOCK_PRICE), MAX_STOCK_PRICE)
 
         for item in pool:
             if item["trade_val"] < min_trade_val:
@@ -409,6 +422,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                     "entry_px": entry_px,
                     "last_px": entry_px,
                     "trail_active": False,
+                    "quote_missing": False,
                     "unrealized_pnl": 0.0,
                     "opened_date": today_str,
                     "opened_at": now_tw.strftime("%H:%M:%S"),
@@ -438,6 +452,7 @@ def run_paper_bots_v2(force_eod_close: bool = False, reset: bool = False) -> Dic
                 "profit_factor": pf,
                 "open_positions": len(positions),
                 "closed_trades": len(trades),
+                "missing_quote_codes": missing_quote_codes,
                 "positions": positions,
                 "trades": trades[-50:],
                 "v2_approved_count": len(approved),

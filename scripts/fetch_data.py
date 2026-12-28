@@ -1,9 +1,10 @@
 import json
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import requests
 
+TZ_TW = timezone(timedelta(hours=8))
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15"
 }
@@ -11,7 +12,9 @@ HEADERS = {
 COST_THRESHOLD_PCT = 0.435
 MIN_TRADE_VALUE_E = 5.0   # 億元
 MIN_AMPLITUDE_PCT = 2.0   # %
+MAX_STOCK_PRICE = 1000.0  # 排除 >= 1000 元高價股
 MAX_CANDIDATES = 80       # 擴大盤前候選池，讓機器人有更多當沖標的可挑
+OUT_PATH = os.path.join("docs", "data", "data.json")
 
 
 def to_float(val):
@@ -189,14 +192,16 @@ def calc_daytrade_score(stock):
 
 
 def main():
-    os.makedirs("docs", exist_ok=True)
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    now_tw = datetime.now(TZ_TW)
     whitelist = get_twse_daytrade_whitelist()
     quotes = get_twse_daily_quotes()
 
-    today_str = datetime.now().strftime("%Y%m%d")
+    today_str = now_tw.strftime("%Y%m%d")
     dt_vol_map = get_twse_daytrade_ratio(today_str)
 
     candidates = []
+    skipped_high_price = 0
     for item in quotes:
         code = item.get("Code", "").strip()
         name = item.get("Name", "").strip()
@@ -213,6 +218,9 @@ def main():
         trade_vol = to_float(item.get("TradeVolume"))
 
         if close_p <= 0 or trade_val < MIN_TRADE_VALUE_E:
+            continue
+        if close_p >= MAX_STOCK_PRICE:
+            skipped_high_price += 1
             continue
 
         prev_close = close_p - change
@@ -258,17 +266,19 @@ def main():
     top_candidates.sort(key=lambda x: x["daytrade_score"], reverse=True)
 
     output = {
-        "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "updated_at": now_tw.strftime("%Y-%m-%d %H:%M"),
         "cost_threshold": COST_THRESHOLD_PCT,
         "min_trade_val": MIN_TRADE_VALUE_E,
+        "max_stock_price": MAX_STOCK_PRICE,
+        "skipped_high_price": skipped_high_price,
         "max_candidates": MAX_CANDIDATES,
         "stocks": top_candidates
     }
 
-    with open("docs/data.json", "w", encoding="utf-8") as f:
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"完成！共產出 {len(top_candidates)} 檔當沖候選股。")
+    print(f"完成！共產出 {len(top_candidates)} 檔當沖候選股（排除 >= {MAX_STOCK_PRICE} 元 {skipped_high_price} 檔）-> {OUT_PATH}")
 
 
 if __name__ == "__main__":

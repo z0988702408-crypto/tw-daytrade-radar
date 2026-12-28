@@ -19,6 +19,7 @@ DATA_CANDIDATES = (
     "docs/data/data.json",
     "docs/data.json",
 )
+OUT_PATH = os.path.join("docs", "data", "intraday.json")
 
 
 def to_float(val):
@@ -395,7 +396,7 @@ def evaluate_entry_plan(stock: dict, live: dict | None, bos_fib: dict | None, si
 
 
 def main():
-    os.makedirs("docs", exist_ok=True)
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     now_tw = datetime.now(TZ_TW)
     signal_window_open = is_tw_signal_window(now_tw)
 
@@ -442,12 +443,12 @@ def main():
         "plans": plans,
     }
 
-    with open("docs/intraday.json", "w", encoding="utf-8") as f:
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
     print(
         f"完成 15m 掃描：{len(plans)} 檔（濾除 >=1000 元 {filter_stats['skipped_high_price']} 檔），"
-        f"符合進場 {output['ready_count']} 檔 · source={source_path}"
+        f"符合進場 {output['ready_count']} 檔 · source={source_path} -> {OUT_PATH}"
     )
 
 
