@@ -33,6 +33,30 @@
     .row:last-child { border-bottom: none; }
     .tag { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap; }
     .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+    .seg-bar { display: flex; gap: 8px; margin: 8px 0 10px; }
+    .seg-btn {
+      flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .seg-btn.active {
+      color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.18);
+    }
+    .sub-block {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed rgba(148,163,184,.25);
+    }
+    .sub-title {
+      font-size: 0.78rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mini-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; padding: 5px 0; font-size: 0.74rem;
+      border-bottom: 1px solid rgba(148,163,184,.09);
+    }
+    .mini-row:last-child { border-bottom: none; }
+    .mini-key { color: #e2e8f0; font-weight: 600; white-space: nowrap; }
+    .mini-val { color: var(--muted); text-align: right; word-break: break-word; }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -67,6 +91,20 @@
   </div>
 
   <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong>歷史回測週期切換</strong>
+      <span class="meta" id="btMeta">-</span>
+    </div>
+    <div class="seg-bar">
+      <button type="button" id="btnBt5m" class="seg-btn active" onclick="switchBacktestCycle('5m')">5分K / 60天</button>
+      <button type="button" id="btnBt60m" class="seg-btn" onclick="switchBacktestCycle('60m')">60分K / 1年</button>
+    </div>
+    <div id="btBox"><div class="meta">讀取回測報表中...</div></div>
+    <div id="btSliceBox" class="sub-block" style="display:none;"></div>
+    <div id="btWindowBox" class="sub-block" style="display:none;"></div>
+  </div>
+
+  <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
       <strong>清單快照</strong>
       <span class="meta" id="listSource">-</span>
@@ -82,6 +120,12 @@
   </nav>
 
   <script>
+    const BACKTEST_FILES = {
+      '5m': './data/backtest_report.json',
+      '60m': './data/backtest_report_60m_1y.json'
+    };
+    let currentBtCycle = '5m';
+
     async function tryJson(path) {
       try {
         const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
@@ -100,6 +144,125 @@
       if (!v) return 0;
       const n = Date.parse(String(v).replace(' ', 'T'));
       return Number.isNaN(n) ? 0 : n;
+    }
+
+    function fmtBotPfWr(bot) {
+      const trades = Number(bot?.total_trades ?? bot?.trades ?? 0);
+      if (!trades) return `${bot?.bot_id || 'bot'}: - (0)`;
+      const pf = bot?.profit_factor ?? bot?.pf;
+      const pfStr = pf == null ? '-' : Number(pf).toFixed(2);
+      const wr = bot?.win_rate == null ? '' : ` ${Number(bot.win_rate).toFixed(0)}%`;
+      return `${bot?.bot_id || 'bot'}: PF ${pfStr}${wr}`;
+    }
+
+    function renderSliceSummary(report) {
+      const el = document.getElementById('btSliceBox');
+      if (!el) return;
+      const slices = report?.cross_validation?.slices;
+      if (!slices || typeof slices !== 'object') {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      const order = ['full', 'first_half', 'second_half'];
+      const keys = [...order.filter(k => slices[k]), ...Object.keys(slices).filter(k => !order.includes(k))];
+      if (!keys.length) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      const reg = report?.mtf_regime?.counts;
+      const regText = reg
+        ? `bull ${reg.bull ?? 0} · neutral ${reg.neutral ?? 0} · bear ${reg.bear ?? 0}`
+        : '';
+      const rowsHtml = keys.map(k => {
+        const s = slices[k] || {};
+        const lb = Array.isArray(s.leaderboard) ? s.leaderboard : [];
+        const text = lb.length ? lb.map(fmtBotPfWr).join(' · ') : '無交易資料';
+        return `<div class="mini-row"><span class="mini-key">${k} (${s.days_count ?? 0}d)</span><span class="mini-val">${text}</span></div>`;
+      }).join('');
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div class="sub-title"><span>股票池切片對照</span><span class="meta">${regText}</span></div>
+        ${rowsHtml}
+      `;
+    }
+
+    function renderRollingWindowSummary(report) {
+      const el = document.getElementById('btWindowBox');
+      if (!el) return;
+      const windows = report?.cross_validation?.rolling_windows;
+      if (!Array.isArray(windows) || !windows.length) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      const activeWindows = windows.filter(w =>
+        Array.isArray(w.bots) && w.bots.some(b => Number(b.trades || 0) > 0)
+      );
+      const list = activeWindows.length ? activeWindows : windows.slice(-5);
+      const rowsHtml = list.map(w => {
+        const bots = Array.isArray(w.bots) ? w.bots : [];
+        const active = bots.filter(b => Number(b.trades || 0) > 0);
+        const valText = active.length
+          ? active.map(b => {
+              const pf = b.pf == null ? '-' : Number(b.pf).toFixed(2);
+              const pnl = Number(b.total_pnl || 0);
+              const sign = pnl > 0 ? '+' : '';
+              return `${b.bot_id}: PF ${pf} (${sign}${Math.round(pnl).toLocaleString()})`;
+            }).join(' · ')
+          : '無交易';
+        return `<div class="mini-row"><span class="mini-key">${w.window || '-'}</span><span class="mini-val">${valText}</span></div>`;
+      }).join('');
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div class="sub-title">
+          <span>滾動視窗摘要</span>
+          <span class="meta">${activeWindows.length}/${windows.length} 個有成交視窗</span>
+        </div>
+        ${rowsHtml}
+      `;
+    }
+
+    async function switchBacktestCycle(cycle) {
+      currentBtCycle = cycle in BACKTEST_FILES ? cycle : '5m';
+      document.getElementById('btnBt5m')?.classList.toggle('active', currentBtCycle === '5m');
+      document.getElementById('btnBt60m')?.classList.toggle('active', currentBtCycle === '60m');
+
+      const btMeta = document.getElementById('btMeta');
+      const btBox = document.getElementById('btBox');
+      const report = await tryJson(BACKTEST_FILES[currentBtCycle]);
+
+      if (!report || !Array.isArray(report.leaderboard)) {
+        btMeta.textContent = currentBtCycle;
+        btBox.innerHTML = currentBtCycle === '60m'
+          ? '<div class="meta">尚未產生 backtest_report_60m_1y.json，請先執行 60m/1y 回測並推上 repo。</div>'
+          : '<div class="meta">尚無回測報表資料。</div>';
+        document.getElementById('btSliceBox').style.display = 'none';
+        document.getElementById('btWindowBox').style.display = 'none';
+        return;
+      }
+
+      btMeta.textContent = `${report.generated_at || '-'} · ${report.pool_mode || currentBtCycle}`;
+      btBox.innerHTML = report.leaderboard.map(bot => {
+        const pnl = Number(bot.total_pnl || 0);
+        const cls = pnl > 0 ? 'good' : (pnl < 0 ? 'bad' : '');
+        const pf = bot.profit_factor == null ? '-' : Number(bot.profit_factor).toFixed(2);
+        const mdd = bot.max_drawdown_pct == null ? '-' : `${Number(bot.max_drawdown_pct).toFixed(2)}%`;
+        const wr = bot.win_rate == null ? '-' : `${Number(bot.win_rate).toFixed(1)}%`;
+        return `
+          <div class="row">
+            <div>
+              <strong>${bot.label || bot.bot_id}</strong>
+              <div class="meta">${bot.total_trades || 0} 筆 · 勝率 ${wr} · PF ${pf} · MDD ${mdd}</div>
+            </div>
+            <span class="tag ${cls}">${pnl > 0 ? '+' : ''}${Math.round(pnl).toLocaleString()}</span>
+          </div>
+        `;
+      }).join('');
+
+      renderSliceSummary(report);
+      renderRollingWindowSummary(report);
     }
 
     async function loadAll() {
@@ -180,21 +343,22 @@
       const box = document.getElementById('listBox');
       if (!rawList.length) {
         box.innerHTML = '<div class="meta">目前無清單資料，請先執行更新排程。</div>';
-        return;
+      } else {
+        box.innerHTML = rawList.slice(0, 20).map(item => {
+          const sym = item.code || item.symbol || '-';
+          const name = item.name || item.stock_name || '';
+          const price = item.close ?? item.price ?? item.entry_ref ?? item.deterministic_metrics?.entry_ref ?? '';
+          const pct = fmtPct(item.pct_change);
+          const pctCls = Number(item.pct_change) > 0 ? 'good' : (Number(item.pct_change) < 0 ? 'bad' : '');
+          const bias = item.fib_bias ? item.fib_bias.toUpperCase() : '';
+          const score = item.daytrade_score !== undefined ? `分 ${Number(item.daytrade_score).toFixed(1)}` : '';
+          const tag = item.cro_decision?.verdict || item.tag || item.direction || bias || '觀察';
+          const sub = [price ? `收盤 ${price}` : '', pct ? `<span class="${pctCls}">${pct}</span>` : '', score].filter(Boolean).join(' · ');
+          return `<div class="row"><div><strong>${sym} ${name}</strong><div class="meta">${sub}</div></div><span class="tag">${tag}</span></div>`;
+        }).join('');
       }
 
-      box.innerHTML = rawList.slice(0, 20).map(item => {
-        const sym = item.code || item.symbol || '-';
-        const name = item.name || item.stock_name || '';
-        const price = item.close ?? item.price ?? item.entry_ref ?? item.deterministic_metrics?.entry_ref ?? '';
-        const pct = fmtPct(item.pct_change);
-        const pctCls = Number(item.pct_change) > 0 ? 'good' : (Number(item.pct_change) < 0 ? 'bad' : '');
-        const bias = item.fib_bias ? item.fib_bias.toUpperCase() : '';
-        const score = item.daytrade_score !== undefined ? `分 ${Number(item.daytrade_score).toFixed(1)}` : '';
-        const tag = item.cro_decision?.verdict || item.tag || item.direction || bias || '觀察';
-        const sub = [price ? `收盤 ${price}` : '', pct ? `<span class="${pctCls}">${pct}</span>` : '', score].filter(Boolean).join(' · ');
-        return `<div class="row"><div><strong>${sym} ${name}</strong><div class="meta">${sub}</div></div><span class="tag">${tag}</span></div>`;
-      }).join('');
+      await switchBacktestCycle(currentBtCycle);
     }
 
     loadAll();
