@@ -1,12 +1,12 @@
 {
-  "run_id": "20261228_1558_postmarket",
+  "run_id": "20261228_1625_postmarket",
   "mode": "postmarket",
-  "updated_at": "2026-12-28 15:58:54",
-  "backtest_updated_at": "2026-12-28 15:58:08",
+  "updated_at": "2026-12-28 16:25:26",
+  "backtest_updated_at": "2026-12-28 16:25:03",
   "decisions": [
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "7765",
       "name": "中華資安",
       "source_bots": [
@@ -53,8 +53,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "2379",
       "name": "瑞昱",
       "source_bots": [
@@ -101,8 +101,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "2327",
       "name": "國巨*",
       "source_bots": [
@@ -149,8 +149,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "3711",
       "name": "日月光投控",
       "source_bots": [
@@ -197,8 +197,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "3037",
       "name": "欣興",
       "source_bots": [
@@ -245,8 +245,8 @@
       "fallback_used": false
     },
     {
-      "run_id": "20261228_1558_postmarket",
-      "timestamp": "2026-12-28T15:58:54",
+      "run_id": "20261228_1625_postmarket",
+      "timestamp": "2026-12-28T16:25:26",
       "symbol": "6213",
       "name": "聯茂",
       "source_bots": [
@@ -341,17 +341,17 @@
           "status": "HEALTHY",
           "recommended_scale_cap": 1.0,
           "max_multiplier": 1.0,
-          "trades": 15,
-          "win_rate": 46.7,
-          "profit_factor": 0.83,
+          "trades": 12,
+          "win_rate": 50.0,
+          "profit_factor": 0.73,
           "max_drawdown_pct": 0.85,
           "strengths": [
-            "已累積回測紀錄（勝率：46.7%，15 筆）",
+            "已累積回測紀錄（勝率：50.0%，12 筆）",
             "回測期間未檢出明顯停損或留倉違規"
           ],
           "weaknesses": [
             "回測最大回撤（MDD）：0.85%",
-            "獲利因子（PF 0.83）仍低於 1.0"
+            "獲利因子（PF 0.73）仍低於 1.0"
           ],
           "action": "維持各 Bot 停損停利紀律，每週抽檢被 VETO 標的的事後走勢"
         },
@@ -410,12 +410,12 @@
         "recommended_scale_cap": 1.0,
         "max_multiplier": 1.0,
         "strengths": [
-          "已累積回測紀錄（勝率：46.7%，15 筆）",
+          "已累積回測紀錄（勝率：50.0%，12 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
           "回測最大回撤（MDD）：0.85%",
-          "獲利因子（PF 0.83）仍低於 1.0"
+          "獲利因子（PF 0.73）仍低於 1.0"
         ],
         "violations": [],
         "improvements": [
@@ -469,17 +469,17 @@
         "status": "HEALTHY",
         "recommended_scale_cap": 1.0,
         "max_multiplier": 1.0,
-        "trades": 15,
-        "win_rate": 46.7,
-        "profit_factor": 0.83,
+        "trades": 12,
+        "win_rate": 50.0,
+        "profit_factor": 0.73,
         "max_drawdown_pct": 0.85,
         "strengths": [
-          "已累積回測紀錄（勝率：46.7%，15 筆）",
+          "已累積回測紀錄（勝率：50.0%，12 筆）",
           "回測期間未檢出明顯停損或留倉違規"
         ],
         "weaknesses": [
           "回測最大回撤（MDD）：0.85%",
-          "獲利因子（PF 0.83）仍低於 1.0"
+          "獲利因子（PF 0.73）仍低於 1.0"
         ],
         "action": "維持各 Bot 停損停利紀律，每週抽檢被 VETO 標的的事後走勢"
       },
