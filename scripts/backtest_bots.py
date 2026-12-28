@@ -85,8 +85,10 @@ def fetch_intraday_5m(
     use_cache: bool = True,
     cache_ttl_hours: int = 12,
     range_str: str = "60d",
+    interval_str: str = "5m",
 ) -> Dict[str, List[BarTuple]]:
-    cache_file = CACHE_DIR / f"{code}.json"
+    cache_dir = CACHE_DIR if interval_str == "5m" else Path(f"data/cache/bars_{interval_str}")
+    cache_file = cache_dir / f"{code}.json"
     cached_days: Dict[str, List[BarTuple]] = {}
     cache_fresh = False
 
@@ -110,7 +112,7 @@ def fetch_intraday_5m(
         return cached_days
 
     sym = to_yf_symbol(code)
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=5m&range={range_str}"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval={interval_str}&range={range_str}"
     fetched_days: Dict[str, List[BarTuple]] = defaultdict(list)
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
@@ -145,6 +147,7 @@ def fetch_intraday_5m(
 
     if merged and use_cache:
         try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
             save_json(
                 cache_file,
                 {
@@ -359,7 +362,7 @@ def build_daily_opening_pools(
 
         for code, day_map in bars_by_code.items():
             bars = day_map.get(day) or []
-            if len(bars) < 4:
+            if len(bars) < 2:
                 continue
             base = stocks_by_code.get(code, {"code": code})
             open_px = float(bars[0][1])
@@ -403,14 +406,15 @@ def build_daily_opening_pools(
                 prev_day_vol_by_code[code] = day_vol_so_far
                 continue
 
-            or_high = max(b[2] for b in bars[:3])
-            or_low = min(b[3] for b in bars[:3])
-            or_close = float(bars[2][4])
+            or_n = min(3, len(bars))
+            or_high = max(b[2] for b in bars[:or_n])
+            or_low = min(b[3] for b in bars[:or_n])
+            or_close = float(bars[or_n - 1][4])
             or_range_pct = ((or_high - or_low) / open_px * 100.0) if open_px > 0 else 0.0
             or_move_pct = ((or_close - open_px) / open_px * 100.0) if open_px > 0 else 0.0
 
-            avg_3bar_vol = (prev_day_vol / max(len(bars), 1)) * 3.0 if prev_day_vol > 0 else 0.0
-            open_vol_ratio = (open_3_vol / avg_3bar_vol) if avg_3bar_vol > 0 else 1.0
+            avg_nbar_vol = (prev_day_vol / max(len(bars), 1)) * float(or_n) if prev_day_vol > 0 else 0.0
+            open_vol_ratio = (sum(b[5] for b in bars[:or_n]) / avg_nbar_vol) if avg_nbar_vol > 0 else 1.0
             open_vol_breakout = open_vol_ratio >= 1.4 and or_range_pct >= 0.8
 
             if t1_trend == "bull" or (t1_trend == "neutral" and or_move_pct >= 0.4):
@@ -644,7 +648,8 @@ def simulate_bot_on_bars(
     daily_cap = int(profile["daily_cap"])
     price_cap = min(float(cfg.get("max_price") or MAX_STOCK_PRICE), MAX_STOCK_PRICE)
     min_trade_val = float(profile["min_trade_val"])
-    min_idx = int(profile["min_idx"])
+    is_60m = str(cfg.get("interval") or "5m") == "60m"
+    min_idx = 1 if is_60m else int(profile["min_idx"])
     size_ratio = float(profile["size_ratio"])
     style = str(profile["style"])
 
@@ -687,10 +692,11 @@ def simulate_bot_on_bars(
                     skip_reasons["daily_trade_cap"] += 1
                     break
                 hhmm, _, _, _, c, _ = bars[idx]
-                if hhmm < "09:15" or hhmm > "12:45":
-                    continue
-                if style == "event_orb" and hhmm > "10:15":
-                    continue
+                if not is_60m:
+                    if hhmm < "09:15" or hhmm > "12:45":
+                        continue
+                    if style == "event_orb" and hhmm > "10:15":
+                        continue
                 pct_from_open = (c - open_px) / open_px * 100.0
                 bos_ok = idx >= 6
                 short_cap = float(cfg.get("short_counter_cap") or 1.8)
@@ -905,7 +911,8 @@ def main() -> None:
     parser.add_argument("--counter-trend-pct", type=float, default=None, help="覆寫各 Bot 的 counter_trend_pct（預設沿用 BOT_CONFIGS 的 2.5）")
     parser.add_argument("--short-counter-cap", type=float, default=1.8, help="做空跌幅/逆勢上限（預設 1.8%，避免追空反彈）")
     parser.add_argument("--long-only-bots", type=str, default="bot_a", help="指定僅做多的 Bot ID（逗號分隔，例如 bot_a 或 bot_a,bot_b；留空則全部多空皆可）")
-    parser.add_argument("--range-5m", choices=["1mo", "60d"], default="60d", help="Yahoo 5m K 線抓取區間（預設 60d 以擴大樣本）")
+    parser.add_argument("--interval", choices=["5m", "15m", "60m"], default="5m", help="K 線週期（預設 5m；60m 可搭配 1y/2y 看多空循環）")
+    parser.add_argument("--range-5m", choices=["1mo", "60d", "6mo", "1y", "2y"], default="60d", help="Yahoo K 線抓取區間（5m 上限 60d，60m 可用 1y/2y）")
     parser.add_argument("--max-evals", type=int, default=60)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--window-days", type=int, default=10)
@@ -926,12 +933,13 @@ def main() -> None:
             _cfg["counter_trend_pct"] = float(args.counter_trend_pct)
         _cfg["short_counter_cap"] = float(args.short_counter_cap)
         _cfg["long_only"] = (_bid.lower() in long_only_set)
+        _cfg["interval"] = args.interval
 
     eligible = [s for s in stocks if _eligible_stock(s)]
     selected = eligible[args.offset : args.offset + args.limit_symbols]
     codes = [str(s.get("code")) for s in selected if s.get("code")]
     use_cache = not args.no_cache
-    bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache, range_str=args.range_5m) for code in codes}
+    bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache, range_str=args.range_5m, interval_str=args.interval) for code in codes}
     mtf_by_code = {code: fetch_mtf_context(code, use_cache=use_cache) for code in codes}
 
     now_tw = datetime.now(TZ_TW)
@@ -987,7 +995,7 @@ def main() -> None:
         "symbols_count": len(codes),
         "eligible_before_slice": len(eligible),
         "offset": args.offset,
-        "pool_mode": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb_lot_1000_sub_1000",
+        "pool_mode": f"mtf_d_w_m_volume_dynamic_quota_v2_{args.interval}_{args.range_5m}_lot_1000_sub_1000",
         "committee_gated": True,
         "committee_mode": args.committee_mode,
         "mtf_regime": {
