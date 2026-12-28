@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 13:21:27",
+  "updated_at": "2026-12-28 13:26:14",
   "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
   "execution_mode": "live_paper_entry_lot_1000_sub_1000",
   "lot_size": 1000,
@@ -43,47 +43,43 @@
     {
       "bot_id": "bot_b",
       "label": "Bot-B 斐波那契黃金區",
-      "cash": 1000000.0,
-      "realized_pnl": 0.0,
-      "unrealized_pnl": 0.0,
-      "total_pnl": 0.0,
+      "cash": 999186.33,
+      "realized_pnl": -813.67,
+      "unrealized_pnl": 0,
+      "total_pnl": -813.67,
       "win_rate": 0.0,
-      "profit_factor": null,
-      "open_positions": 2,
-      "closed_trades": 0,
-      "positions": [
+      "profit_factor": 0.0,
+      "open_positions": 0,
+      "closed_trades": 2,
+      "positions": [],
+      "trades": [
         {
+          "date": "2026-12-28",
+          "time": "13:26:14",
           "code": "0050",
           "name": "元大台灣50",
           "side": "short",
           "lots": 1,
           "qty": 1000,
           "entry_px": 87.05,
-          "last_px": 87.05,
-          "trail_active": false,
-          "unrealized_pnl": 0.0,
-          "opened_date": "2026-12-28",
-          "opened_at": "09:00:34",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "exit_px": 87.05,
+          "pnl": -378.67,
+          "reason": "eod_flat"
         },
         {
+          "date": "2026-12-28",
+          "time": "13:26:14",
           "code": "2344",
           "name": "華邦電",
           "side": "short",
           "lots": 1,
           "qty": 1000,
           "entry_px": 100.0,
-          "last_px": 100.0,
-          "trail_active": false,
-          "unrealized_pnl": 0.0,
-          "opened_date": "2026-12-28",
-          "opened_at": "09:00:34",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "exit_px": 100.0,
+          "pnl": -435.0,
+          "reason": "eod_flat"
         }
       ],
-      "trades": [],
       "v2_approved_count": 17,
       "v2_watchlist": [
         {
@@ -121,32 +117,30 @@
     {
       "bot_id": "bot_c",
       "label": "Bot-C 防軋空保守組",
-      "cash": 1000000.0,
-      "realized_pnl": 0.0,
-      "unrealized_pnl": 0.0,
-      "total_pnl": 0.0,
+      "cash": 999621.33,
+      "realized_pnl": -378.67,
+      "unrealized_pnl": 0,
+      "total_pnl": -378.67,
       "win_rate": 0.0,
-      "profit_factor": null,
-      "open_positions": 1,
-      "closed_trades": 0,
-      "positions": [
+      "profit_factor": 0.0,
+      "open_positions": 0,
+      "closed_trades": 1,
+      "positions": [],
+      "trades": [
         {
+          "date": "2026-12-28",
+          "time": "13:26:14",
           "code": "0050",
           "name": "元大台灣50",
           "side": "short",
           "lots": 1,
           "qty": 1000,
           "entry_px": 87.05,
-          "last_px": 87.05,
-          "trail_active": false,
-          "unrealized_pnl": 0.0,
-          "opened_date": "2026-12-28",
-          "opened_at": "09:00:34",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "exit_px": 87.05,
+          "pnl": -378.67,
+          "reason": "eod_flat"
         }
       ],
-      "trades": [],
       "v2_approved_count": 17,
       "v2_watchlist": [
         {
