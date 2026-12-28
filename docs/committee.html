@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 投研委員會</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .filter-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.2); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .stock-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .stock-title { font-size: 1rem; font-weight: 800; margin: 0; }
+    .badge {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      white-space: nowrap; background: rgba(148,163,184,.18); color: #e2e8f0;
+    }
+    .badge.STRONG_BUY, .badge.BULLISH { background: rgba(34,197,94,.2); color: #86efac; }
+    .badge.BUY { background: rgba(56,189,248,.2); color: #7dd3fc; }
+    .badge.HOLD, .badge.NEUTRAL { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .badge.REDUCE, .badge.EXIT, .badge.BEARISH { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0;
+    }
+    .kpi-mini {
+      background: var(--surface); border: 1px solid rgba(148,163,184,.16);
+      border-radius: 10px; padding: 7px 8px;
+    }
+    .kpi-mini .lbl { font-size: 0.68rem; color: var(--muted); }
+    .kpi-mini .val { font-size: 0.84rem; font-weight: 700; margin-top: 2px; }
+    .thesis { font-size: 0.78rem; color: #cbd5e1; margin: 6px 0 10px; }
+    .dims-wrap { display: flex; flex-direction: column; gap: 6px; }
+    details.dim-item {
+      background: var(--surface); border: 1px solid rgba(148,163,184,.2);
+      border-radius: 10px; overflow: hidden;
+    }
+    details.dim-item summary {
+      list-style: none; padding: 9px 11px; display: flex; justify-content: space-between;
+      align-items: center; cursor: pointer; font-size: 0.82rem; font-weight: 700;
+    }
+    details.dim-item summary::-webkit-details-marker { display: none; }
+    .dim-right { display: flex; align-items: center; gap: 8px; }
+    .dim-score { font-size: 0.78rem; font-weight: 800; color: var(--accent); }
+    .dim-body {
+      padding: 0 11px 10px; font-size: 0.76rem; color: #cbd5e1;
+      border-top: 1px dashed rgba(148,163,184,.18);
+    }
+    .dim-body p { margin: 8px 0 6px; }
+    .dim-body ul { margin: 0; padding-left: 16px; color: var(--muted); }
+    .dim-body li { margin-bottom: 3px; }
+    .card-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,.14);
+    }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI 投研委員會 · 5 維度審查</h1>
+      <div class="meta" id="meta">載入中...</div>
+    </div>
+    <button class="btn" type="button" onclick="loadData()">重新整理</button>
+  </header>
+
+  <div class="filter-bar" id="filterBar">
+    <button type="button" class="chip active" data-rating="ALL">全部</button>
+    <button type="button" class="chip" data-rating="STRONG_BUY">STRONG_BUY</button>
+    <button type="button" class="chip" data-rating="BUY">BUY</button>
+    <button type="button" class="chip" data-rating="HOLD">HOLD</button>
+    <button type="button" class="chip" data-rating="REDUCE">REDUCE</button>
+    <button type="button" class="chip" data-rating="EXIT">EXIT</button>
+  </div>
+
+  <div id="listBox"><div class="card meta">讀取 ./data/latest.json 中...</div></div>
+
+  <nav class="tabbar">
+    <a class="tab" href="./index.html">主頁</a>
+    <a class="tab" href="./intraday.html">盤中監控</a>
+    <a class="tab" href="./bots.html">持股機器人</a>
+    <a class="tab active" href="./committee.html">投研委員會</a>
+  </nav>
+
+  <script>
+    const DIM_ORDER = [
+      { key: 'volume', label: '價量與籌碼' },
+      { key: 'earnings', label: '財報與估值' },
+      { key: 'earnings_call', label: '法說與展望' },
+      { key: 'chart', label: 'K線與結構' },
+      { key: 'news', label: '時事與總經' }
+    ];
+
+    let allDecisions = [];
+    let currentFilter = 'ALL';
+
+    function fmtNum(v, digits = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      return Number(v).toFixed(digits);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyMemo(idx) {
+      const d = allDecisions[idx];
+      if (!d) return;
+      const buyZone = Array.isArray(d.buy_zone) && d.buy_zone.length === 2
+        ? `${fmtNum(d.buy_zone[0])} ~ ${fmtNum(d.buy_zone[1])}` : '-';
+      const text = [
+        `【${d.code} ${d.name || ''}】CIO 評級：${d.cio_rating || 'HOLD'}`,
+        `現價：${fmtNum(d.price)}｜建議權重：${fmtNum(d.target_weight_pct, 1)}%`,
+        `低接區間：${buyZone}｜論點失效：${fmtNum(d.invalidation_price)}`,
+        `摘要：${d.thesis || '-'}`
+      ].join('\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        alert(`已複製 ${d.code} 投研筆記`);
+      }).catch(() => {
+        alert('複製失敗，請手動選取');
+      });
+    }
+
+    function renderList() {
+      const box = document.getElementById('listBox');
+      const filtered = currentFilter === 'ALL'
+        ? allDecisions
+        : allDecisions.filter(d => String(d.cio_rating || '').toUpperCase() === currentFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="card meta">目前分類（${currentFilter}）無符合標的。</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(d => {
+        const origIdx = allDecisions.indexOf(d);
+        const rating = String(d.cio_rating || 'HOLD').toUpperCase();
+        const buyZone = Array.isArray(d.buy_zone) && d.buy_zone.length === 2
+          ? `${fmtNum(d.buy_zone[0])}~${fmtNum(d.buy_zone[1])}` : '-';
+        const dims = d.dimensions || {};
+
+        const dimsHtml = DIM_ORDER.map(({ key, label }) => {
+          const item = dims[key] || { name: label, score: 0, rating: 'NEUTRAL', summary: '尚無資料', key_points: [] };
+          const dRating = String(item.rating || 'NEUTRAL').toUpperCase();
+          const pts = Array.isArray(item.key_points) ? item.key_points : [];
+          return `
+            <details class="dim-item">
+              <summary>
+                <span>${escapeHtml(item.name || label)}</span>
+                <span class="dim-right">
+                  <span class="dim-score">${fmtNum(item.score, 1)}</span>
+                  <span class="badge ${dRating}">${dRating}</span>
+                </span>
+              </summary>
+              <div class="dim-body">
+                <p>${escapeHtml(item.summary || '尚無摘要')}</p>
+                ${pts.length ? `<ul>${pts.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>` : ''}
+              </div>
+            </details>
+          `;
+        }).join('');
+
+        return `
+          <article class="card">
+            <div class="stock-head">
+              <div>
+                <h2 class="stock-title">${escapeHtml(d.code)} ${escapeHtml(d.name || '')}</h2>
+                <div class="meta">現價 ${fmtNum(d.price)} · Regime ${escapeHtml(d.regime || 'neutral')}</div>
+              </div>
+              <span class="badge ${rating}">${rating}</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-mini">
+                <div class="lbl">建議權重</div>
+                <div class="val">${fmtNum(d.target_weight_pct, 1)}%</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="lbl">低接區間</div>
+                <div class="val">${buyZone}</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="lbl">失效價位</div>
+                <div class="val">${fmtNum(d.invalidation_price)}</div>
+              </div>
+            </div>
+
+            <div class="thesis">${escapeHtml(d.thesis || '')}</div>
+            <div class="dims-wrap">${dimsHtml}</div>
+
+            <div class="card-actions">
+              <span class="meta">點上方維度可展開明細</span>
+              <button class="btn" type="button" onclick="copyMemo(${origIdx})">複製筆記</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadData() {
+      const metaEl = document.getElementById('meta');
+      try {
+        const res = await fetch(`./data/latest.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        allDecisions = Array.isArray(payload.decisions) ? payload.decisions : [];
+        metaEl.textContent = `更新：${payload.updated_at || '-'} · 共 ${allDecisions.length} 檔`;
+        renderList();
+      } catch (err) {
+        metaEl.textContent = `讀取失敗（${err.message}）`;
+        document.getElementById('listBox').innerHTML =
+          '<div class="card meta">尚未讀取到 ./data/latest.json，請先執行 postmarket 管線。</div>';
+      }
+    }
+
+    document.querySelectorAll('#filterBar .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.rating;
+        document.querySelectorAll('#filterBar .chip').forEach(c => c.classList.toggle('active', c === btn));
+        renderList();
+      });
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
