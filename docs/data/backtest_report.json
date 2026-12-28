@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28 15:24:45",
+  "generated_at": "2026-12-28 15:41:43",
   "cost_round_trip_pct": 0.435,
   "lot_size": 1000,
   "max_stock_price": 1000.0,
@@ -20,7 +20,7 @@
       "regime": "bear",
       "long_quota": 0.1,
       "short_quota": 0.9,
-      "scored_count": 40,
+      "scored_count": 39,
       "reviewed_count": 30,
       "approved_count": 28,
       "audit": {
@@ -44,12 +44,12 @@
       "stop_slippage_ticks": 1,
       "max_position_mult": 1.0,
       "days_tested": 59,
-      "total_trades": 11,
-      "win_rate": 45.5,
-      "total_pnl": -685.34,
-      "return_pct": -0.07,
-      "profit_factor": 0.89,
-      "max_drawdown_pct": 0.49,
+      "total_trades": 6,
+      "win_rate": 66.7,
+      "total_pnl": 3161.05,
+      "return_pct": 0.32,
+      "profit_factor": 2.77,
+      "max_drawdown_pct": 0.13,
       "side_breakdown": {
         "long": {
           "trades": 6,
@@ -58,23 +58,24 @@
           "pf": 2.77
         },
         "short": {
-          "trades": 5,
-          "win_rate": 20.0,
-          "pnl": -3846.39,
-          "pf": 0.18
+          "trades": 0,
+          "win_rate": 0.0,
+          "pnl": 0.0,
+          "pf": null
         }
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 6309,
-        "or_range_too_wide": 2804,
-        "event_orb_wait": 3524,
-        "insufficient_budget": 201,
-        "short_htf_bull_blocked": 26,
-        "low_open_vol": 1467,
+        "counter_trend_blocked": 6301,
+        "or_range_too_wide": 2820,
+        "event_orb_wait": 3467,
+        "insufficient_budget": 141,
+        "short_htf_bull_blocked": 39,
+        "low_open_vol": 1516,
         "long_missing_bos": 2,
-        "short_weak_momentum": 22,
+        "short_weak_momentum": 28,
         "short_t1_bull_blocked": 6,
+        "long_only_short_blocked": 79,
         "short_squeeze_guard": 47
       }
     },
@@ -91,18 +92,18 @@
       "stop_slippage_ticks": 1,
       "max_position_mult": 1.0,
       "days_tested": 59,
-      "total_trades": 15,
-      "win_rate": 46.7,
-      "total_pnl": -2345.33,
-      "return_pct": -0.23,
-      "profit_factor": 0.83,
-      "max_drawdown_pct": 0.85,
+      "total_trades": 14,
+      "win_rate": 57.1,
+      "total_pnl": 5296.62,
+      "return_pct": 0.53,
+      "profit_factor": 1.55,
+      "max_drawdown_pct": 0.51,
       "side_breakdown": {
         "long": {
-          "trades": 12,
-          "win_rate": 50.0,
-          "pnl": -2907.71,
-          "pf": 0.73
+          "trades": 11,
+          "win_rate": 63.6,
+          "pnl": 4734.24,
+          "pf": 1.74
         },
         "short": {
           "trades": 3,
@@ -113,15 +114,15 @@
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "counter_trend_blocked": 23216,
-        "open_range_too_wide": 6106,
-        "fib_bias_mismatch": 13047,
-        "insufficient_budget": 1094,
-        "short_missing_reject": 1059,
-        "short_htf_bull_blocked": 257,
+        "counter_trend_blocked": 23179,
+        "open_range_too_wide": 6124,
+        "fib_bias_mismatch": 13148,
+        "insufficient_budget": 1132,
+        "short_missing_reject": 1120,
+        "short_htf_bull_blocked": 252,
         "long_missing_bos": 42,
         "long_blocked_no_vol_breakout": 4,
-        "bear_regime_fib_blocked": 383
+        "bear_regime_fib_blocked": 408
       }
     },
     {
@@ -159,12 +160,12 @@
       },
       "skip_reasons": {
         "empty_opening_pool": 1,
-        "guard_wait": 19639,
-        "counter_trend_blocked": 22198,
-        "insufficient_budget": 722,
+        "guard_wait": 19550,
+        "counter_trend_blocked": 22162,
+        "insufficient_budget": 763,
         "short_htf_bull_blocked": 22,
-        "short_squeeze_guard": 260,
-        "short_missing_reject": 320
+        "short_squeeze_guard": 259,
+        "short_missing_reject": 323
       }
     }
   ],
@@ -191,12 +192,12 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 59,
-            "total_trades": 11,
-            "win_rate": 45.5,
-            "total_pnl": -685.34,
-            "return_pct": -0.07,
-            "profit_factor": 0.89,
-            "max_drawdown_pct": 0.49,
+            "total_trades": 6,
+            "win_rate": 66.7,
+            "total_pnl": 3161.05,
+            "return_pct": 0.32,
+            "profit_factor": 2.77,
+            "max_drawdown_pct": 0.13,
             "side_breakdown": {
               "long": {
                 "trades": 6,
@@ -205,23 +206,24 @@
                 "pf": 2.77
               },
               "short": {
-                "trades": 5,
-                "win_rate": 20.0,
-                "pnl": -3846.39,
-                "pf": 0.18
+                "trades": 0,
+                "win_rate": 0.0,
+                "pnl": 0.0,
+                "pf": null
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 6309,
-              "or_range_too_wide": 2804,
-              "event_orb_wait": 3524,
-              "insufficient_budget": 201,
-              "short_htf_bull_blocked": 26,
-              "low_open_vol": 1467,
+              "counter_trend_blocked": 6301,
+              "or_range_too_wide": 2820,
+              "event_orb_wait": 3467,
+              "insufficient_budget": 141,
+              "short_htf_bull_blocked": 39,
+              "low_open_vol": 1516,
               "long_missing_bos": 2,
-              "short_weak_momentum": 22,
+              "short_weak_momentum": 28,
               "short_t1_bull_blocked": 6,
+              "long_only_short_blocked": 79,
               "short_squeeze_guard": 47
             }
           },
@@ -238,18 +240,18 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 59,
-            "total_trades": 15,
-            "win_rate": 46.7,
-            "total_pnl": -2345.33,
-            "return_pct": -0.23,
-            "profit_factor": 0.83,
-            "max_drawdown_pct": 0.85,
+            "total_trades": 14,
+            "win_rate": 57.1,
+            "total_pnl": 5296.62,
+            "return_pct": 0.53,
+            "profit_factor": 1.55,
+            "max_drawdown_pct": 0.51,
             "side_breakdown": {
               "long": {
-                "trades": 12,
-                "win_rate": 50.0,
-                "pnl": -2907.71,
-                "pf": 0.73
+                "trades": 11,
+                "win_rate": 63.6,
+                "pnl": 4734.24,
+                "pf": 1.74
               },
               "short": {
                 "trades": 3,
@@ -260,15 +262,15 @@
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 23216,
-              "open_range_too_wide": 6106,
-              "fib_bias_mismatch": 13047,
-              "insufficient_budget": 1094,
-              "short_missing_reject": 1059,
-              "short_htf_bull_blocked": 257,
+              "counter_trend_blocked": 23179,
+              "open_range_too_wide": 6124,
+              "fib_bias_mismatch": 13148,
+              "insufficient_budget": 1132,
+              "short_missing_reject": 1120,
+              "short_htf_bull_blocked": 252,
               "long_missing_bos": 42,
               "long_blocked_no_vol_breakout": 4,
-              "bear_regime_fib_blocked": 383
+              "bear_regime_fib_blocked": 408
             }
           },
           {
@@ -306,12 +308,12 @@
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "guard_wait": 19639,
-              "counter_trend_blocked": 22198,
-              "insufficient_budget": 722,
+              "guard_wait": 19550,
+              "counter_trend_blocked": 22162,
+              "insufficient_budget": 763,
               "short_htf_bull_blocked": 22,
-              "short_squeeze_guard": 260,
-              "short_missing_reject": 320
+              "short_squeeze_guard": 259,
+              "short_missing_reject": 323
             }
           }
         ],
@@ -330,11 +332,11 @@
               },
               {
                 "bot_id": "bot_b",
-                "trades": 11,
-                "win_rate": 45.5,
-                "pf": 0.69,
-                "max_drawdown_pct": 0.85,
-                "total_pnl": -3273.58
+                "trades": 10,
+                "win_rate": 60.0,
+                "pf": 1.68,
+                "max_drawdown_pct": 0.51,
+                "total_pnl": 4368.37
               },
               {
                 "bot_id": "bot_c",
@@ -362,9 +364,9 @@
                 "bot_id": "bot_b",
                 "trades": 7,
                 "win_rate": 57.1,
-                "pf": 0.56,
-                "max_drawdown_pct": 0.83,
-                "total_pnl": -3668.83
+                "pf": 0.82,
+                "max_drawdown_pct": 0.51,
+                "total_pnl": -1017.83
               },
               {
                 "bot_id": "bot_c",
@@ -532,11 +534,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 1,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.13,
-                "total_pnl": -1336.47
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -562,11 +564,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 3,
-                "win_rate": 33.3,
-                "pf": 0.32,
-                "max_drawdown_pct": 0.26,
-                "total_pnl": -1761.18
+                "trades": 0,
+                "win_rate": 0.0,
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -592,11 +594,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 3,
-                "win_rate": 33.3,
-                "pf": 0.61,
-                "max_drawdown_pct": 0.13,
-                "total_pnl": -538.78
+                "trades": 0,
+                "win_rate": 0.0,
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -622,11 +624,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 2,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.21,
-                "total_pnl": -2085.21
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -658,7 +660,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 0,
             "audit": {
@@ -670,7 +672,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
             "approved_count": 24,
             "audit": {
@@ -684,12 +686,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
-            "approved_count": 22,
+            "approved_count": 21,
             "audit": {
-              "open_approve": 22,
-              "open_veto": 8
+              "open_approve": 21,
+              "open_veto": 9
             }
           },
           {
@@ -697,7 +699,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
             "approved_count": 16,
             "audit": {
@@ -711,12 +713,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 22,
+            "approved_count": 21,
             "audit": {
-              "open_approve": 22,
-              "open_veto": 8
+              "open_approve": 21,
+              "open_veto": 9
             }
           },
           {
@@ -724,7 +726,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
             "approved_count": 21,
             "audit": {
@@ -738,7 +740,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
             "approved_count": 24,
             "audit": {
@@ -752,13 +754,13 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 28,
+            "approved_count": 29,
             "audit": {
-              "open_approve": 21,
-              "open_veto": 2,
-              "open_reduce": 7
+              "open_approve": 22,
+              "open_reduce": 7,
+              "open_veto": 1
             }
           },
           {
@@ -766,7 +768,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
             "approved_count": 15,
             "audit": {
@@ -779,7 +781,7 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
             "approved_count": 30,
             "audit": {
@@ -792,12 +794,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 13,
+            "approved_count": 14,
             "audit": {
-              "open_reduce": 13,
-              "open_veto": 17
+              "open_reduce": 14,
+              "open_veto": 16
             }
           },
           {
@@ -805,7 +807,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
             "approved_count": 30,
             "audit": {
@@ -817,7 +819,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
             "approved_count": 18,
             "audit": {
@@ -830,12 +832,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 9,
+            "approved_count": 10,
             "audit": {
-              "open_reduce": 9,
-              "open_veto": 21
+              "open_reduce": 10,
+              "open_veto": 20
             }
           },
           {
@@ -843,12 +845,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 20,
+            "approved_count": 21,
             "audit": {
-              "open_approve": 20,
-              "open_veto": 10
+              "open_approve": 21,
+              "open_veto": 9
             }
           },
           {
@@ -856,7 +858,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
             "approved_count": 9,
             "audit": {
@@ -869,12 +871,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
-            "approved_count": 14,
+            "approved_count": 13,
             "audit": {
-              "open_veto": 16,
-              "open_reduce": 14
+              "open_veto": 17,
+              "open_reduce": 13
             }
           },
           {
@@ -882,12 +884,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 19,
+            "approved_count": 18,
             "audit": {
-              "open_reduce": 19,
-              "open_veto": 11
+              "open_reduce": 18,
+              "open_veto": 12
             }
           },
           {
@@ -895,7 +897,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 27,
             "audit": {
@@ -908,7 +910,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 25,
             "audit": {
@@ -922,13 +924,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 25,
             "audit": {
               "open_veto": 5,
-              "open_approve": 21,
-              "open_reduce": 4
+              "open_approve": 20,
+              "open_reduce": 5
             }
           },
           {
@@ -936,7 +938,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 5,
             "audit": {
@@ -950,13 +952,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
-            "approved_count": 27,
+            "approved_count": 28,
             "audit": {
               "open_approve": 24,
-              "open_veto": 3,
-              "open_reduce": 3
+              "open_reduce": 4,
+              "open_veto": 2
             }
           },
           {
@@ -977,7 +979,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 3,
             "audit": {
@@ -990,12 +992,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
-            "approved_count": 5,
+            "approved_count": 6,
             "audit": {
-              "open_veto": 25,
-              "open_reduce": 5
+              "open_veto": 24,
+              "open_reduce": 6
             }
           },
           {
@@ -1003,7 +1005,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 23,
             "audit": {
@@ -1016,7 +1018,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 23,
             "audit": {
@@ -1029,13 +1031,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 18,
             "audit": {
-              "open_reduce": 17,
-              "open_veto": 12,
-              "open_approve": 1
+              "open_reduce": 18,
+              "open_veto": 12
             }
           },
           {
@@ -1043,7 +1044,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 26,
             "audit": {
@@ -1057,13 +1058,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 35,
+            "scored_count": 34,
             "reviewed_count": 30,
-            "approved_count": 22,
+            "approved_count": 23,
             "audit": {
               "open_approve": 18,
-              "open_veto": 8,
-              "open_reduce": 4
+              "open_veto": 7,
+              "open_reduce": 5
             }
           },
           {
@@ -1071,7 +1072,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 6,
             "audit": {
@@ -1084,7 +1085,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 15,
             "audit": {
@@ -1098,11 +1099,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 28,
-            "reviewed_count": 28,
-            "approved_count": 26,
+            "scored_count": 27,
+            "reviewed_count": 27,
+            "approved_count": 25,
             "audit": {
-              "open_approve": 19,
+              "open_approve": 18,
               "open_reduce": 7,
               "open_veto": 2
             }
@@ -1112,7 +1113,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
             "approved_count": 22,
             "audit": {
@@ -1126,11 +1127,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 9,
-            "reviewed_count": 9,
+            "scored_count": 8,
+            "reviewed_count": 8,
             "approved_count": 1,
             "audit": {
-              "open_veto": 8,
+              "open_veto": 7,
               "open_reduce": 1
             }
           },
@@ -1139,13 +1140,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
             "approved_count": 27,
             "audit": {
-              "open_reduce": 25,
+              "open_reduce": 26,
               "open_veto": 3,
-              "open_approve": 2
+              "open_approve": 1
             }
           },
           {
@@ -1153,7 +1154,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
             "approved_count": 9,
             "audit": {
@@ -1166,7 +1167,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 17,
             "audit": {
@@ -1179,7 +1180,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
             "approved_count": 21,
             "audit": {
@@ -1192,7 +1193,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 37,
+            "scored_count": 36,
             "reviewed_count": 30,
             "approved_count": 27,
             "audit": {
@@ -1205,12 +1206,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
-            "approved_count": 28,
+            "approved_count": 27,
             "audit": {
-              "open_reduce": 28,
-              "open_veto": 2
+              "open_reduce": 27,
+              "open_veto": 3
             }
           },
           {
@@ -1218,7 +1219,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 27,
             "audit": {
@@ -1231,12 +1232,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 38,
+            "scored_count": 37,
             "reviewed_count": 30,
-            "approved_count": 26,
+            "approved_count": 25,
             "audit": {
-              "open_reduce": 26,
-              "open_veto": 4
+              "open_reduce": 25,
+              "open_veto": 5
             }
           },
           {
@@ -1244,7 +1245,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 25,
             "audit": {
@@ -1257,7 +1258,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 21,
             "audit": {
@@ -1271,13 +1272,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
-            "approved_count": 21,
+            "approved_count": 22,
             "audit": {
               "open_reduce": 13,
-              "open_veto": 9,
-              "open_approve": 8
+              "open_veto": 8,
+              "open_approve": 9
             }
           },
           {
@@ -1285,7 +1286,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
             "approved_count": 12,
             "audit": {
@@ -1298,7 +1299,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 36,
+            "scored_count": 35,
             "reviewed_count": 30,
             "approved_count": 27,
             "audit": {
@@ -1311,13 +1312,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
-            "approved_count": 18,
+            "approved_count": 17,
             "audit": {
-              "open_veto": 12,
+              "open_veto": 13,
               "open_approve": 3,
-              "open_reduce": 15
+              "open_reduce": 14
             }
           },
           {
@@ -1325,7 +1326,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 25,
             "audit": {
@@ -1339,7 +1340,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 28,
             "audit": {
@@ -1353,12 +1354,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
-            "approved_count": 14,
+            "approved_count": 13,
             "audit": {
-              "open_reduce": 13,
-              "open_veto": 16,
+              "open_reduce": 12,
+              "open_veto": 17,
               "open_approve": 1
             }
           },
@@ -1367,7 +1368,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 20,
             "audit": {
@@ -1380,7 +1381,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 19,
             "audit": {
@@ -1393,7 +1394,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 19,
             "audit": {
@@ -1406,7 +1407,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 39,
+            "scored_count": 38,
             "reviewed_count": 30,
             "approved_count": 19,
             "audit": {
@@ -1419,7 +1420,7 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 13,
             "audit": {
@@ -1432,7 +1433,7 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 40,
+            "scored_count": 39,
             "reviewed_count": 30,
             "approved_count": 28,
             "audit": {
@@ -1443,10 +1444,10 @@
           }
         ],
         "committee_stats": {
-          "verdict_VETO": 1849,
-          "verdict_APPROVE": 2986,
-          "verdict_REDUCE": 3465,
-          "cache_hits": 6253
+          "verdict_VETO": 1923,
+          "verdict_APPROVE": 3030,
+          "verdict_REDUCE": 3440,
+          "cache_hits": 6374
         }
       },
       "first_half": {
@@ -1467,37 +1468,38 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 59,
-            "total_trades": 6,
-            "win_rate": 33.3,
-            "total_pnl": -2543.66,
-            "return_pct": -0.25,
-            "profit_factor": 0.44,
-            "max_drawdown_pct": 0.32,
+            "total_trades": 3,
+            "win_rate": 66.7,
+            "total_pnl": 620.59,
+            "return_pct": 0.06,
+            "profit_factor": 1.46,
+            "max_drawdown_pct": 0.13,
             "side_breakdown": {
               "long": {
-                "trades": 4,
-                "win_rate": 50.0,
-                "pnl": -401.41,
-                "pf": 0.83
+                "trades": 3,
+                "win_rate": 66.7,
+                "pnl": 620.59,
+                "pf": 1.46
               },
               "short": {
-                "trades": 2,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pnl": -2142.25,
-                "pf": 0.0
+                "pnl": 0.0,
+                "pf": null
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 3758,
-              "or_range_too_wide": 1626,
-              "event_orb_wait": 2156,
-              "insufficient_budget": 120,
+              "counter_trend_blocked": 3682,
+              "or_range_too_wide": 1601,
+              "event_orb_wait": 2026,
+              "insufficient_budget": 97,
               "short_htf_bull_blocked": 44,
-              "low_open_vol": 1145,
-              "short_t1_bull_blocked": 7,
+              "low_open_vol": 1011,
+              "short_t1_bull_blocked": 6,
+              "long_only_short_blocked": 35,
               "short_squeeze_guard": 23,
-              "short_weak_momentum": 5
+              "short_weak_momentum": 11
             }
           },
           {
@@ -1513,18 +1515,18 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 59,
-            "total_trades": 14,
-            "win_rate": 35.7,
-            "total_pnl": -5522.77,
-            "return_pct": -0.55,
-            "profit_factor": 0.48,
-            "max_drawdown_pct": 0.68,
+            "total_trades": 13,
+            "win_rate": 38.5,
+            "total_pnl": -2351.95,
+            "return_pct": -0.24,
+            "profit_factor": 0.68,
+            "max_drawdown_pct": 0.37,
             "side_breakdown": {
               "long": {
-                "trades": 12,
-                "win_rate": 41.7,
-                "pnl": -4847.28,
-                "pf": 0.51
+                "trades": 11,
+                "win_rate": 45.5,
+                "pnl": -1676.46,
+                "pf": 0.75
               },
               "short": {
                 "trades": 2,
@@ -1535,14 +1537,14 @@
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "counter_trend_blocked": 14060,
-              "open_range_too_wide": 3489,
-              "fib_bias_mismatch": 8558,
-              "insufficient_budget": 672,
-              "short_missing_reject": 519,
-              "long_missing_bos": 30,
-              "short_htf_bull_blocked": 208,
-              "bear_regime_fib_blocked": 301
+              "counter_trend_blocked": 13737,
+              "open_range_too_wide": 3426,
+              "fib_bias_mismatch": 7964,
+              "insufficient_budget": 740,
+              "short_missing_reject": 496,
+              "long_missing_bos": 32,
+              "short_htf_bull_blocked": 188,
+              "bear_regime_fib_blocked": 257
             }
           },
           {
@@ -1580,12 +1582,12 @@
             },
             "skip_reasons": {
               "empty_opening_pool": 1,
-              "guard_wait": 12057,
-              "counter_trend_blocked": 13135,
-              "insufficient_budget": 486,
+              "guard_wait": 11298,
+              "counter_trend_blocked": 12820,
+              "insufficient_budget": 484,
               "short_htf_bull_blocked": 16,
               "short_missing_reject": 175,
-              "short_squeeze_guard": 145
+              "short_squeeze_guard": 141
             }
           }
         ],
@@ -1596,19 +1598,19 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 3,
-                "win_rate": 33.3,
-                "pf": 0.72,
+                "trades": 2,
+                "win_rate": 50.0,
+                "pf": 1.26,
                 "max_drawdown_pct": 0.13,
-                "total_pnl": -666.84
+                "total_pnl": 355.16
               },
               {
                 "bot_id": "bot_b",
-                "trades": 6,
-                "win_rate": 33.3,
-                "pf": 0.2,
-                "max_drawdown_pct": 0.68,
-                "total_pnl": -6097.56
+                "trades": 5,
+                "win_rate": 40.0,
+                "pf": 0.35,
+                "max_drawdown_pct": 0.37,
+                "total_pnl": -2926.74
               },
               {
                 "bot_id": "bot_c",
@@ -1634,11 +1636,11 @@
               },
               {
                 "bot_id": "bot_b",
-                "trades": 7,
-                "win_rate": 42.9,
-                "pf": 0.38,
-                "max_drawdown_pct": 0.68,
-                "total_pnl": -4280.22
+                "trades": 6,
+                "win_rate": 50.0,
+                "pf": 0.7,
+                "max_drawdown_pct": 0.37,
+                "total_pnl": -1109.4
               },
               {
                 "bot_id": "bot_c",
@@ -1866,11 +1868,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 1,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.02,
-                "total_pnl": -171.11
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -1896,11 +1898,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 2,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.21,
-                "total_pnl": -2142.25
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -1923,8 +1925,8 @@
         ],
         "mtf_regime_counts": {
           "bull": 19,
-          "neutral": 6,
-          "bear": 34
+          "neutral": 7,
+          "bear": 33
         },
         "opening_pool_days": [
           {
@@ -1932,11 +1934,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 18,
-            "reviewed_count": 18,
+            "scored_count": 17,
+            "reviewed_count": 17,
             "approved_count": 0,
             "audit": {
-              "open_veto": 18
+              "open_veto": 17
             }
           },
           {
@@ -1944,12 +1946,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 13,
             "audit": {
               "open_approve": 12,
-              "open_veto": 4,
+              "open_veto": 3,
               "open_reduce": 1
             }
           },
@@ -1958,11 +1960,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 15,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 14,
             "audit": {
-              "open_approve": 15,
+              "open_approve": 14,
               "open_veto": 2
             }
           },
@@ -1971,12 +1973,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 8,
             "audit": {
               "open_approve": 8,
-              "open_veto": 9
+              "open_veto": 8
             }
           },
           {
@@ -1984,11 +1986,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 14,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 13,
             "audit": {
-              "open_approve": 14,
+              "open_approve": 13,
               "open_veto": 3
             }
           },
@@ -1997,12 +1999,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 14,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 13,
             "audit": {
               "open_veto": 3,
-              "open_approve": 14
+              "open_approve": 13
             }
           },
           {
@@ -2010,12 +2012,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 13,
             "audit": {
               "open_approve": 11,
-              "open_veto": 4,
+              "open_veto": 3,
               "open_reduce": 2
             }
           },
@@ -2024,13 +2026,13 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 15,
             "audit": {
               "open_approve": 13,
-              "open_veto": 2,
-              "open_reduce": 2
+              "open_reduce": 2,
+              "open_veto": 1
             }
           },
           {
@@ -2038,12 +2040,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 9,
             "audit": {
               "open_approve": 9,
-              "open_veto": 8
+              "open_veto": 7
             }
           },
           {
@@ -2051,11 +2053,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 18,
-            "reviewed_count": 18,
-            "approved_count": 17,
+            "scored_count": 17,
+            "reviewed_count": 17,
+            "approved_count": 16,
             "audit": {
-              "open_approve": 14,
+              "open_approve": 13,
               "open_reduce": 3,
               "open_veto": 1
             }
@@ -2065,12 +2067,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 9,
             "audit": {
               "open_approve": 9,
-              "open_veto": 8
+              "open_veto": 7
             }
           },
           {
@@ -2078,11 +2080,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 18,
-            "reviewed_count": 18,
-            "approved_count": 17,
+            "scored_count": 17,
+            "reviewed_count": 17,
+            "approved_count": 16,
             "audit": {
-              "open_reduce": 8,
+              "open_reduce": 7,
               "open_approve": 9,
               "open_veto": 1
             }
@@ -2092,13 +2094,13 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 18,
-            "reviewed_count": 18,
+            "scored_count": 17,
+            "reviewed_count": 17,
             "approved_count": 9,
             "audit": {
               "open_approve": 4,
               "open_reduce": 5,
-              "open_veto": 9
+              "open_veto": 8
             }
           },
           {
@@ -2106,12 +2108,12 @@
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 5,
             "audit": {
               "open_reduce": 5,
-              "open_veto": 12
+              "open_veto": 11
             }
           },
           {
@@ -2119,12 +2121,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 12,
             "audit": {
               "open_approve": 12,
-              "open_veto": 5
+              "open_veto": 4
             }
           },
           {
@@ -2132,11 +2134,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
+            "scored_count": 16,
+            "reviewed_count": 16,
             "approved_count": 7,
             "audit": {
-              "open_veto": 10,
+              "open_veto": 9,
               "open_approve": 7
             }
           },
@@ -2145,12 +2147,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 18,
-            "reviewed_count": 18,
-            "approved_count": 9,
+            "scored_count": 17,
+            "reviewed_count": 17,
+            "approved_count": 8,
             "audit": {
               "open_veto": 9,
-              "open_approve": 9
+              "open_approve": 8
             }
           },
           {
@@ -2158,11 +2160,11 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 13,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 12,
             "audit": {
-              "open_approve": 12,
+              "open_approve": 11,
               "open_veto": 4,
               "open_reduce": 1
             }
@@ -2172,12 +2174,12 @@
             "regime": "bull",
             "long_quota": 0.7,
             "short_quota": 0.3,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 19,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 18,
             "audit": {
               "open_approve": 12,
-              "open_reduce": 7
+              "open_reduce": 6
             }
           },
           {
@@ -2185,11 +2187,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 19,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 18,
             "audit": {
-              "open_approve": 12,
+              "open_approve": 11,
               "open_reduce": 7,
               "open_veto": 1
             }
@@ -2199,12 +2201,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 15,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 14,
             "audit": {
               "open_veto": 4,
-              "open_approve": 13,
+              "open_approve": 12,
               "open_reduce": 2
             }
           },
@@ -2213,12 +2215,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
+            "scored_count": 18,
+            "reviewed_count": 18,
             "approved_count": 4,
             "audit": {
               "open_reduce": 4,
-              "open_veto": 15
+              "open_veto": 14
             }
           },
           {
@@ -2226,12 +2228,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 19,
             "audit": {
               "open_approve": 15,
-              "open_veto": 1,
               "open_reduce": 4
             }
           },
@@ -2253,11 +2254,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 3,
             "audit": {
-              "open_veto": 17,
+              "open_veto": 16,
               "open_approve": 1,
               "open_reduce": 2
             }
@@ -2267,16 +2268,176 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
+            "scored_count": 18,
+            "reviewed_count": 18,
             "approved_count": 5,
             "audit": {
-              "open_veto": 14,
+              "open_veto": 13,
               "open_reduce": 5
             }
           },
           {
             "day": "2026-11-11",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 13,
+            "audit": {
+              "open_reduce": 13,
+              "open_veto": 5
+            }
+          },
+          {
+            "day": "2026-11-12",
+            "regime": "neutral",
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 14,
+            "audit": {
+              "open_reduce": 14,
+              "open_veto": 4
+            }
+          },
+          {
+            "day": "2026-11-13",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 9,
+            "audit": {
+              "open_reduce": 9,
+              "open_veto": 9
+            }
+          },
+          {
+            "day": "2026-11-16",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 17,
+            "reviewed_count": 17,
+            "approved_count": 15,
+            "audit": {
+              "open_approve": 6,
+              "open_veto": 2,
+              "open_reduce": 9
+            }
+          },
+          {
+            "day": "2026-11-17",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 13,
+            "audit": {
+              "open_approve": 8,
+              "open_veto": 3,
+              "open_reduce": 5
+            }
+          },
+          {
+            "day": "2026-11-18",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 5,
+            "audit": {
+              "open_veto": 13,
+              "open_reduce": 5
+            }
+          },
+          {
+            "day": "2026-11-19",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 12,
+            "audit": {
+              "open_approve": 8,
+              "open_veto": 7,
+              "open_reduce": 4
+            }
+          },
+          {
+            "day": "2026-11-20",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 12,
+            "reviewed_count": 12,
+            "approved_count": 12,
+            "audit": {
+              "open_approve": 7,
+              "open_reduce": 5
+            }
+          },
+          {
+            "day": "2026-11-23",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 13,
+            "audit": {
+              "open_approve": 11,
+              "open_veto": 6,
+              "open_reduce": 2
+            }
+          },
+          {
+            "day": "2026-11-24",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 3,
+            "reviewed_count": 3,
+            "approved_count": 1,
+            "audit": {
+              "open_veto": 2,
+              "open_reduce": 1
+            }
+          },
+          {
+            "day": "2026-11-25",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 16,
+            "audit": {
+              "open_reduce": 16,
+              "open_veto": 3
+            }
+          },
+          {
+            "day": "2026-11-26",
+            "regime": "bear",
+            "long_quota": 0.1,
+            "short_quota": 0.9,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 7,
+            "audit": {
+              "open_reduce": 7,
+              "open_veto": 11
+            }
+          },
+          {
+            "day": "2026-11-27",
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
@@ -2289,182 +2450,33 @@
             }
           },
           {
-            "day": "2026-11-12",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 15,
-            "audit": {
-              "open_reduce": 15,
-              "open_veto": 4
-            }
-          },
-          {
-            "day": "2026-11-13",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 10,
-            "audit": {
-              "open_reduce": 9,
-              "open_veto": 9,
-              "open_approve": 1
-            }
-          },
-          {
-            "day": "2026-11-16",
+            "day": "2026-11-30",
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
             "scored_count": 18,
             "reviewed_count": 18,
-            "approved_count": 15,
-            "audit": {
-              "open_approve": 6,
-              "open_veto": 3,
-              "open_reduce": 9
-            }
-          },
-          {
-            "day": "2026-11-17",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 13,
-            "audit": {
-              "open_approve": 8,
-              "open_veto": 4,
-              "open_reduce": 5
-            }
-          },
-          {
-            "day": "2026-11-18",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 5,
-            "audit": {
-              "open_veto": 14,
-              "open_reduce": 5
-            }
-          },
-          {
-            "day": "2026-11-19",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 12,
-            "audit": {
-              "open_approve": 8,
-              "open_veto": 8,
-              "open_reduce": 4
-            }
-          },
-          {
-            "day": "2026-11-20",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 13,
-            "reviewed_count": 13,
-            "approved_count": 13,
-            "audit": {
-              "open_approve": 8,
-              "open_reduce": 5
-            }
-          },
-          {
-            "day": "2026-11-23",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 14,
-            "audit": {
-              "open_approve": 12,
-              "open_veto": 6,
-              "open_reduce": 2
-            }
-          },
-          {
-            "day": "2026-11-24",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 4,
-            "reviewed_count": 4,
-            "approved_count": 1,
-            "audit": {
-              "open_veto": 3,
-              "open_reduce": 1
-            }
-          },
-          {
-            "day": "2026-11-25",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 17,
-            "audit": {
-              "open_reduce": 16,
-              "open_veto": 3,
-              "open_approve": 1
-            }
-          },
-          {
-            "day": "2026-11-26",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 7,
-            "audit": {
-              "open_reduce": 7,
-              "open_veto": 12
-            }
-          },
-          {
-            "day": "2026-11-27",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
             "approved_count": 14,
             "audit": {
               "open_reduce": 14,
-              "open_veto": 6
-            }
-          },
-          {
-            "day": "2026-11-30",
-            "regime": "bear",
-            "long_quota": 0.1,
-            "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 15,
-            "audit": {
-              "open_reduce": 15,
               "open_veto": 4
             }
           },
           {
             "day": "2026-12-01",
+            "regime": "neutral",
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "scored_count": 17,
+            "reviewed_count": 17,
+            "approved_count": 15,
+            "audit": {
+              "open_reduce": 15,
+              "open_veto": 2
+            }
+          },
+          {
+            "day": "2026-12-02",
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
@@ -2477,7 +2489,33 @@
             }
           },
           {
-            "day": "2026-12-02",
+            "day": "2026-12-03",
+            "regime": "neutral",
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 16,
+            "audit": {
+              "open_reduce": 16,
+              "open_veto": 3
+            }
+          },
+          {
+            "day": "2026-12-04",
+            "regime": "neutral",
+            "long_quota": 0.4,
+            "short_quota": 0.6,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 14,
+            "audit": {
+              "open_reduce": 14,
+              "open_veto": 4
+            }
+          },
+          {
+            "day": "2026-12-07",
             "regime": "neutral",
             "long_quota": 0.4,
             "short_quota": 0.6,
@@ -2490,55 +2528,16 @@
             }
           },
           {
-            "day": "2026-12-03",
-            "regime": "neutral",
-            "long_quota": 0.4,
-            "short_quota": 0.6,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 16,
-            "audit": {
-              "open_reduce": 16,
-              "open_veto": 4
-            }
-          },
-          {
-            "day": "2026-12-04",
-            "regime": "neutral",
-            "long_quota": 0.4,
-            "short_quota": 0.6,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 15,
-            "audit": {
-              "open_reduce": 15,
-              "open_veto": 4
-            }
-          },
-          {
-            "day": "2026-12-07",
-            "regime": "neutral",
-            "long_quota": 0.4,
-            "short_quota": 0.6,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 18,
-            "audit": {
-              "open_reduce": 18,
-              "open_veto": 2
-            }
-          },
-          {
             "day": "2026-12-08",
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 12,
             "audit": {
               "open_approve": 3,
-              "open_veto": 8,
+              "open_veto": 7,
               "open_reduce": 9
             }
           },
@@ -2547,13 +2546,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 13,
             "audit": {
               "open_reduce": 9,
               "open_approve": 4,
-              "open_veto": 7
+              "open_veto": 6
             }
           },
           {
@@ -2561,12 +2560,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
+            "scored_count": 18,
+            "reviewed_count": 18,
             "approved_count": 7,
             "audit": {
               "open_reduce": 7,
-              "open_veto": 12
+              "open_veto": 11
             }
           },
           {
@@ -2574,11 +2573,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 17,
-            "reviewed_count": 17,
-            "approved_count": 14,
+            "scored_count": 16,
+            "reviewed_count": 16,
+            "approved_count": 13,
             "audit": {
-              "open_reduce": 10,
+              "open_reduce": 9,
               "open_approve": 4,
               "open_veto": 3
             }
@@ -2588,13 +2587,13 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 9,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 8,
             "audit": {
               "open_veto": 11,
               "open_approve": 2,
-              "open_reduce": 7
+              "open_reduce": 6
             }
           },
           {
@@ -2602,11 +2601,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 17,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 16,
             "audit": {
-              "open_reduce": 8,
+              "open_reduce": 7,
               "open_approve": 9,
               "open_veto": 3
             }
@@ -2616,12 +2615,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 18,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 17,
             "audit": {
               "open_approve": 12,
-              "open_reduce": 6,
+              "open_reduce": 5,
               "open_veto": 2
             }
           },
@@ -2630,11 +2629,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 19,
-            "reviewed_count": 19,
-            "approved_count": 7,
+            "scored_count": 18,
+            "reviewed_count": 18,
+            "approved_count": 6,
             "audit": {
-              "open_reduce": 6,
+              "open_reduce": 5,
               "open_veto": 12,
               "open_approve": 1
             }
@@ -2644,12 +2643,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 11,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 10,
             "audit": {
               "open_veto": 9,
-              "open_reduce": 11
+              "open_reduce": 10
             }
           },
           {
@@ -2657,11 +2656,11 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 10,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 9,
             "audit": {
-              "open_reduce": 9,
+              "open_reduce": 8,
               "open_veto": 10,
               "open_approve": 1
             }
@@ -2671,12 +2670,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 8,
             "audit": {
               "open_reduce": 8,
-              "open_veto": 12
+              "open_veto": 11
             }
           },
           {
@@ -2684,12 +2683,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
+            "scored_count": 19,
+            "reviewed_count": 19,
             "approved_count": 9,
             "audit": {
               "open_reduce": 5,
-              "open_veto": 11,
+              "open_veto": 10,
               "open_approve": 4
             }
           },
@@ -2698,12 +2697,12 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 7,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 6,
             "audit": {
               "open_veto": 13,
-              "open_reduce": 7
+              "open_reduce": 6
             }
           },
           {
@@ -2711,20 +2710,20 @@
             "regime": "bear",
             "long_quota": 0.1,
             "short_quota": 0.9,
-            "scored_count": 20,
-            "reviewed_count": 20,
-            "approved_count": 18,
+            "scored_count": 19,
+            "reviewed_count": 19,
+            "approved_count": 17,
             "audit": {
-              "open_reduce": 7,
+              "open_reduce": 6,
               "open_approve": 11,
               "open_veto": 2
             }
           }
         ],
         "committee_stats": {
-          "verdict_VETO": 1312,
-          "verdict_APPROVE": 3049,
-          "verdict_REDUCE": 1109,
+          "verdict_VETO": 1159,
+          "verdict_APPROVE": 3107,
+          "verdict_REDUCE": 1145,
           "cache_hits": 4252
         }
       },
@@ -2746,12 +2745,12 @@
             "stop_slippage_ticks": 1,
             "max_position_mult": 1.0,
             "days_tested": 59,
-            "total_trades": 4,
-            "win_rate": 50.0,
-            "total_pnl": 1128.25,
-            "return_pct": 0.11,
-            "profit_factor": 1.43,
-            "max_drawdown_pct": 0.26,
+            "total_trades": 1,
+            "win_rate": 100.0,
+            "total_pnl": 2889.43,
+            "return_pct": 0.29,
+            "profit_factor": null,
+            "max_drawdown_pct": 0.0,
             "side_breakdown": {
               "long": {
                 "trades": 1,
@@ -2760,21 +2759,22 @@
                 "pf": null
               },
               "short": {
-                "trades": 3,
-                "win_rate": 33.3,
-                "pnl": -1761.18,
-                "pf": 0.32
+                "trades": 0,
+                "win_rate": 0.0,
+                "pnl": 0.0,
+                "pf": null
               }
             },
             "skip_reasons": {
               "empty_opening_pool": 2,
               "counter_trend_blocked": 3163,
               "or_range_too_wide": 1436,
-              "event_orb_wait": 2050,
-              "insufficient_budget": 123,
+              "event_orb_wait": 2069,
+              "insufficient_budget": 86,
               "low_open_vol": 1745,
               "long_missing_bos": 6,
               "short_weak_momentum": 40,
+              "long_only_short_blocked": 47,
               "short_squeeze_guard": 24,
               "short_htf_bull_blocked": 5
             }
@@ -3086,11 +3086,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 1,
+                "trades": 0,
                 "win_rate": 0.0,
-                "pf": 0.0,
-                "max_drawdown_pct": 0.13,
-                "total_pnl": -1336.47
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -3116,11 +3116,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 3,
-                "win_rate": 33.3,
-                "pf": 0.32,
-                "max_drawdown_pct": 0.26,
-                "total_pnl": -1761.18
+                "trades": 0,
+                "win_rate": 0.0,
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -3146,11 +3146,11 @@
             "bots": [
               {
                 "bot_id": "bot_a",
-                "trades": 2,
-                "win_rate": 50.0,
-                "pf": 0.67,
-                "max_drawdown_pct": 0.13,
-                "total_pnl": -424.71
+                "trades": 0,
+                "win_rate": 0.0,
+                "pf": null,
+                "max_drawdown_pct": 0.0,
+                "total_pnl": 0.0
               },
               {
                 "bot_id": "bot_b",
@@ -3990,9 +3990,9 @@
         ],
         "committee_stats": {
           "verdict_VETO": 1419,
-          "verdict_REDUCE": 3894,
-          "cache_hits": 4565,
-          "verdict_APPROVE": 486
+          "verdict_REDUCE": 3789,
+          "cache_hits": 4463,
+          "verdict_APPROVE": 471
         }
       }
     },
@@ -4011,11 +4011,11 @@
           },
           {
             "bot_id": "bot_b",
-            "trades": 11,
-            "win_rate": 45.5,
-            "pf": 0.69,
-            "max_drawdown_pct": 0.85,
-            "total_pnl": -3273.58
+            "trades": 10,
+            "win_rate": 60.0,
+            "pf": 1.68,
+            "max_drawdown_pct": 0.51,
+            "total_pnl": 4368.37
           },
           {
             "bot_id": "bot_c",
@@ -4043,9 +4043,9 @@
             "bot_id": "bot_b",
             "trades": 7,
             "win_rate": 57.1,
-            "pf": 0.56,
-            "max_drawdown_pct": 0.83,
-            "total_pnl": -3668.83
+            "pf": 0.82,
+            "max_drawdown_pct": 0.51,
+            "total_pnl": -1017.83
           },
           {
             "bot_id": "bot_c",
@@ -4213,11 +4213,11 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 1,
+            "trades": 0,
             "win_rate": 0.0,
-            "pf": 0.0,
-            "max_drawdown_pct": 0.13,
-            "total_pnl": -1336.47
+            "pf": null,
+            "max_drawdown_pct": 0.0,
+            "total_pnl": 0.0
           },
           {
             "bot_id": "bot_b",
@@ -4243,11 +4243,11 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 3,
-            "win_rate": 33.3,
-            "pf": 0.32,
-            "max_drawdown_pct": 0.26,
-            "total_pnl": -1761.18
+            "trades": 0,
+            "win_rate": 0.0,
+            "pf": null,
+            "max_drawdown_pct": 0.0,
+            "total_pnl": 0.0
           },
           {
             "bot_id": "bot_b",
@@ -4273,11 +4273,11 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 3,
-            "win_rate": 33.3,
-            "pf": 0.61,
-            "max_drawdown_pct": 0.13,
-            "total_pnl": -538.78
+            "trades": 0,
+            "win_rate": 0.0,
+            "pf": null,
+            "max_drawdown_pct": 0.0,
+            "total_pnl": 0.0
           },
           {
             "bot_id": "bot_b",
@@ -4303,11 +4303,11 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 2,
+            "trades": 0,
             "win_rate": 0.0,
-            "pf": 0.0,
-            "max_drawdown_pct": 0.21,
-            "total_pnl": -2085.21
+            "pf": null,
+            "max_drawdown_pct": 0.0,
+            "total_pnl": 0.0
           },
           {
             "bot_id": "bot_b",
@@ -4334,19 +4334,19 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 11,
-            "win_rate": 45.5,
-            "pf": 0.45,
-            "max_drawdown_pct": 0.45,
-            "total_pnl": -3696.77
+            "trades": 6,
+            "win_rate": 83.3,
+            "pf": 4.01,
+            "max_drawdown_pct": 0.12,
+            "total_pnl": 3761.05
           },
           {
             "bot_id": "bot_b",
-            "trades": 15,
-            "win_rate": 46.7,
-            "pf": 0.94,
-            "max_drawdown_pct": 0.75,
-            "total_pnl": -745.33
+            "trades": 14,
+            "win_rate": 57.1,
+            "pf": 1.75,
+            "max_drawdown_pct": 0.45,
+            "total_pnl": 6396.62
           },
           {
             "bot_id": "bot_c",
@@ -4363,19 +4363,19 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 11,
-            "win_rate": 45.5,
-            "pf": 0.89,
-            "max_drawdown_pct": 0.49,
-            "total_pnl": -685.34
+            "trades": 6,
+            "win_rate": 66.7,
+            "pf": 2.77,
+            "max_drawdown_pct": 0.13,
+            "total_pnl": 3161.05
           },
           {
             "bot_id": "bot_b",
-            "trades": 15,
-            "win_rate": 46.7,
-            "pf": 0.83,
-            "max_drawdown_pct": 0.85,
-            "total_pnl": -2345.33
+            "trades": 14,
+            "win_rate": 57.1,
+            "pf": 1.55,
+            "max_drawdown_pct": 0.51,
+            "total_pnl": 5296.62
           },
           {
             "bot_id": "bot_c",
@@ -4392,19 +4392,19 @@
         "bots": [
           {
             "bot_id": "bot_a",
-            "trades": 11,
-            "win_rate": 45.5,
-            "pf": 0.79,
-            "max_drawdown_pct": 0.53,
-            "total_pnl": -1585.34
+            "trades": 6,
+            "win_rate": 66.7,
+            "pf": 2.08,
+            "max_drawdown_pct": 0.14,
+            "total_pnl": 2561.05
           },
           {
             "bot_id": "bot_b",
-            "trades": 15,
-            "win_rate": 46.7,
-            "pf": 0.74,
-            "max_drawdown_pct": 0.96,
-            "total_pnl": -3945.33
+            "trades": 14,
+            "win_rate": 57.1,
+            "pf": 1.39,
+            "max_drawdown_pct": 0.57,
+            "total_pnl": 4196.62
           },
           {
             "bot_id": "bot_c",
