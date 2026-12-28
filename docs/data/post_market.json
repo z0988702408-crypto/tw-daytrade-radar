@@ -1,5 +1,609 @@
 {
-  "generated_at": "2026-12-28 21:08:52",
-  "summary": "盤後投研報告：完成 0 檔 5 維度審查（財報、法說、K線、價量、時事）。",
-  "reviews": []
+  "generated_at": "2026-12-28 21:51:01",
+  "summary": "盤後投研報告：完成 9 檔 5 維度審查（財報、法說、K線、價量、時事）。",
+  "reviews": [
+    {
+      "code": "0050",
+      "name": "元大台灣50",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "EXIT",
+      "target_weight_pct": 0.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "元大台灣50 綜合投研分數 45.7，建議評級 EXIT。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 35.0,
+          "rating": "BEARISH",
+          "summary": "營收 YoY +0.0% · 毛利率 0.0% · PE 18.0",
+          "key_points": [
+            "營收動能普通，需追蹤季報毛利"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 70.0,
+          "rating": "BULLISH",
+          "summary": "事件風險：low · 市場 Regime：neutral",
+          "key_points": [
+            "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00406A 主動中信台灣收益、009816 凱基台灣TOP50、0056 元大高股息、00878 國泰永續高股息(1228)｜豐雲學堂2026 年 12 月"
+          ]
+        }
+      }
+    },
+    {
+      "code": "00881",
+      "name": "國泰台灣5G+",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "EXIT",
+      "target_weight_pct": 0.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "國泰台灣5G+ 綜合投研分數 45.7，建議評級 EXIT。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 35.0,
+          "rating": "BEARISH",
+          "summary": "營收 YoY +0.0% · 毛利率 0.0% · PE 18.0",
+          "key_points": [
+            "營收動能普通，需追蹤季報毛利"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 70.0,
+          "rating": "BULLISH",
+          "summary": "事件風險：low · 市場 Regime：neutral",
+          "key_points": [
+            "00881 國泰台灣科技龍頭ETF｜成分股？配息？優缺點？"
+          ]
+        }
+      }
+    },
+    {
+      "code": "2330",
+      "name": "台積電",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "HOLD",
+      "target_weight_pct": 8.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "台積電 綜合投研分數 58.7，建議評級 HOLD。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 85.8,
+          "rating": "BULLISH",
+          "summary": "營收 YoY +63.5% · 毛利率 0.0% · PE 21.6",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "美國晶片法案如何影響台積電（2330）和創意（3443）？中國反制會拖慢設備交貨嗎？"
+          ]
+        }
+      }
+    },
+    {
+      "code": "2454",
+      "name": "聯發科",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "HOLD",
+      "target_weight_pct": 8.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "聯發科 綜合投研分數 49.6，建議評級 HOLD。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 55.4,
+          "rating": "NEUTRAL",
+          "summary": "營收 YoY +52.5% · 毛利率 0.0% · PE 55.9",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "近期無重大新聞標題"
+          ]
+        }
+      }
+    },
+    {
+      "code": "2303",
+      "name": "聯電",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "HOLD",
+      "target_weight_pct": 8.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "聯電 綜合投研分數 49.9，建議評級 HOLD。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 49.0,
+          "rating": "NEUTRAL",
+          "summary": "營收 YoY +17.5% · 毛利率 0.0% · PE 12.1",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 70.0,
+          "rating": "BULLISH",
+          "summary": "事件風險：low · 市場 Regime：neutral",
+          "key_points": [
+            "聯電（2303）做什麼？砸1,389億擴充產能，股價能否順利表態？成熟製程到矽光子，資本支出與擴產計畫一次掌握"
+          ]
+        }
+      }
+    },
+    {
+      "code": "2313",
+      "name": "華通",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "HOLD",
+      "target_weight_pct": 8.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "華通 綜合投研分數 48.0，建議評級 HOLD。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 50.3,
+          "rating": "NEUTRAL",
+          "summary": "營收 YoY +22.7% · 毛利率 0.0% · PE 29.1",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "華通（2313）做什麼？自結獲利年增六成，股價為何摜至跌停？從 HDI 板龍頭到太空衛星供應鏈，資本支出加碼全解析"
+          ]
+        }
+      }
+    },
+    {
+      "code": "3491",
+      "name": "昇達科",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "EXIT",
+      "target_weight_pct": 0.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "昇達科 綜合投研分數 33.0，建議評級 EXIT。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 0.0,
+          "rating": "BEARISH",
+          "summary": "營收 YoY +21.8% · 毛利率 0.0% · PE 100.8",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "近期無重大新聞標題"
+          ]
+        }
+      }
+    },
+    {
+      "code": "2646",
+      "name": "星宇航空",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "BUY",
+      "target_weight_pct": 10.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "星宇航空 綜合投研分數 60.5，建議評級 BUY。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 91.9,
+          "rating": "BULLISH",
+          "summary": "營收 YoY +71.1% · 毛利率 0.0% · PE 18.0",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "星宇航空現增申購熱度降溫！4.1萬人參與、中籤率逾3成"
+          ]
+        }
+      }
+    },
+    {
+      "code": "8996",
+      "name": "高力",
+      "price": 0.0,
+      "regime": "neutral",
+      "cio_rating": "BUY",
+      "target_weight_pct": 10.0,
+      "buy_zone": [
+        0.0,
+        0.0
+      ],
+      "invalidation_price": 0.0,
+      "thesis": "高力 綜合投研分數 62.9，建議評級 BUY。",
+      "catalysts": [
+        "月營收與法說更新"
+      ],
+      "risks": [
+        "跌破 0.00 視為結構／論點失效"
+      ],
+      "dimensions": {
+        "volume": {
+          "name": "價量與籌碼",
+          "score": 42.0,
+          "rating": "BEARISH",
+          "summary": "量比 1.00x，法人淨流向 +0.0M",
+          "key_points": [
+            "留意法人調節與量縮回測"
+          ]
+        },
+        "earnings": {
+          "name": "財報與估值",
+          "score": 100.0,
+          "rating": "BULLISH",
+          "summary": "營收 YoY +158.9% · 毛利率 0.0% · PE 64.0",
+          "key_points": [
+            "基本面成長支撐中長期估值"
+          ]
+        },
+        "earnings_call": {
+          "name": "法說與展望",
+          "score": 52.0,
+          "rating": "NEUTRAL",
+          "summary": "法說口徑：neutral",
+          "key_points": [
+            "追蹤下季產能利用率與資本支出"
+          ]
+        },
+        "chart": {
+          "name": "K線與結構",
+          "score": 40.0,
+          "rating": "BEARISH",
+          "summary": "MA60 1.00 · Fib 0.618 0.00",
+          "key_points": [
+            "跌破季線，等待重新站回或低接"
+          ]
+        },
+        "news": {
+          "name": "時事與總經",
+          "score": 55.0,
+          "rating": "NEUTRAL",
+          "summary": "事件風險：medium · 市場 Regime：neutral",
+          "key_points": [
+            "SpaceX 曝燃料電池大單，Bloom Energy 飆 18%、台廠高力、康舒、宏致概念股同步漲停｜股市話題"
+          ]
+        }
+      }
+    }
+  ]
 }
