@@ -1,7 +1,9 @@
 {
-  "updated_at": "2026-12-25 18:24:47",
-  "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2",
-  "execution_mode": "live_paper_entry",
+  "updated_at": "2026-12-28 09:00:34",
+  "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
+  "execution_mode": "live_paper_entry_lot_1000_sub_1000",
+  "lot_size": 1000,
+  "max_stock_price": 1000.0,
   "candidate_pool_size": 20,
   "diagnostics": {
     "raw_stocks_count": 80,
@@ -9,7 +11,8 @@
     "used_fallback_for_regime": false,
     "skipped_no_code": 0,
     "skipped_low_trade_val": 0,
-    "skipped_no_price": 0
+    "skipped_no_price": 0,
+    "skipped_high_price": 17
   },
   "mtf_regime": {
     "regime": "bear",
@@ -17,13 +20,13 @@
     "short_quota": 0.9,
     "long_mult": 0.25,
     "short_mult": 1.0,
-    "bull_score": 24.5,
-    "bear_score": 61.5
+    "bull_score": 13.5,
+    "bear_score": 72.5
   },
   "bots": [
     {
       "bot_id": "bot_a",
-      "label": "Bot-A 順勢結構",
+      "label": "Bot-A 事件共振(ORB/假突破)",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
       "unrealized_pnl": 0,
@@ -34,61 +37,55 @@
       "closed_trades": 0,
       "positions": [],
       "trades": [],
-      "v2_approved_count": 15,
-      "v2_watchlist": [
-        {
-          "code": "2330",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "3037",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "2454",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "2383",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "0050",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        }
-      ]
+      "v2_approved_count": 0,
+      "v2_watchlist": []
     },
     {
       "bot_id": "bot_b",
       "label": "Bot-B 斐波那契黃金區",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
-      "unrealized_pnl": 0,
+      "unrealized_pnl": 0.0,
       "total_pnl": 0.0,
       "win_rate": 0.0,
       "profit_factor": null,
-      "open_positions": 0,
+      "open_positions": 2,
       "closed_trades": 0,
-      "positions": [],
-      "trades": [],
-      "v2_approved_count": 15,
-      "v2_watchlist": [
+      "positions": [
         {
-          "code": "2330",
+          "code": "0050",
+          "name": "元大台灣50",
           "side": "short",
+          "lots": 1,
+          "qty": 1000,
+          "entry_px": 87.05,
+          "last_px": 87.05,
+          "trail_active": false,
+          "unrealized_pnl": 0.0,
+          "opened_date": "2026-12-28",
+          "opened_at": "09:00:34",
           "mult": 1.0,
           "reason": "v2_short_approved"
         },
+        {
+          "code": "2344",
+          "name": "華邦電",
+          "side": "short",
+          "lots": 1,
+          "qty": 1000,
+          "entry_px": 100.0,
+          "last_px": 100.0,
+          "trail_active": false,
+          "unrealized_pnl": 0.0,
+          "opened_date": "2026-12-28",
+          "opened_at": "09:00:34",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        }
+      ],
+      "trades": [],
+      "v2_approved_count": 17,
+      "v2_watchlist": [
         {
           "code": "3037",
           "side": "short",
@@ -96,19 +93,25 @@
           "reason": "v2_short_approved"
         },
         {
-          "code": "2454",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "2383",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
           "code": "0050",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2408",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2308",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "1303",
           "side": "short",
           "mult": 1.0,
           "reason": "v2_short_approved"
@@ -120,22 +123,32 @@
       "label": "Bot-C 防軋空保守組",
       "cash": 1000000.0,
       "realized_pnl": 0.0,
-      "unrealized_pnl": 0,
+      "unrealized_pnl": 0.0,
       "total_pnl": 0.0,
       "win_rate": 0.0,
       "profit_factor": null,
-      "open_positions": 0,
+      "open_positions": 1,
       "closed_trades": 0,
-      "positions": [],
-      "trades": [],
-      "v2_approved_count": 15,
-      "v2_watchlist": [
+      "positions": [
         {
-          "code": "2330",
+          "code": "0050",
+          "name": "元大台灣50",
           "side": "short",
+          "lots": 1,
+          "qty": 1000,
+          "entry_px": 87.05,
+          "last_px": 87.05,
+          "trail_active": false,
+          "unrealized_pnl": 0.0,
+          "opened_date": "2026-12-28",
+          "opened_at": "09:00:34",
           "mult": 1.0,
           "reason": "v2_short_approved"
-        },
+        }
+      ],
+      "trades": [],
+      "v2_approved_count": 17,
+      "v2_watchlist": [
         {
           "code": "3037",
           "side": "short",
@@ -143,19 +156,25 @@
           "reason": "v2_short_approved"
         },
         {
-          "code": "2454",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
-          "code": "2383",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
           "code": "0050",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2408",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "2308",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "1303",
           "side": "short",
           "mult": 1.0,
           "reason": "v2_short_approved"
