@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台股雷達 · 盤中價位監控</title>
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --card: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --border: #334155; --accent: #38bdf8;
+      --good: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .meta { font-size: 0.74rem; color: var(--muted); }
+    .btn {
+      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.45);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi .lbl { font-size: 0.72rem; color: var(--muted); }
+    .kpi .val { font-size: 1.1rem; font-weight: 800; margin-top: 2px; color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .filter-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 8px 0 10px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.2); }
+    .alert-item {
+      background: var(--surface); border: 1px solid rgba(148,163,184,.18);
+      border-radius: 12px; padding: 10px 11px; margin-bottom: 8px;
+    }
+    .alert-item:last-child { margin-bottom: 0; }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tag {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(56,189,248,.15); color: #7dd3fc; white-space: nowrap;
+    }
+    .tag.good { background: rgba(34,197,94,.2); color: #86efac; }
+    .tag.bad { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .tag.warn { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed rgba(148,163,184,.16);
+      font-size: 0.72rem;
+    }
+    .grid-3 .lbl { color: var(--muted); font-size: 0.67rem; }
+    .grid-3 .val { font-weight: 700; margin-top: 1px; }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(15,23,42,.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab { text-align: center; text-decoration: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 4px 0; }
+    .tab.active { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>盤中價位與低接監控</h1>
+      <div class="meta" id="meta">載入中...</div>
+    </div>
+    <button class="btn" type="button" onclick="loadIntraday()">重新整理</button>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">觸及警示檔數</div><div class="val" id="kpiAlerts">-</div></div>
+    <div class="kpi"><div class="lbl">STRONG_BUY / EXIT</div><div class="val" id="kpiSplit">-</div></div>
+  </div>
+
+  <section class="card">
+    <strong>盤中監控摘要</strong>
+    <div id="summaryText" class="meta" style="margin-top:6px;">讀取中...</div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>關鍵價位觸及清單</strong>
+      <span class="meta" id="sourceMeta">-</span>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <button type="button" class="chip active" data-filter="ALL">全部</button>
+      <button type="button" class="chip" data-filter="STRONG_BUY">低接 / 佈局</button>
+      <button type="button" class="chip" data-filter="EXIT">破位 / 警示</button>
+    </div>
+    <div id="alertBox"><div class="meta">讀取 ./data/intraday_alerts.json 中...</div></div>
+  </section>
+
+  <nav class="tabbar">
+    <a class="tab" href="./index.html">主頁</a>
+    <a class="tab active" href="./intraday.html">盤中監控</a>
+    <a class="tab" href="./bots.html">持股機器人</a>
+    <a class="tab" href="./committee.html">投研委員會</a>
+  </nav>
+
+  <script>
+    let allAlerts = [];
+    let currentFilter = 'ALL';
+
+    async function tryJson(path) {
+      try {
+        const r = await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function fmtNum(v, digits = 2) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      return Number(v).toFixed(digits);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAlerts() {
+      const box = document.getElementById('alertBox');
+      const filtered = currentFilter === 'ALL'
+        ? allAlerts
+        : allAlerts.filter(a => String(a.cio_rating || '').toUpperCase() === currentFilter);
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="meta">目前無符合條件的盤中價位警示。</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(a => {
+        const rating = String(a.cio_rating || 'HOLD').toUpperCase();
+        const tagCls = rating === 'STRONG_BUY' ? 'good' : (rating === 'EXIT' ? 'bad' : 'warn');
+        const zone = Array.isArray(a.buy_zone) && a.buy_zone.length === 2
+          ? `${fmtNum(a.buy_zone[0])}~${fmtNum(a.buy_zone[1])}` : '-';
+        return `
+          <div class="alert-item">
+            <div class="row-top">
+              <div>
+                <strong>${escapeHtml(a.code)} ${escapeHtml(a.name || '')}</strong>
+                <div class="meta">${escapeHtml(a.thesis || '')}</div>
+              </div>
+              <span class="tag ${tagCls}">${rating}</span>
+            </div>
+            <div class="grid-3">
+              <div><div class="lbl">現價</div><div class="val">${fmtNum(a.price)}</div></div>
+              <div><div class="lbl">低接區間</div><div class="val">${zone}</div></div>
+              <div><div class="lbl">失效價位</div><div class="val">${fmtNum(a.invalidation_price)}</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadIntraday() {
+      const [alertsJson, preJson, latestJson] = await Promise.all([
+        tryJson('./data/intraday_alerts.json'),
+        tryJson('./data/premarket.json'),
+        tryJson('./data/latest.json')
+      ]);
+
+      const source = alertsJson || preJson || latestJson;
+      const list = Array.isArray(alertsJson?.alerts)
+        ? alertsJson.alerts
+        : (Array.isArray(latestJson?.decisions)
+            ? latestJson.decisions.filter(d => ['STRONG_BUY', 'EXIT', 'REDUCE'].includes(String(d.cio_rating || '').toUpperCase()))
+            : []);
+
+      allAlerts = list;
+      const buyCount = list.filter(x => String(x.cio_rating || '').toUpperCase() === 'STRONG_BUY').length;
+      const exitCount = list.filter(x => String(x.cio_rating || '').toUpperCase() === 'EXIT').length;
+
+      document.getElementById('meta').textContent = `更新：${source?.generated_at || source?.updated_at || '-'}`;
+      document.getElementById('summaryText').textContent =
+        alertsJson?.summary || preJson?.summary || '尚未產出 intraday_alerts.json，暫以委員會重點標的顯示。';
+      document.getElementById('sourceMeta').textContent = alertsJson ? 'intraday_alerts.json' : 'latest.json fallback';
+      document.getElementById('kpiAlerts').textContent = String(list.length);
+      document.getElementById('kpiSplit').textContent = `${buyCount} / ${exitCount}`;
+
+      renderAlerts();
+    }
+
+    document.querySelectorAll('#filterBar .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('#filterBar .chip').forEach(c => c.classList.toggle('active', c === btn));
+        renderAlerts();
+      });
+    });
+
+    loadIntraday();
+  </script>
+</body>
+</html>
