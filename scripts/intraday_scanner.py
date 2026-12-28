@@ -1,7 +1,7 @@
 import json
 import os
 import time
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 import requests
 
 TZ_TW = timezone(timedelta(hours=8))
@@ -13,13 +13,20 @@ HEADERS = {
 COST_THRESHOLD_PCT = 0.435
 MIN_TRADE_VALUE_E = 5.0  # 億元
 MIN_NET_REWARD_MULTIPLIER = 1.2  # 預期報酬至少要大於成本 1.2 倍 (約 0.522%)
+MAX_STOCK_PRICE = 1000.0  # 過濾股價 >= 1000 元標的
+
+DATA_CANDIDATES = (
+    "docs/data/data.json",
+    "docs/data.json",
+)
 
 
 def to_float(val):
     if val is None or val in ("", "-", "--"):
         return None
     try:
-        return float(str(val).replace(",", "").strip())
+        f = float(str(val).replace(",", "").strip())
+        return f if f == f else None
     except Exception:
         return None
 
@@ -32,17 +39,58 @@ def is_tw_signal_window(now_tw: datetime) -> bool:
     return 915 <= hm <= 1330
 
 
-def load_base_stocks() -> list:
-    path = "docs/data.json"
-    if not os.path.exists(path):
-        return []
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data.get("stocks", [])
+def load_base_stocks() -> tuple[list, str | None, dict]:
+    """讀取主資料檔並過濾高價股（>= 1000 元）"""
+    stats = {
+        "raw_count": 0,
+        "skipped_no_code": 0,
+        "skipped_high_price": 0,
+        "kept_count": 0,
+    }
+    for path in DATA_CANDIDATES:
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            raw_stocks = data.get("stocks") if isinstance(data, dict) else []
+            if not isinstance(raw_stocks, list):
+                continue
+
+            stats["raw_count"] = len(raw_stocks)
+            filtered = []
+            for s in raw_stocks:
+                if not isinstance(s, dict):
+                    continue
+                code = str(s.get("code") or s.get("symbol") or "").strip()
+                if not code:
+                    stats["skipped_no_code"] += 1
+                    continue
+                px = (
+                    to_float(s.get("close"))
+                    or to_float(s.get("price"))
+                    or to_float(s.get("last_price"))
+                    or to_float(s.get("prev_close"))
+                    or 0.0
+                )
+                if px >= MAX_STOCK_PRICE:
+                    stats["skipped_high_price"] += 1
+                    continue
+                item = dict(s)
+                item["code"] = code
+                item["name"] = str(s.get("name") or code)
+                filtered.append(item)
+
+            stats["kept_count"] = len(filtered)
+            return filtered, path, stats
+        except Exception as e:
+            print(f"讀取 {path} 失敗:", e)
+
+    return [], None, stats
 
 
 def fetch_mis_quotes(codes: list) -> dict:
-    """分批抓取 TWSE MIS 即時報價"""
+    """分批抓取 TWSE/TPEx MIS 即時報價"""
     quotes = {}
     batch_size = 20
     session = requests.Session()
@@ -55,7 +103,10 @@ def fetch_mis_quotes(codes: list) -> dict:
 
     for i in range(0, len(codes), batch_size):
         chunk = codes[i : i + batch_size]
-        ex_ch = "|".join(f"tse_{c}.tw" for c in chunk)
+        ex_ch = "|".join(
+            f"{'otc' if str(c).startswith(('6', '8')) and len(str(c)) == 4 else 'tse'}_{c}.tw"
+            for c in chunk
+        )
         url = f"https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch={ex_ch}&json=1&delay=0"
         try:
             r = session.get(url, timeout=12)
@@ -71,7 +122,7 @@ def fetch_mis_quotes(codes: list) -> dict:
                 v = to_float(item.get("v"))
                 best_bid = to_float((item.get("b") or "").split("_")[0])
                 best_ask = to_float((item.get("a") or "").split("_")[0])
-                price = z
+                price = z if (z is not None and z > 0) else None
                 if price is None and best_bid and best_ask:
                     price = (best_bid + best_ask) / 2
                 if price is None:
@@ -93,66 +144,71 @@ def fetch_mis_quotes(codes: list) -> dict:
 
 def fetch_5m_bos_fib(code: str) -> dict | None:
     """用近 5 日 5 分鐘 K 線計算雙向 BOS（多/空）與 Fib 0.70-0.79 交易區"""
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{code}.TW?range=5d&interval=5m"
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=10)
-        res = r.json()["chart"]["result"][0]
-        q = res["indicators"]["quote"][0]
-        bars = [
-            (h, l, c)
-            for h, l, c in zip(q["high"], q["low"], q["close"])
-            if None not in (h, l, c)
-        ]
-        if len(bars) < 30:
-            return None
+    for suffix in (".TW", ".TWO"):
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{code}{suffix}?range=5d&interval=5m"
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=10)
+            result = (r.json().get("chart") or {}).get("result") or []
+            if not result:
+                continue
+            res = result[0]
+            q = res["indicators"]["quote"][0]
+            bars = [
+                (h, l, c)
+                for h, l, c in zip(q["high"], q["low"], q["close"])
+                if None not in (h, l, c)
+            ]
+            if len(bars) < 30:
+                continue
 
-        highs = [b[0] for b in bars]
-        lows = [b[1] for b in bars]
-        closes = [b[2] for b in bars]
-        last_close = closes[-1]
+            highs = [b[0] for b in bars]
+            lows = [b[1] for b in bars]
+            closes = [b[2] for b in bars]
+            last_close = closes[-1]
 
-        prev_swing_high = max(highs[:-12])
-        prev_swing_low = min(lows[:-12])
-        recent_high = max(highs[-12:])
-        recent_low = min(lows[-12:])
+            prev_swing_high = max(highs[:-12])
+            prev_swing_low = min(lows[:-12])
+            recent_high = max(highs[-12:])
+            recent_low = min(lows[-12:])
 
-        bull_bos = recent_high > prev_swing_high and any(c > prev_swing_high for c in closes[-12:])
-        bear_bos = recent_low < prev_swing_low and any(c < prev_swing_low for c in closes[-12:])
+            bull_bos = recent_high > prev_swing_high and any(c > prev_swing_high for c in closes[-12:])
+            bear_bos = recent_low < prev_swing_low and any(c < prev_swing_low for c in closes[-12:])
 
-        swing_high = max(highs[-24:])
-        swing_low = min(lows[-24:])
-        diff = swing_high - swing_low
-        if diff <= 0:
-            return None
+            swing_high = max(highs[-24:])
+            swing_low = min(lows[-24:])
+            diff = swing_high - swing_low
+            if diff <= 0:
+                continue
 
-        bull_070 = swing_high - diff * 0.70
-        bull_079 = swing_high - diff * 0.79
-        in_bull_bos_zone = bull_bos and (bull_079 <= last_close <= bull_070)
-        bull_bos_invalidated = bull_bos and (last_close < swing_low)
+            bull_070 = swing_high - diff * 0.70
+            bull_079 = swing_high - diff * 0.79
+            in_bull_bos_zone = bull_bos and (bull_079 <= last_close <= bull_070)
+            bull_bos_invalidated = bull_bos and (last_close < swing_low)
 
-        bear_070 = swing_low + diff * 0.70
-        bear_079 = swing_low + diff * 0.79
-        in_bear_bos_zone = bear_bos and (bear_070 <= last_close <= bear_079)
-        bear_bos_invalidated = bear_bos and (last_close > swing_high)
+            bear_070 = swing_low + diff * 0.70
+            bear_079 = swing_low + diff * 0.79
+            in_bear_bos_zone = bear_bos and (bear_070 <= last_close <= bear_079)
+            bear_bos_invalidated = bear_bos and (last_close > swing_high)
 
-        return {
-            "bull_bos": bull_bos,
-            "bear_bos": bear_bos,
-            "bos_prev_high": round(prev_swing_high, 2),
-            "bos_prev_low": round(prev_swing_low, 2),
-            "bos_swing_high": round(swing_high, 2),
-            "bos_swing_low": round(swing_low, 2),
-            "bull_070": round(bull_070, 2),
-            "bull_079": round(bull_079, 2),
-            "bear_070": round(bear_070, 2),
-            "bear_079": round(bear_079, 2),
-            "in_bull_bos_zone": in_bull_bos_zone,
-            "in_bear_bos_zone": in_bear_bos_zone,
-            "bull_bos_invalidated": bull_bos_invalidated,
-            "bear_bos_invalidated": bear_bos_invalidated,
-        }
-    except Exception:
-        return None
+            return {
+                "bull_bos": bull_bos,
+                "bear_bos": bear_bos,
+                "bos_prev_high": round(prev_swing_high, 2),
+                "bos_prev_low": round(prev_swing_low, 2),
+                "bos_swing_high": round(swing_high, 2),
+                "bos_swing_low": round(swing_low, 2),
+                "bull_070": round(bull_070, 2),
+                "bull_079": round(bull_079, 2),
+                "bear_070": round(bear_070, 2),
+                "bear_079": round(bear_079, 2),
+                "in_bull_bos_zone": in_bull_bos_zone,
+                "in_bear_bos_zone": in_bear_bos_zone,
+                "bull_bos_invalidated": bull_bos_invalidated,
+                "bear_bos_invalidated": bear_bos_invalidated,
+            }
+        except Exception:
+            continue
+    return None
 
 
 def calc_reward_pct(entry: float | None, target: float | None, direction: str) -> float | None:
@@ -197,6 +253,21 @@ def evaluate_entry_plan(stock: dict, live: dict | None, bos_fib: dict | None, si
     expected_reward_pct = None
     meets_cost_gate = False
     reason = "等待 09:15 後結構突破與 0.70–0.79 回測確認"
+
+    if price >= MAX_STOCK_PRICE:
+        return {
+            "code": stock["code"], "name": stock["name"], "fib_bias": bias,
+            "price": round(price, 2), "pct_change": pct_change, "amplitude": amplitude,
+            "trade_val": trade_val, "dist_618_pct": dist_618_pct,
+            "signal": "WATCH", "signal_label": "高價股排除",
+            "entry_price": round(entry_price, 2) if entry_price else None,
+            "stop_loss": round(stop_loss, 2) if stop_loss else None,
+            "target_1": round(target_1, 2) if target_1 else None,
+            "target_2": round(target_2, 2) if target_2 else None,
+            "expected_reward_pct": None, "meets_cost_gate": False,
+            "bos_fib": bos_fib,
+            "reason": f"股價 {price} >= {MAX_STOCK_PRICE} 元，排除整張資金門檻過高標的",
+        }
 
     if trade_val < MIN_TRADE_VALUE_E:
         return {
@@ -328,7 +399,7 @@ def main():
     now_tw = datetime.now(TZ_TW)
     signal_window_open = is_tw_signal_window(now_tw)
 
-    base_stocks = load_base_stocks()
+    base_stocks, source_path, filter_stats = load_base_stocks()
     codes = [s["code"] for s in base_stocks if s.get("code")]
 
     live_quotes = fetch_mis_quotes(codes) if (codes and signal_window_open) else {}
@@ -360,6 +431,9 @@ def main():
     ready_signals = ("BOS_LONG_READY", "BOS_SHORT_READY", "LONG_READY", "SHORT_READY")
     output = {
         "updated_at": now_tw.strftime("%Y-%m-%d %H:%M:%S"),
+        "source_path": source_path,
+        "max_stock_price": MAX_STOCK_PRICE,
+        "filter_stats": filter_stats,
         "interval_minutes": 10,
         "signal_window_open": signal_window_open,
         "cost_threshold": COST_THRESHOLD_PCT,
@@ -371,7 +445,10 @@ def main():
     with open("docs/intraday.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"完成 15m 掃描：{len(plans)} 檔，符合進場 {output['ready_count']} 檔。")
+    print(
+        f"完成 15m 掃描：{len(plans)} 檔（濾除 >=1000 元 {filter_stats['skipped_high_price']} 檔），"
+        f"符合進場 {output['ready_count']} 檔 · source={source_path}"
+    )
 
 
 if __name__ == "__main__":
