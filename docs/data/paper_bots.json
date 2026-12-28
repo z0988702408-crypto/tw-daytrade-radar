@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 13:50:51",
+  "updated_at": "2026-12-28 13:55:41",
   "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
   "execution_mode": "live_paper_entry_lot_1000_sub_1000",
   "lot_size": 1000,
