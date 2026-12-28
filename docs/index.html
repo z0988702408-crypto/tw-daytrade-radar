@@ -78,6 +78,29 @@
       <strong>快速觸發 Actions</strong>
       <span class="meta" id="apiStatus">尚未設定 Token</span>
     </div>
+
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:10px;">
+      <input
+        class="cfg-input"
+        id="btCapital"
+        type="number"
+        min="10000"
+        step="10000"
+        value="1000000"
+        placeholder="起始資金（元）"
+      />
+      <select class="cfg-input" id="btOddLot">
+        <option value="true" selected>允許零股（1股）</option>
+        <option value="false">僅限整股（1張）</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:6px;">
+      <button type="button" class="mini-btn" onclick="setCapital(100000)">10萬</button>
+      <button type="button" class="mini-btn" onclick="setCapital(300000)">30萬</button>
+      <button type="button" class="mini-btn" onclick="setCapital(500000)">50萬</button>
+      <button type="button" class="mini-btn" onclick="setCapital(1000000)">100萬</button>
+    </div>
+
     <div class="action-bar">
       <button type="button" class="action-btn" id="btnRunPost" onclick="triggerWorkflow('postmarket', this)">
         跑盤後投研
@@ -111,7 +134,7 @@
   </div>
 
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <strong>中長期機器人回測</strong>
       <span class="meta" id="btMeta">-</span>
     </div>
@@ -164,6 +187,10 @@
       }
     }
 
+    function setCapital(val) {
+      document.getElementById('btCapital').value = String(val);
+    }
+
     function syncCfgInputs() {
       const cfg = loadCfg();
       document.getElementById('ghOwner').value = cfg.owner;
@@ -213,6 +240,12 @@
         return;
       }
 
+      const capital = String(Math.max(10000, Number(document.getElementById('btCapital').value || 1000000)));
+      const allowOddLot = document.getElementById('btOddLot').value === 'false' ? 'false' : 'true';
+      const inputs = mode === 'backtest'
+        ? { mode, initial_capital: capital, allow_odd_lot: allowOddLot }
+        : { mode };
+
       const origText = btnEl.textContent;
       btnEl.disabled = true;
       btnEl.textContent = '送出中...';
@@ -228,11 +261,14 @@
             'X-GitHub-Api-Version': '2022-11-28',
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ ref: 'main', inputs: { mode } }),
+          body: JSON.stringify({ ref: 'main', inputs }),
         });
 
         if (resp.status === 204) {
-          msgEl.innerHTML = `<span class="good">已觸發 ${mode}（HTTP 204），請等 Actions 跑完後再重新整理。</span>`;
+          const desc = mode === 'backtest'
+            ? `（資金 ${Number(capital).toLocaleString()} 元 · ${allowOddLot === 'true' ? '零股' : '整股'}）`
+            : '';
+          msgEl.innerHTML = `<span class="good">已觸發 ${mode}${desc}（HTTP 204），請等 Actions 跑完後再重新整理。</span>`;
         } else {
           const errText = await resp.text();
           msgEl.innerHTML = `<span class="bad">觸發失敗（HTTP ${resp.status}）：${errText.slice(0, 120)}</span>`;
@@ -263,7 +299,9 @@
         box.innerHTML = `<div class="meta">尚未產出 ${BT_MAP[horizon]}，可點上方「跑 3Y/5Y 回測」。</div>`;
         return;
       }
-      meta.textContent = `${rep.generated_at} · ${rep.mode}`;
+      const capText = rep.initial_capital ? ` · ${Math.round(rep.initial_capital).toLocaleString()}元` : '';
+      const lotText = rep.allow_odd_lot === false ? ' · 整股' : ' · 零股';
+      meta.textContent = `${rep.generated_at}${capText}${lotText}`;
       box.innerHTML = rep.leaderboard.map(b => {
         const pnl = Number(b.total_pnl || 0);
         const cls = pnl >= 0 ? 'good' : 'bad';
