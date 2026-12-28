@@ -7,6 +7,14 @@ on:
         description: "premarket | intraday | postmarket | backtest"
         required: true
         default: "postmarket"
+      initial_capital:
+        description: "起始資金（新台幣）"
+        required: false
+        default: "1000000"
+      allow_odd_lot:
+        description: "是否允許零股 (true/false)"
+        required: false
+        default: "true"
   schedule:
     - cron: "0 0 * * 1-5"    # 08:00 TST 盤前
     - cron: "30 1 * * 1-5"   # 09:30 TST 盤中監控
@@ -32,6 +40,11 @@ jobs:
       - run: pip install requests
       - run: |
           MODE="${{ github.event.inputs.mode }}"
+          CAP="${{ github.event.inputs.initial_capital }}"
+          ODD="${{ github.event.inputs.allow_odd_lot }}"
+          [ -z "$CAP" ] && CAP="1000000"
+          [ -z "$ODD" ] && ODD="true"
+
           if [ -z "$MODE" ]; then
             if [ "${{ github.event.schedule }}" = "0 10 * * 0" ]; then MODE="backtest";
             elif [ "${{ github.event.schedule }}" = "0 0 * * 1-5" ]; then MODE="premarket";
@@ -39,9 +52,10 @@ jobs:
             elif [ "${{ github.event.schedule }}" = "30 1 * * 1-5" ] || [ "${{ github.event.schedule }}" = "15 5 * * 1-5" ]; then MODE="intraday";
             else MODE="postmarket"; fi
           fi
+
           if [ "$MODE" = "backtest" ]; then
-            python backtest_swing.py --interval 1d --range 3y --out-path docs/data/backtest_swing_3y.json
-            python backtest_swing.py --interval 1wk --range 5y --out-path docs/data/backtest_swing_5y.json
+            python backtest_swing.py --interval 1d --range 3y --initial-capital "$CAP" --allow-odd-lot "$ODD" --out-path docs/data/backtest_swing_3y.json
+            python backtest_swing.py --interval 1wk --range 5y --initial-capital "$CAP" --allow-odd-lot "$ODD" --out-path docs/data/backtest_swing_5y.json
           else
             python run_swing_pipeline.py --mode "$MODE"
           fi
