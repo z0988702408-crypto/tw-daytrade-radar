@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 13:45:48",
+  "updated_at": "2026-12-28 13:50:51",
   "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
   "execution_mode": "live_paper_entry_lot_1000_sub_1000",
   "lot_size": 1000,
@@ -12,16 +12,16 @@
     "skipped_no_code": 0,
     "skipped_low_trade_val": 0,
     "skipped_no_price": 0,
-    "skipped_high_price": 17
+    "skipped_high_price": 0
   },
   "mtf_regime": {
-    "regime": "bear",
-    "long_quota": 0.1,
-    "short_quota": 0.9,
-    "long_mult": 0.25,
-    "short_mult": 1.0,
-    "bull_score": 13.5,
-    "bear_score": 66.5
+    "regime": "neutral",
+    "long_quota": 0.4,
+    "short_quota": 0.6,
+    "long_mult": 0.5,
+    "short_mult": 0.85,
+    "bull_score": 35.5,
+    "bear_score": 43.5
   },
   "bots": [
     {
@@ -35,6 +35,7 @@
       "profit_factor": null,
       "open_positions": 0,
       "closed_trades": 0,
+      "missing_quote_codes": [],
       "positions": [],
       "trades": [],
       "v2_approved_count": 0,
@@ -51,6 +52,7 @@
       "profit_factor": 0.0,
       "open_positions": 0,
       "closed_trades": 2,
+      "missing_quote_codes": [],
       "positions": [],
       "trades": [
         {
@@ -80,37 +82,37 @@
           "reason": "eod_flat"
         }
       ],
-      "v2_approved_count": 17,
+      "v2_approved_count": 9,
       "v2_watchlist": [
         {
-          "code": "3037",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "5388",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
           "code": "2408",
           "side": "short",
-          "mult": 1.0,
+          "mult": 0.85,
           "reason": "v2_short_approved"
         },
         {
-          "code": "2308",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "7765",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
-          "code": "1303",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "6416",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
-          "code": "0050",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "3715",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         }
       ]
     },
@@ -125,6 +127,7 @@
       "profit_factor": 0.0,
       "open_positions": 0,
       "closed_trades": 1,
+      "missing_quote_codes": [],
       "positions": [],
       "trades": [
         {
@@ -141,37 +144,37 @@
           "reason": "eod_flat"
         }
       ],
-      "v2_approved_count": 17,
+      "v2_approved_count": 8,
       "v2_watchlist": [
         {
-          "code": "3037",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "5388",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
           "code": "2408",
           "side": "short",
-          "mult": 1.0,
+          "mult": 0.85,
           "reason": "v2_short_approved"
         },
         {
-          "code": "2308",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "7765",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
-          "code": "1303",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "6416",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         },
         {
-          "code": "0050",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
+          "code": "3715",
+          "side": "long",
+          "mult": 0.5,
+          "reason": "v2_long_approved"
         }
       ]
     }
