@@ -910,7 +910,7 @@ def main() -> None:
     parser.add_argument("--pool-limit", type=int, default=30)
     parser.add_argument("--counter-trend-pct", type=float, default=None, help="覆寫各 Bot 的 counter_trend_pct（預設沿用 BOT_CONFIGS 的 2.5）")
     parser.add_argument("--short-counter-cap", type=float, default=1.8, help="做空跌幅/逆勢上限（預設 1.8%，避免追空反彈）")
-    parser.add_argument("--long-only-bots", type=str, default="bot_a", help="指定僅做多的 Bot ID（逗號分隔，例如 bot_a 或 bot_a,bot_b；留空則全部多空皆可）")
+    parser.add_argument("--long-only-bots", type=str, default="bot_a,bot_b", help="指定僅做多的 Bot ID（逗號分隔，例如 bot_a,bot_b；留空則全部多空皆可）")
     parser.add_argument("--interval", choices=["5m", "15m", "60m"], default="5m", help="K 線週期（預設 5m；60m 可搭配 1y/2y 看多空循環）")
     parser.add_argument("--range-5m", choices=["1mo", "60d", "6mo", "1y", "2y"], default="60d", help="Yahoo K 線抓取區間（5m 上限 60d，60m 可用 1y/2y）")
     parser.add_argument("--max-evals", type=int, default=60)
@@ -918,6 +918,7 @@ def main() -> None:
     parser.add_argument("--window-days", type=int, default=10)
     parser.add_argument("--step-days", type=int, default=5)
     parser.add_argument("--no-cache", action="store_true")
+    parser.add_argument("--out-path", type=str, default=str(OUT_PATH), help="輸出報表 JSON 路徑（預設 docs/data/backtest_report.json）")
     parser.add_argument("--skip-matrix", action="store_true")
     args = parser.parse_args()
 
@@ -1012,7 +1013,7 @@ def main() -> None:
             "friction_matrix": friction_matrix,
         },
     }
-    save_json(OUT_PATH, report)
+    save_json(Path(args.out_path), report)
     print(f"回測完成 (v2 Bot-A 事件共振 · 整張 1000 股 · <1000元 · {len(codes)} 檔)：{[(r['bot_id'], r['total_trades'], r['win_rate'], r['total_pnl']) for r in primary['leaderboard']]}")
 
 
