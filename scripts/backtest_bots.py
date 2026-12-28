@@ -488,44 +488,72 @@ def match_bot_signal(
     c: float,
     or_high: float,
     or_low: float,
+    short_counter_cap: float = 1.8,
+    regime: str = "neutral",
 ) -> Tuple[Optional[str], str]:
     if abs(pct_from_open) >= counter_pct:
         return None, "counter_trend_blocked"
 
     t1_trend = str(stock.get("t1_trend") or "neutral").lower()
+    w_trend = str(stock.get("w_trend") or "neutral").lower()
+    m_trend = str(stock.get("m_trend") or "neutral").lower()
     bias = str(stock.get("open_bias") or "neutral").lower()
     range_pct = float(stock.get("or_range_pct") or 0.0)
+    open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
+    prev_reject = bool(stock.get("prev_bar_bear_reject"))
+
+    def _short_allowed(min_drop_pct: float, require_reject: bool = False) -> Tuple[bool, str]:
+        if pct_from_open <= -short_counter_cap:
+            return False, "short_squeeze_guard"
+        if w_trend == "bull" or m_trend == "bull":
+            return False, "short_htf_bull_blocked"
+        if t1_trend == "bull":
+            return False, "short_t1_bull_blocked"
+        if require_reject and not prev_reject:
+            return False, "short_missing_reject"
+        if pct_from_open > min_drop_pct:
+            return False, "short_weak_momentum"
+        return True, "ok"
 
     if style == "event_orb":
-        if range_pct > 4.0:
+        if range_pct > 3.6:
             return None, "or_range_too_wide"
-        open_vol_ratio = float(stock.get("open_vol_ratio") or 1.0)
         if open_vol_ratio < 1.4:
             return None, "low_open_vol"
 
-        prev_reject = bool(stock.get("prev_bar_bear_reject"))
-
-        if t1_trend == "bull" and c > or_high and pct_from_open >= 0.4:
+        if t1_trend == "bull" and w_trend != "bear" and c > or_high and pct_from_open >= 0.4:
             return "long", "event_orb_long"
-        if t1_trend == "bear" and c < or_low and pct_from_open <= -0.4:
-            return "short", "event_orb_short"
+        if t1_trend == "bear" and c < or_low:
+            ok, reason = _short_allowed(-0.6, require_reject=False)
+            if ok:
+                return "short", "event_orb_short"
+            return None, reason
         if prev_reject and c < or_high and pct_from_open >= 0.3:
-            return "short", "failed_breakout_short"
+            ok, reason = _short_allowed(0.3, require_reject=True)
+            if ok and regime != "bull":
+                return "short", "failed_breakout_short"
+            return None, reason
         return None, "event_orb_wait"
 
     if style == "fib":
-        if range_pct > 4.5:
+        if range_pct > 4.0:
             return None, "open_range_too_wide"
-        if bias == "bull" and t1_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
+        if bias == "bull" and t1_trend != "bear" and w_trend != "bear" and 0.3 <= pct_from_open <= 1.3 and c >= or_low:
             return "long", "fib_long"
-        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.3 and c <= or_high:
-            return "short", "fib_short"
+        if bias == "bear" and t1_trend != "bull" and -1.3 <= pct_from_open <= -0.5 and c <= or_high:
+            ok, reason = _short_allowed(-0.5, require_reject=True)
+            if ok:
+                return "short", "fib_short"
+            return None, reason
         return None, "fib_bias_mismatch"
 
-    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull":
+    if c > or_high and pct_from_open >= 0.8 and t1_trend == "bull" and w_trend != "bear":
         return "long", "guard_long"
-    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear":
-        return "short", "guard_short"
+    if c < or_low and pct_from_open <= -0.8 and t1_trend == "bear" and open_vol_ratio >= 1.2:
+        ok, reason = _short_allowed(-0.8, require_reject=True)
+        if ok:
+            return "short", "guard_short"
+        return None, reason
     return None, "guard_wait"
 
 
@@ -665,7 +693,18 @@ def simulate_bot_on_bars(
                     continue
                 pct_from_open = (c - open_px) / open_px * 100.0
                 bos_ok = idx >= 6
-                side, reason = match_bot_signal(style, stock, pct_from_open, counter_pct, c, or_high, or_low)
+                short_cap = float(cfg.get("short_counter_cap") or 1.8)
+                side, reason = match_bot_signal(
+                    style,
+                    stock,
+                    pct_from_open,
+                    counter_pct,
+                    c,
+                    or_high,
+                    or_low,
+                    short_counter_cap=short_cap,
+                    regime=str(day_regime.get("regime") or "neutral"),
+                )
                 if not side:
                     skip_reasons[reason] += 1
                     continue
@@ -861,6 +900,7 @@ def main() -> None:
     parser.add_argument("--limit-symbols", type=int, default=80)
     parser.add_argument("--pool-limit", type=int, default=30)
     parser.add_argument("--counter-trend-pct", type=float, default=None, help="覆寫各 Bot 的 counter_trend_pct（預設沿用 BOT_CONFIGS 的 2.5）")
+    parser.add_argument("--short-counter-cap", type=float, default=1.8, help="做空跌幅/逆勢上限（預設 1.8%，避免追空反彈）")
     parser.add_argument("--range-5m", choices=["1mo", "60d"], default="60d", help="Yahoo 5m K 線抓取區間（預設 60d 以擴大樣本）")
     parser.add_argument("--max-evals", type=int, default=60)
     parser.add_argument("--offset", type=int, default=0)
@@ -876,9 +916,10 @@ def main() -> None:
         stocks = []
 
     # 修正：切片前先排除高價股與低流動性標的，避免浪費有效樣本數
-    if args.counter_trend_pct is not None:
-        for _cfg in BOT_CONFIGS.values():
+    for _cfg in BOT_CONFIGS.values():
+        if args.counter_trend_pct is not None:
             _cfg["counter_trend_pct"] = float(args.counter_trend_pct)
+        _cfg["short_counter_cap"] = float(args.short_counter_cap)
 
     eligible = [s for s in stocks if _eligible_stock(s)]
     selected = eligible[args.offset : args.offset + args.limit_symbols]
