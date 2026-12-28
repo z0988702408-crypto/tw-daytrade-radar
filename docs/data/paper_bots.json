@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 09:20:23",
+  "updated_at": "2026-12-28 09:25:20",
   "strategy_version": "mtf_d_w_m_volume_dynamic_quota_v2_event_orb",
   "execution_mode": "live_paper_entry_lot_1000_sub_1000",
   "lot_size": 1000,
@@ -21,7 +21,7 @@
     "long_mult": 0.25,
     "short_mult": 1.0,
     "bull_score": 13.5,
-    "bear_score": 68.5
+    "bear_score": 66.5
   },
   "bots": [
     {
@@ -93,12 +93,6 @@
           "reason": "v2_short_approved"
         },
         {
-          "code": "0050",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
           "code": "2408",
           "side": "short",
           "mult": 1.0,
@@ -112,6 +106,12 @@
         },
         {
           "code": "1303",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "0050",
           "side": "short",
           "mult": 1.0,
           "reason": "v2_short_approved"
@@ -156,12 +156,6 @@
           "reason": "v2_short_approved"
         },
         {
-          "code": "0050",
-          "side": "short",
-          "mult": 1.0,
-          "reason": "v2_short_approved"
-        },
-        {
           "code": "2408",
           "side": "short",
           "mult": 1.0,
@@ -175,6 +169,12 @@
         },
         {
           "code": "1303",
+          "side": "short",
+          "mult": 1.0,
+          "reason": "v2_short_approved"
+        },
+        {
+          "code": "0050",
           "side": "short",
           "mult": 1.0,
           "reason": "v2_short_approved"
