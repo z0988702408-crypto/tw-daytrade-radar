@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-28 23:05:05",
+  "generated_at": "2026-12-28 23:07:10",
   "mode": "swing_1d_3y",
-  "initial_capital": 10000.0,
+  "initial_capital": 100000.0,
   "allow_odd_lot": true,
   "symbols_count": 8,
   "leaderboard": [
@@ -9,46 +9,46 @@
       "bot_id": "bot_a",
       "label": "Bot-A 趨勢成長組",
       "style": "trend_growth",
-      "initial_capital": 10000.0,
+      "initial_capital": 100000.0,
       "allow_odd_lot": true,
       "days_tested": 726,
-      "closed_trades": 71,
+      "closed_trades": 79,
       "open_positions": 0,
-      "win_rate": 43.7,
+      "win_rate": 44.3,
       "profit_factor": 2.84,
-      "total_pnl": 8025.47,
-      "return_pct": 80.25,
-      "max_drawdown_pct": 19.44
+      "total_pnl": 90128.19,
+      "return_pct": 90.13,
+      "max_drawdown_pct": 21.84
     },
     {
       "bot_id": "bot_b",
       "label": "Bot-B 斐波低接組",
       "style": "fib_pullback",
-      "initial_capital": 10000.0,
+      "initial_capital": 100000.0,
       "allow_odd_lot": true,
       "days_tested": 726,
-      "closed_trades": 43,
+      "closed_trades": 52,
       "open_positions": 0,
-      "win_rate": 39.5,
-      "profit_factor": 2.45,
-      "total_pnl": 4418.06,
-      "return_pct": 44.18,
-      "max_drawdown_pct": 15.56
+      "win_rate": 36.5,
+      "profit_factor": 2.28,
+      "total_pnl": 57465.5,
+      "return_pct": 57.47,
+      "max_drawdown_pct": 19.51
     },
     {
       "bot_id": "bot_c",
       "label": "Bot-C 存股核心組",
       "style": "core_etf",
-      "initial_capital": 10000.0,
+      "initial_capital": 100000.0,
       "allow_odd_lot": true,
       "days_tested": 726,
-      "closed_trades": 28,
-      "open_positions": 4,
-      "win_rate": 35.7,
-      "profit_factor": 1.96,
-      "total_pnl": 3943.26,
-      "return_pct": 39.43,
-      "max_drawdown_pct": 34.76
+      "closed_trades": 31,
+      "open_positions": 5,
+      "win_rate": 41.9,
+      "profit_factor": 2.22,
+      "total_pnl": 51646.26,
+      "return_pct": 51.65,
+      "max_drawdown_pct": 37.06
     }
   ]
 }
