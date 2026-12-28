@@ -708,6 +708,9 @@ def simulate_bot_on_bars(
                 if not side:
                     skip_reasons[reason] += 1
                     continue
+                if bool(cfg.get("long_only")) and side == "short":
+                    skip_reasons["long_only_short_blocked"] += 1
+                    continue
 
                 verdict, size_mult, gate_reason = gate.decide(
                     run_id, bot_id, style, stock, day_regime, side, c, pct_from_open, bos_ok, stage="trade"
@@ -901,6 +904,7 @@ def main() -> None:
     parser.add_argument("--pool-limit", type=int, default=30)
     parser.add_argument("--counter-trend-pct", type=float, default=None, help="覆寫各 Bot 的 counter_trend_pct（預設沿用 BOT_CONFIGS 的 2.5）")
     parser.add_argument("--short-counter-cap", type=float, default=1.8, help="做空跌幅/逆勢上限（預設 1.8%，避免追空反彈）")
+    parser.add_argument("--long-only-bots", type=str, default="bot_a", help="指定僅做多的 Bot ID（逗號分隔，例如 bot_a 或 bot_a,bot_b；留空則全部多空皆可）")
     parser.add_argument("--range-5m", choices=["1mo", "60d"], default="60d", help="Yahoo 5m K 線抓取區間（預設 60d 以擴大樣本）")
     parser.add_argument("--max-evals", type=int, default=60)
     parser.add_argument("--offset", type=int, default=0)
@@ -916,10 +920,12 @@ def main() -> None:
         stocks = []
 
     # 修正：切片前先排除高價股與低流動性標的，避免浪費有效樣本數
-    for _cfg in BOT_CONFIGS.values():
+    long_only_set = {x.strip().lower() for x in (args.long_only_bots or "").split(",") if x.strip()}
+    for _bid, _cfg in BOT_CONFIGS.items():
         if args.counter_trend_pct is not None:
             _cfg["counter_trend_pct"] = float(args.counter_trend_pct)
         _cfg["short_counter_cap"] = float(args.short_counter_cap)
+        _cfg["long_only"] = (_bid.lower() in long_only_set)
 
     eligible = [s for s in stocks if _eligible_stock(s)]
     selected = eligible[args.offset : args.offset + args.limit_symbols]
