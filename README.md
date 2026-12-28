@@ -1,24 +1,16 @@
-# AI 投資團隊（台股當沖多代理委員會）
+# AI 投資團隊（台股當沖多代理委員會 · 整合優化版 v3）
 
-將現有 **Bot A / Bot B / Bot C** 策略提案升級為「資料 → 提案 → 多空辯論 → 風控長否決 → 盤後覆盤」的多代理管線，並保留確定性風控護欄（**0.435% 交易成本基準、1.5% 硬停損、1.8% 分批停利、流動性硬性否決**）。
+已將資料抓取、盤中掃描、多週期引擎、模擬交易、回測、盤後統整與多代理委員會全部對齊同一套契約（`docs/data/` 為單一真相來源、排除 `>= 1000` 元高價股、統一 `0.435%` 成本口徑）。
 
-## 目錄結構
-- `schemas.py`：Pydantic 多代理交接 Schema 與防呆驗證
-- `prompts.py`：多空辯論官、風控長（CRO）、盤後覆盤員 System Prompt
-- `committee_engine.py`：核心引擎（含確定性護欄與離線安全退避模式）
-- `run_pipeline.py`：排程入口（支援 `premarket` / `intraday` / `postmarket`）
-- `docs/index.html`：iPhone 友善的 GitHub Pages 儀表板
-- `.github/workflows/`：盤前、盤後、盤中外部 Cron 觸發工作流
-
-## 上傳 GitHub 與快速啟用步驟
-1. **解壓縮並上傳**整個資料夾內容到你的 GitHub Repository 根目錄。
-2. **設定 Repository Secrets**（`Settings → Secrets and variables → Actions`）：
-   - `LLM_API_KEY`（若未設定，系統會自動用安全離線模式運行，不會中斷排程）
-   - `LLM_BASE_URL`（預設 `https://api.openai.com/v1`，可換成 Gemini OpenAI 相容端點或 OpenRouter）
-   - `LLM_MODEL`（例如 `gpt-4o-mini`）
-3. **開啟 GitHub Pages**：`Settings → Pages → Branch: main / docs`。
-4. **對接現有 Bot A/B/C**：將你原本的輸出整理成 `BotProposal` JSON 陣列，執行：
-   ```bash
-   python run_pipeline.py --mode intraday --input your_proposals.json
-   ```
-5. **外部 Cron 觸發盤中工作流**：透過 GitHub API `POST /repos/{owner}/{repo}/actions/workflows/intraday_dispatch.yml/dispatches` 在 09:15–10:30 觸發。
+## 檔案清單
+- `fetch_data.py`：盤前/盤後候選股抓取（固定 `TZ_TW`、濾除 `>= 1000` 元、輸出 `docs/data/data.json`）
+- `intraday_scanner_2.py`：盤中雙向 BOS + Fib 0.70–0.79 掃描（輸出 `docs/data/intraday.json`，取代舊版 `intraday_scanner.py`）
+- `mtf_v2_engine.py`：M/W/D 多週期趨勢與動態配額閘門（修正空方日誤殺多單）
+- `multi_paper_bots.py`：三機器人模擬交易（修正缺報價假虧損與未實現成本口徑）
+- `backtest_bots.py`：歷史 5m 回測與滾動驗證（切片前先濾除高價與低量股）
+- `post_market_summary.py`：盤後統整（優先讀 `docs/data/paper_bots.json`，相容 `side`/`direction`）
+- `schemas_2.py`：Pydantic Schema
+- `prompts_2.py`：辯論官、CRO、盤後覆盤員 Prompt（對齊各 Bot 停損停利）
+- `committee_engine_2.py`：委員會引擎（對齊 `CroDecision.position_scale` 與 `schemas_2.py`）
+- `run_pipeline_2.py`：排程入口（支援 `premarket` / `intraday` / `postmarket` 分流，相容 `pct_change`）
+- `requirements_2.txt`：Python 依賴
