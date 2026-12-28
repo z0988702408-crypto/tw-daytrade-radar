@@ -40,8 +40,8 @@ except Exception:
     MAX_STOCK_PRICE = 1000.0
 
 try:
-    from committee_engine import CommitteeEngine  # type: ignore
-    from schemas import BotProposal  # type: ignore
+    from committee_engine_2 import CommitteeEngine  # type: ignore
+    from schemas_2 import BotProposal  # type: ignore
 except Exception:
     CommitteeEngine = None  # type: ignore
     BotProposal = None  # type: ignore
@@ -84,6 +84,7 @@ def fetch_intraday_5m(
     code: str,
     use_cache: bool = True,
     cache_ttl_hours: int = 12,
+    range_str: str = "60d",
 ) -> Dict[str, List[BarTuple]]:
     cache_file = CACHE_DIR / f"{code}.json"
     cached_days: Dict[str, List[BarTuple]] = {}
@@ -109,7 +110,7 @@ def fetch_intraday_5m(
         return cached_days
 
     sym = to_yf_symbol(code)
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=5m&range=1mo"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval=5m&range={range_str}"
     fetched_days: Dict[str, List[BarTuple]] = defaultdict(list)
     try:
         r = requests.get(url, headers=HEADERS, timeout=12)
@@ -857,8 +858,10 @@ def _eligible_stock(s: Dict[str, Any]) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser(description="M/W/D 多週期價量篩選與動態多空配額回測 v2（整張 1,000 股 · <1000元）")
     parser.add_argument("--committee-mode", choices=["rule", "hybrid", "llm"], default="hybrid")
-    parser.add_argument("--limit-symbols", type=int, default=40)
-    parser.add_argument("--pool-limit", type=int, default=20)
+    parser.add_argument("--limit-symbols", type=int, default=80)
+    parser.add_argument("--pool-limit", type=int, default=30)
+    parser.add_argument("--counter-trend-pct", type=float, default=None, help="覆寫各 Bot 的 counter_trend_pct（預設沿用 BOT_CONFIGS 的 2.5）")
+    parser.add_argument("--range-5m", choices=["1mo", "60d"], default="60d", help="Yahoo 5m K 線抓取區間（預設 60d 以擴大樣本）")
     parser.add_argument("--max-evals", type=int, default=60)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--window-days", type=int, default=10)
@@ -873,11 +876,15 @@ def main() -> None:
         stocks = []
 
     # 修正：切片前先排除高價股與低流動性標的，避免浪費有效樣本數
+    if args.counter_trend_pct is not None:
+        for _cfg in BOT_CONFIGS.values():
+            _cfg["counter_trend_pct"] = float(args.counter_trend_pct)
+
     eligible = [s for s in stocks if _eligible_stock(s)]
     selected = eligible[args.offset : args.offset + args.limit_symbols]
     codes = [str(s.get("code")) for s in selected if s.get("code")]
     use_cache = not args.no_cache
-    bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache) for code in codes}
+    bars_by_code = {code: fetch_intraday_5m(code, use_cache=use_cache, range_str=args.range_5m) for code in codes}
     mtf_by_code = {code: fetch_mtf_context(code, use_cache=use_cache) for code in codes}
 
     now_tw = datetime.now(TZ_TW)
