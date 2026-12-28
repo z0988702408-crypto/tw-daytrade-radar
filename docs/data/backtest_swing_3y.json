@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-28 21:16:56",
+  "mode": "swing_1d_3y",
+  "symbols_count": 8,
+  "leaderboard": [
+    {
+      "bot_id": "bot_a",
+      "label": "Bot-A 趨勢成長組",
+      "style": "trend_growth",
+      "days_tested": 726,
+      "closed_trades": 57,
+      "open_positions": 0,
+      "win_rate": 47.4,
+      "profit_factor": 3.29,
+      "total_pnl": 938332.86,
+      "return_pct": 93.83,
+      "max_drawdown_pct": 22.13
+    },
+    {
+      "bot_id": "bot_b",
+      "label": "Bot-B 斐波低接組",
+      "style": "fib_pullback",
+      "days_tested": 726,
+      "closed_trades": 40,
+      "open_positions": 0,
+      "win_rate": 37.5,
+      "profit_factor": 2.55,
+      "total_pnl": 461495.43,
+      "return_pct": 46.15,
+      "max_drawdown_pct": 15.63
+    },
+    {
+      "bot_id": "bot_c",
+      "label": "Bot-C 存股核心組",
+      "style": "core_etf",
+      "days_tested": 726,
+      "closed_trades": 22,
+      "open_positions": 3,
+      "win_rate": 40.9,
+      "profit_factor": 2.62,
+      "total_pnl": 611398.48,
+      "return_pct": 61.14,
+      "max_drawdown_pct": 31.9
+    }
+  ]
+}
