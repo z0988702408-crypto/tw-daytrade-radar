@@ -1,0 +1,48 @@
+name: Swing Portfolio Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "premarket | intraday | postmarket | backtest"
+        required: true
+        default: "postmarket"
+  schedule:
+    - cron: "0 0 * * 1-5"    # 08:00 TST 盤前
+    - cron: "30 1 * * 1-5"   # 09:30 TST 盤中監控
+    - cron: "15 5 * * 1-5"   # 13:15 TST 盤中尾盤檢查
+    - cron: "30 9 * * 1-5"   # 17:30 TST 盤後投研
+    - cron: "0 10 * * 0"     # 週日 18:00 TST 3Y/5Y 回測
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "0 10 * * 0" ]; then MODE="backtest";
+            elif [ "${{ github.event.schedule }}" = "0 0 * * 1-5" ]; then MODE="premarket";
+            elif [ "${{ github.event.schedule }}" = "30 9 * * 1-5" ]; then MODE="postmarket";
+            else MODE="intraday"; fi
+          fi
+          if [ "$MODE" = "backtest" ]; then
+            python backtest_swing.py --interval 1d --range 3y --out-path docs/data/backtest_swing_3y.json
+            python backtest_swing.py --interval 1wk --range 5y --out-path docs/data/backtest_swing_5y.json
+          else
+            python run_swing_pipeline.py --mode "$MODE"
+          fi
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/
+          git diff --staged --quiet || git commit -m "chore: update swing reports"
+          git push
