@@ -8,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -18,6 +18,25 @@ TZ_TW = timezone(timedelta(hours=8))
 DATA_DIR = Path("docs/data")
 CACHE_PATH = DATA_DIR / "fundamentals_cache.json"
 USER_AGENT = "Mozilla/5.0 (compatible; SwingRadar/1.0)"
+
+TW_HOLIDAYS_2026_2027 = {
+    # 2026
+    "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20",
+    "2026-02-27", "2026-04-03", "2026-05-01", "2026-06-19", "2026-09-25", "2026-10-09", "2026-12-25",
+    # 2027
+    "2027-01-01", "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12",
+    "2027-03-01", "2027-04-02", "2027-04-05", "2027-06-11", "2027-09-17", "2027-10-11",
+}
+
+
+def is_tw_market_holiday(now_tw: datetime) -> Tuple[bool, str]:
+    weekday = now_tw.weekday()  # 0=Mon .. 6=Sun
+    date_str = now_tw.strftime("%Y-%m-%d")
+    if weekday >= 5:
+        return True, f"週末休市（{date_str}）"
+    if date_str in TW_HOLIDAYS_2026_2027:
+        return True, f"台股國定假日休市（{date_str}）"
+    return False, ""
 
 
 def load_json(path: Path, default: Any) -> Any:
@@ -52,7 +71,11 @@ def fetch_live_quote_yf(code: str) -> Dict[str, Any]:
         try:
             result = payload["chart"]["result"][0]
             meta = result.get("meta") or {}
-            closes = [float(x) for x in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if x is not None]
+            closes = [
+                float(x)
+                for x in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or [])
+                if x is not None
+            ]
             if not closes:
                 continue
             price = float(meta.get("regularMarketPrice") or closes[-1])
@@ -293,9 +316,17 @@ def main() -> None:
     parser.add_argument("--mode", choices=["premarket", "intraday", "postmarket"], required=True)
     parser.add_argument("--max-fetch", type=int, default=20)
     parser.add_argument("--skip-enrich", action="store_true")
+    parser.add_argument("--force", action="store_true", help="假日或非交易日時仍強制執行")
     args = parser.parse_args()
 
-    now = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S")
+    now_dt = datetime.now(TZ_TW)
+    now = now_dt.strftime("%Y-%m-%d %H:%M:%S")
+
+    is_holiday, reason = is_tw_market_holiday(now_dt)
+    if is_holiday and not args.force and args.mode in ("premarket", "intraday"):
+        print(f"跳過 {args.mode}：{reason}")
+        return
+
     stocks = load_stocks()[:30]
     stocks = enrich_stocks_quotes(stocks, max_fetch=len(stocks))
     if not args.skip_enrich and args.mode != "intraday":
