@@ -30,6 +30,12 @@
       border: 1px solid rgba(56,189,248,.45); background: rgba(56,189,248,.16); color: #e0f2fe;
       cursor: pointer;
     }
+    .action-btn.pre {
+      border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.15); color: #fef3c7;
+    }
+    .action-btn.intra {
+      border-color: rgba(168,85,247,.45); background: rgba(168,85,247,.16); color: #f3e8ff;
+    }
     .action-btn.secondary {
       border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.16); color: #dcfce7;
     }
@@ -102,6 +108,12 @@
     </div>
 
     <div class="action-bar">
+      <button type="button" class="action-btn pre" id="btnRunPre" onclick="triggerWorkflow('premarket', this)">
+        跑盤前策略
+      </button>
+      <button type="button" class="action-btn intra" id="btnRunIntra" onclick="triggerWorkflow('intraday', this)">
+        跑盤中監控
+      </button>
       <button type="button" class="action-btn" id="btnRunPost" onclick="triggerWorkflow('postmarket', this)">
         跑盤後投研
       </button>
@@ -242,9 +254,7 @@
 
       const capital = String(Math.max(10000, Number(document.getElementById('btCapital').value || 1000000)));
       const allowOddLot = document.getElementById('btOddLot').value === 'false' ? 'false' : 'true';
-      const inputs = mode === 'backtest'
-        ? { mode, initial_capital: capital, allow_odd_lot: allowOddLot }
-        : { mode };
+      const inputs = { mode, initial_capital: capital, allow_odd_lot: allowOddLot };
 
       const origText = btnEl.textContent;
       btnEl.disabled = true;
