@@ -1,4 +1,68 @@
 {
-  "updated_at": "2026-12-29 09:39:39",
-  "positions": []
+  "updated_at": "2026-12-29 09:49:22",
+  "source_mode": "swing_1d_3y",
+  "initial_capital": 100000.0,
+  "allow_odd_lot": true,
+  "positions": [
+    {
+      "bot_id": "bot_c",
+      "bot_label": "Bot-C 存股核心組",
+      "code": "2330",
+      "name": "台積電",
+      "shares": 13,
+      "avg_cost": 950.0,
+      "current_price": 2140.0,
+      "highest_px": 2585.0,
+      "unrealized_pnl": 15470.0,
+      "entry_day": "2025-05-02"
+    },
+    {
+      "bot_id": "bot_c",
+      "bot_label": "Bot-C 存股核心組",
+      "code": "2646",
+      "name": "星宇航空",
+      "shares": 820,
+      "avg_cost": 19.65,
+      "current_price": 16.85,
+      "highest_px": 20.05,
+      "unrealized_pnl": -2296.0,
+      "entry_day": "2026-11-03"
+    },
+    {
+      "bot_id": "bot_c",
+      "bot_label": "Bot-C 存股核心組",
+      "code": "2454",
+      "name": "聯發科",
+      "shares": 4,
+      "avg_cost": 4120.0,
+      "current_price": 3595.0,
+      "highest_px": 4160.0,
+      "unrealized_pnl": -2100.0,
+      "entry_day": "2026-11-13"
+    },
+    {
+      "bot_id": "bot_c",
+      "bot_label": "Bot-C 存股核心組",
+      "code": "0050",
+      "name": "元大台灣50",
+      "shares": 246,
+      "avg_cost": 99.2,
+      "current_price": 90.35,
+      "highest_px": 99.2,
+      "unrealized_pnl": -2177.1,
+      "entry_day": "2026-12-03"
+    },
+    {
+      "bot_id": "bot_c",
+      "bot_label": "Bot-C 存股核心組",
+      "code": "8996",
+      "name": "高力",
+      "shares": 11,
+      "avg_cost": 1340.0,
+      "current_price": 1215.0,
+      "highest_px": 1395.0,
+      "unrealized_pnl": -1375.0,
+      "entry_day": "2026-12-03"
+    }
+  ]
 }

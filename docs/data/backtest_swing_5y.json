@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28 23:07:11",
+  "generated_at": "2026-12-29 09:49:24",
   "mode": "swing_1wk_5y",
   "initial_capital": 100000.0,
   "allow_odd_lot": true,
@@ -11,13 +11,13 @@
       "style": "trend_growth",
       "initial_capital": 100000.0,
       "allow_odd_lot": true,
-      "days_tested": 262,
+      "days_tested": 263,
       "closed_trades": 67,
       "open_positions": 4,
       "win_rate": 40.3,
       "profit_factor": 2.03,
-      "total_pnl": 104640.21,
-      "return_pct": 104.64,
+      "total_pnl": 108707.37,
+      "return_pct": 108.71,
       "max_drawdown_pct": 35.49
     },
     {
@@ -26,13 +26,13 @@
       "style": "fib_pullback",
       "initial_capital": 100000.0,
       "allow_odd_lot": true,
-      "days_tested": 262,
+      "days_tested": 263,
       "closed_trades": 23,
       "open_positions": 1,
       "win_rate": 56.5,
       "profit_factor": 5.46,
-      "total_pnl": 66349.76,
-      "return_pct": 66.35,
+      "total_pnl": 66968.56,
+      "return_pct": 66.97,
       "max_drawdown_pct": 13.36
     },
     {
@@ -41,13 +41,13 @@
       "style": "core_etf",
       "initial_capital": 100000.0,
       "allow_odd_lot": true,
-      "days_tested": 262,
+      "days_tested": 263,
       "closed_trades": 23,
       "open_positions": 7,
       "win_rate": 56.5,
       "profit_factor": 5.58,
-      "total_pnl": 162664.81,
-      "return_pct": 162.66,
+      "total_pnl": 168359.49,
+      "return_pct": 168.36,
       "max_drawdown_pct": 28.67
     }
   ]
