@@ -17,6 +17,7 @@ from committee_swing import SwingCommitteeEngine
 TZ_TW = timezone(timedelta(hours=8))
 DATA_DIR = Path("docs/data")
 CACHE_PATH = DATA_DIR / "fundamentals_cache.json"
+LEDGER_PATH = DATA_DIR / "intraday_bot_ledger.json"
 USER_AGENT = "Mozilla/5.0 (compatible; SwingRadar/1.0)"
 
 TW_HOLIDAYS_2026_2027 = {
@@ -281,13 +282,13 @@ def enrich_stocks_fundamentals(
     return enriched_list
 
 
-def sync_positions_snapshot(reviews: List[Dict[str, Any]], now_str: str) -> None:
-    """若已有 bots_positions.json，依最新報價更新現價與未實現損益；否則寫入空快照結構。"""
-    existing = load_json(DATA_DIR / "bots_positions.json", {"updated_at": now_str, "positions": []})
-    positions = existing.get("positions") if isinstance(existing, dict) else []
+def sync_positions_file(path: Path, price_map: Dict[str, float], now_str: str) -> None:
+    existing = load_json(path, None)
+    if not isinstance(existing, dict):
+        return
+    positions = existing.get("positions")
     if not isinstance(positions, list):
-        positions = []
-    price_map = {str(r.get("code")): float(r.get("price") or 0.0) for r in reviews if r.get("code")}
+        return
     updated_pos = []
     for p in positions:
         item = dict(p)
@@ -300,7 +301,152 @@ def sync_positions_snapshot(reviews: List[Dict[str, Any]], now_str: str) -> None
             item["highest_px"] = max(float(item.get("highest_px") or cur), cur)
             item["unrealized_pnl"] = round((cur - avg) * shares, 2)
         updated_pos.append(item)
-    save_json("bots_positions.json", {"updated_at": now_str, "positions": updated_pos})
+    existing["updated_at"] = now_str
+    existing["positions"] = updated_pos
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def sync_positions_snapshot(reviews: List[Dict[str, Any]], now_str: str) -> None:
+    price_map = {str(r.get("code")): float(r.get("price") or 0.0) for r in reviews if r.get("code")}
+    sync_positions_file(DATA_DIR / "bots_positions.json", price_map, now_str)
+    sync_positions_file(DATA_DIR / "bots_positions_5y.json", price_map, now_str)
+
+
+def update_intraday_sim_bot(
+    reviews: List[Dict[str, Any]],
+    now_dt: datetime,
+    initial_cash: float = 1_000_000.0,
+) -> Dict[str, Any]:
+    """盤中模擬機器人：自今日起算累計買賣、持倉與損益。"""
+    today_str = now_dt.strftime("%Y-%m-%d")
+    now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
+
+    ledger = load_json(
+        LEDGER_PATH,
+        {
+            "bot_name": "Intraday-Sim-Bot",
+            "started_on": today_str,
+            "updated_at": now_str,
+            "initial_cash": float(initial_cash),
+            "cash": float(initial_cash),
+            "realized_pnl": 0.0,
+            "positions": {},
+            "trades": [],
+        },
+    )
+
+    cash = float(ledger.get("cash", initial_cash))
+    realized_pnl = float(ledger.get("realized_pnl", 0.0))
+    positions: Dict[str, Dict[str, Any]] = dict(ledger.get("positions") or {})
+    trades: List[Dict[str, Any]] = list(ledger.get("trades") or [])
+
+    by_code = {str(r.get("code")): r for r in reviews if r.get("code")}
+
+    # 1. 先處理減倉 / 平倉訊號
+    for code, pos in list(positions.items()):
+        rev = by_code.get(code)
+        if not rev:
+            continue
+        px = float(rev.get("price") or pos.get("current_price") or 0.0)
+        if px <= 0:
+            continue
+        rating = str(rev.get("cio_rating") or "HOLD")
+        shares = int(pos.get("shares") or 0)
+        avg_cost = float(pos.get("avg_cost") or px)
+
+        if rating in ("EXIT", "REDUCE") and shares > 0:
+            sell_shares = shares if rating == "EXIT" else max(1, shares // 2)
+            proceeds = sell_shares * px * (1.0 - 0.00285)
+            pnl = (px - avg_cost) * sell_shares - sell_shares * px * 0.00435
+            cash += proceeds
+            realized_pnl += pnl
+            trades.append({
+                "time": now_str,
+                "date": today_str,
+                "side": "SELL_ALL" if sell_shares == shares else "REDUCE",
+                "code": code,
+                "name": rev.get("name") or pos.get("name") or code,
+                "shares": sell_shares,
+                "price": round(px, 2),
+                "realized_pnl": round(pnl, 2),
+                "reason": rating,
+            })
+            rem = shares - sell_shares
+            if rem <= 0:
+                del positions[code]
+            else:
+                pos["shares"] = rem
+                pos["current_price"] = round(px, 2)
+                pos["unrealized_pnl"] = round((px - avg_cost) * rem, 2)
+
+    # 2. 再處理潛力入場訊號（單筆上限現金 15%，零股可買）
+    alloc_cap = cash * 0.15
+    for rev in reviews:
+        if len(positions) >= 6:
+            break
+        rating = str(rev.get("cio_rating") or "HOLD")
+        if rating not in ("STRONG_BUY", "BUY"):
+            continue
+        code = str(rev.get("code") or "")
+        px = float(rev.get("price") or 0.0)
+        if not code or px <= 0 or code in positions:
+            continue
+        budget = min(alloc_cap, cash * 0.8)
+        shares = int(budget // (px * 1.001425))
+        if shares <= 0:
+            continue
+        cost = shares * px * 1.001425
+        cash -= cost
+        positions[code] = {
+            "code": code,
+            "name": rev.get("name") or code,
+            "shares": shares,
+            "avg_cost": round(px, 2),
+            "current_price": round(px, 2),
+            "highest_px": round(px, 2),
+            "unrealized_pnl": 0.0,
+            "entry_time": now_str,
+        }
+        trades.append({
+            "time": now_str,
+            "date": today_str,
+            "side": "BUY",
+            "code": code,
+            "name": rev.get("name") or code,
+            "shares": shares,
+            "price": round(px, 2),
+            "realized_pnl": 0.0,
+            "reason": rating,
+        })
+
+    # 3. 盯盤更新未實現損益
+    unrealized_pnl = 0.0
+    for code, pos in positions.items():
+        rev = by_code.get(code)
+        px = float(rev.get("price") or pos.get("current_price") or pos.get("avg_cost") or 0.0) if rev else float(pos.get("current_price") or 0.0)
+        shares = int(pos.get("shares") or 0)
+        avg_cost = float(pos.get("avg_cost") or px)
+        pos["current_price"] = round(px, 2)
+        pos["highest_px"] = round(max(float(pos.get("highest_px") or px), px), 2)
+        u_pnl = (px - avg_cost) * shares
+        pos["unrealized_pnl"] = round(u_pnl, 2)
+        unrealized_pnl += u_pnl
+
+    payload = {
+        "bot_name": "Intraday-Sim-Bot",
+        "started_on": ledger.get("started_on") or today_str,
+        "updated_at": now_str,
+        "initial_cash": float(ledger.get("initial_cash", initial_cash)),
+        "cash": round(cash, 2),
+        "realized_pnl": round(realized_pnl, 2),
+        "unrealized_pnl": round(unrealized_pnl, 2),
+        "total_trades_count": len(trades),
+        "positions": positions,
+        "trades": trades[-200:],
+    }
+    save_json("intraday_bot_ledger.json", payload)
+    return payload
 
 
 def load_stocks() -> List[Dict[str, Any]]:
@@ -351,12 +497,14 @@ def main() -> None:
             "candidates": reviews,
         })
     elif args.mode == "intraday":
+        ledger = update_intraday_sim_bot(reviews, now_dt)
         alerts = [r for r in reviews if r["cio_rating"] in ("STRONG_BUY", "BUY", "EXIT", "REDUCE")]
         save_json("intraday_alerts.json", {
             "generated_at": now,
             "summary": (
                 f"盤中價位監控（{now}）：已更新 {len(reviews)} 檔報價｜"
-                f"可入場 {len(entry_candidates)} 檔、警示減倉/平倉 {len(reduce_watchlist)} 檔。"
+                f"可入場 {len(entry_candidates)} 檔、警示減倉/平倉 {len(reduce_watchlist)} 檔｜"
+                f"模擬機器人累計 {ledger['total_trades_count']} 筆（已實現 {ledger['realized_pnl']:+.0f}）。"
             ),
             "entry_candidates": entry_candidates,
             "reduce_watchlist": reduce_watchlist,
