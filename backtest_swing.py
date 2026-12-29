@@ -13,6 +13,7 @@ TZ_TW = timezone(timedelta(hours=8))
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 DATA_PATH = Path("docs/data/data.json")
 POSITIONS_OUT_PATH = Path("docs/data/bots_positions.json")
+POSITIONS_5Y_OUT_PATH = Path("docs/data/bots_positions_5y.json")
 
 
 def to_yf_symbol(code: str) -> str:
@@ -157,7 +158,8 @@ def main() -> None:
     parser.add_argument("--allow-odd-lot", choices=["true", "false"], default="true", help="是否允許零股（1股起跳）")
     parser.add_argument("--out-path", type=str, default="docs/data/backtest_swing_3y.json")
     parser.add_argument("--positions-out", type=str, default=str(POSITIONS_OUT_PATH))
-    parser.add_argument("--no-export-positions", action="store_true", help="略過自動匯出 bots_positions.json")
+    parser.add_argument("--positions-5y-out", type=str, default=str(POSITIONS_5Y_OUT_PATH))
+    parser.add_argument("--no-export-positions", action="store_true", help="略過自動匯出持倉快照")
     args = parser.parse_args()
 
     allow_odd_lot = args.allow_odd_lot == "true"
@@ -203,19 +205,23 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 僅在日K 3年主回測時自動匯出 bots_positions.json，避免 5y 週K 覆蓋日K 庫存
-    should_export = (not args.no_export_positions) and (args.interval == "1d" and args.range_str == "3y")
-    if should_export:
-        pos_out = Path(args.positions_out)
-        pos_out.parent.mkdir(parents=True, exist_ok=True)
+    if not args.no_export_positions:
         pos_payload = {
             "updated_at": now_str,
+            "horizon": f"{args.interval}_{args.range_str}",
             "source_mode": report["mode"],
             "initial_capital": args.initial_capital,
             "allow_odd_lot": allow_odd_lot,
             "positions": all_positions,
         }
-        pos_out.write_text(json.dumps(pos_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.interval == "1d" and args.range_str == "3y":
+            pos_out = Path(args.positions_out)
+            pos_out.parent.mkdir(parents=True, exist_ok=True)
+            pos_out.write_text(json.dumps(pos_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        elif args.interval == "1wk" and args.range_str == "5y":
+            pos_5y_out = Path(args.positions_5y_out)
+            pos_5y_out.parent.mkdir(parents=True, exist_ok=True)
+            pos_5y_out.write_text(json.dumps(pos_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(
         f"中長期回測完成 ({report['mode']} | {args.initial_capital:.0f} | odd={allow_odd_lot} | positions={len(all_positions)}): "
