@@ -1,16 +1,20 @@
 {
-  "updated_at": "2026-12-29 12:45:33",
+  "updated_at": "2026-12-29 13:21:37",
+  "horizon": "1d_3y",
+  "source_mode": "swing_1d_3y",
+  "initial_capital": 1000000.0,
+  "allow_odd_lot": true,
   "positions": [
     {
       "bot_id": "bot_c",
       "bot_label": "Bot-C 存股核心組",
       "code": "2330",
       "name": "台積電",
-      "shares": 13,
+      "shares": 136,
       "avg_cost": 950.0,
-      "current_price": 2135.0,
+      "current_price": 2140.0,
       "highest_px": 2585.0,
-      "unrealized_pnl": 15405.0,
+      "unrealized_pnl": 161840.0,
       "entry_day": "2025-05-02"
     },
     {
@@ -18,11 +22,11 @@
       "bot_label": "Bot-C 存股核心組",
       "code": "2646",
       "name": "星宇航空",
-      "shares": 820,
+      "shares": 8181,
       "avg_cost": 19.65,
-      "current_price": 16.9,
+      "current_price": 16.85,
       "highest_px": 20.05,
-      "unrealized_pnl": -2255.0,
+      "unrealized_pnl": -22906.79,
       "entry_day": "2026-11-03"
     },
     {
@@ -30,11 +34,11 @@
       "bot_label": "Bot-C 存股核心組",
       "code": "2454",
       "name": "聯發科",
-      "shares": 4,
+      "shares": 47,
       "avg_cost": 4120.0,
-      "current_price": 3665.0,
+      "current_price": 3680.0,
       "highest_px": 4160.0,
-      "unrealized_pnl": -1820.0,
+      "unrealized_pnl": -20680.0,
       "entry_day": "2026-11-13"
     },
     {
@@ -42,11 +46,11 @@
       "bot_label": "Bot-C 存股核心組",
       "code": "0050",
       "name": "元大台灣50",
-      "shares": 246,
+      "shares": 2372,
       "avg_cost": 99.2,
-      "current_price": 90.5,
+      "current_price": 90.65,
       "highest_px": 99.2,
-      "unrealized_pnl": -2140.2,
+      "unrealized_pnl": -20280.59,
       "entry_day": "2026-12-03"
     },
     {
@@ -54,11 +58,11 @@
       "bot_label": "Bot-C 存股核心組",
       "code": "8996",
       "name": "高力",
-      "shares": 11,
+      "shares": 114,
       "avg_cost": 1340.0,
-      "current_price": 1235.0,
+      "current_price": 1245.0,
       "highest_px": 1395.0,
-      "unrealized_pnl": -1155.0,
+      "unrealized_pnl": -10830.0,
       "entry_day": "2026-12-03"
     }
   ]
