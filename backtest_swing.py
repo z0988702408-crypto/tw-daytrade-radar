@@ -4,7 +4,7 @@ import argparse
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 import requests
 
 from swing_bots import SWING_BOTS, Position, SwingBotConfig, should_enter_swing, should_exit_swing
@@ -12,6 +12,7 @@ from swing_bots import SWING_BOTS, Position, SwingBotConfig, should_enter_swing,
 TZ_TW = timezone(timedelta(hours=8))
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 DATA_PATH = Path("docs/data/data.json")
+POSITIONS_OUT_PATH = Path("docs/data/bots_positions.json")
 
 
 def to_yf_symbol(code: str) -> str:
@@ -39,9 +40,11 @@ def fetch_closes(code: str, interval: str = "1d", range_str: str = "3y") -> List
 def simulate_bot(
     bot: SwingBotConfig,
     series_by_code: Dict[str, List[tuple[str, float]]],
+    name_by_code: Dict[str, str] | None = None,
     initial_capital: float = 1_000_000.0,
     allow_odd_lot: bool = True,
-) -> Dict[str, Any]:
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+    names = name_by_code or {}
     cash = float(initial_capital)
     positions: Dict[str, Position] = {}
     closed_pnls: List[float] = []
@@ -87,7 +90,8 @@ def simulate_bot(
                     cost = shares * px * 1.001425
                     if cost <= cash:
                         cash -= cost
-                        positions[code] = Position(code, code, shares, px, px, day)
+                        pos_name = names.get(code) or code
+                        positions[code] = Position(code, pos_name, shares, px, px, day)
 
         mark_eq = cash + sum(
             p.market_value(day_maps.get(c, {}).get(day, p.avg_cost)) for c, p in positions.items()
@@ -107,7 +111,26 @@ def simulate_bot(
     gw = sum(x for x in closed_pnls if x > 0)
     gl = abs(sum(x for x in closed_pnls if x < 0))
 
-    return {
+    last_day = all_days[-1] if all_days else ""
+    open_details: List[Dict[str, Any]] = []
+    for code, pos in positions.items():
+        cur_px = float(day_maps.get(code, {}).get(last_day, pos.avg_cost))
+        open_details.append(
+            {
+                "bot_id": bot.bot_id,
+                "bot_label": bot.label,
+                "code": pos.code,
+                "name": pos.name,
+                "shares": int(pos.shares),
+                "avg_cost": round(float(pos.avg_cost), 2),
+                "current_price": round(cur_px, 2),
+                "highest_px": round(float(pos.highest_px), 2),
+                "unrealized_pnl": round(float(pos.unrealized_pnl(cur_px)), 2),
+                "entry_day": pos.entry_day,
+            }
+        )
+
+    summary = {
         "bot_id": bot.bot_id,
         "label": bot.label,
         "style": bot.style,
@@ -122,6 +145,7 @@ def simulate_bot(
         "return_pct": round(total_pnl / float(initial_capital) * 100.0, 2) if initial_capital > 0 else 0.0,
         "max_drawdown_pct": round(max_dd, 2),
     }
+    return summary, open_details
 
 
 def main() -> None:
@@ -132,30 +156,43 @@ def main() -> None:
     parser.add_argument("--initial-capital", type=float, default=1_000_000.0, help="自訂起始資金（新台幣）")
     parser.add_argument("--allow-odd-lot", choices=["true", "false"], default="true", help="是否允許零股（1股起跳）")
     parser.add_argument("--out-path", type=str, default="docs/data/backtest_swing_3y.json")
+    parser.add_argument("--positions-out", type=str, default=str(POSITIONS_OUT_PATH))
+    parser.add_argument("--no-export-positions", action="store_true", help="略過自動匯出 bots_positions.json")
     args = parser.parse_args()
 
     allow_odd_lot = args.allow_odd_lot == "true"
 
     payload = json.loads(DATA_PATH.read_text(encoding="utf-8")) if DATA_PATH.exists() else {}
     stocks = payload.get("stocks") if isinstance(payload, dict) else []
-    codes = [str(s.get("code")) for s in stocks if s.get("code")][: args.limit_symbols]
+    name_by_code = {
+        str(s.get("code")).strip(): str(s.get("name") or s.get("code")).strip()
+        for s in stocks
+        if isinstance(s, dict) and s.get("code")
+    }
+    codes = list(name_by_code.keys())[: args.limit_symbols]
     if "0050" not in codes:
         codes.insert(0, "0050")
+        name_by_code.setdefault("0050", "元大台灣50")
 
     series_by_code = {c: fetch_closes(c, interval=args.interval, range_str=args.range_str) for c in codes}
     series_by_code = {k: v for k, v in series_by_code.items() if len(v) >= 65}
 
-    leaderboard = [
-        simulate_bot(
+    leaderboard: List[Dict[str, Any]] = []
+    all_positions: List[Dict[str, Any]] = []
+    for bot in SWING_BOTS.values():
+        summary, open_details = simulate_bot(
             bot,
             series_by_code,
+            name_by_code=name_by_code,
             initial_capital=args.initial_capital,
             allow_odd_lot=allow_odd_lot,
         )
-        for bot in SWING_BOTS.values()
-    ]
+        leaderboard.append(summary)
+        all_positions.extend(open_details)
+
+    now_str = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S")
     report = {
-        "generated_at": datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": now_str,
         "mode": f"swing_{args.interval}_{args.range_str}",
         "initial_capital": args.initial_capital,
         "allow_odd_lot": allow_odd_lot,
@@ -165,7 +202,25 @@ def main() -> None:
     out = Path(args.out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"中長期回測完成 ({report['mode']} | {args.initial_capital:.0f} | odd={allow_odd_lot}): {leaderboard}")
+
+    # 僅在日K 3年主回測時自動匯出 bots_positions.json，避免 5y 週K 覆蓋日K 庫存
+    should_export = (not args.no_export_positions) and (args.interval == "1d" and args.range_str == "3y")
+    if should_export:
+        pos_out = Path(args.positions_out)
+        pos_out.parent.mkdir(parents=True, exist_ok=True)
+        pos_payload = {
+            "updated_at": now_str,
+            "source_mode": report["mode"],
+            "initial_capital": args.initial_capital,
+            "allow_odd_lot": allow_odd_lot,
+            "positions": all_positions,
+        }
+        pos_out.write_text(json.dumps(pos_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(
+        f"中長期回測完成 ({report['mode']} | {args.initial_capital:.0f} | odd={allow_odd_lot} | positions={len(all_positions)}): "
+        f"{leaderboard}"
+    )
 
 
 if __name__ == "__main__":
