@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 10:32:26",
+  "updated_at": "2026-12-29 10:43:29",
   "positions": [
     {
       "bot_id": "bot_c",
@@ -8,9 +8,9 @@
       "name": "台積電",
       "shares": 13,
       "avg_cost": 950.0,
-      "current_price": 2140.0,
+      "current_price": 2135.0,
       "highest_px": 2585.0,
-      "unrealized_pnl": 15470.0,
+      "unrealized_pnl": 15405.0,
       "entry_day": "2025-05-02"
     },
     {
@@ -20,9 +20,9 @@
       "name": "星宇航空",
       "shares": 820,
       "avg_cost": 19.65,
-      "current_price": 16.85,
+      "current_price": 16.8,
       "highest_px": 20.05,
-      "unrealized_pnl": -2296.0,
+      "unrealized_pnl": -2337.0,
       "entry_day": "2026-11-03"
     },
     {
@@ -32,9 +32,9 @@
       "name": "聯發科",
       "shares": 4,
       "avg_cost": 4120.0,
-      "current_price": 3610.0,
+      "current_price": 3620.0,
       "highest_px": 4160.0,
-      "unrealized_pnl": -2040.0,
+      "unrealized_pnl": -2000.0,
       "entry_day": "2026-11-13"
     },
     {
@@ -44,9 +44,9 @@
       "name": "元大台灣50",
       "shares": 246,
       "avg_cost": 99.2,
-      "current_price": 90.3,
+      "current_price": 90.45,
       "highest_px": 99.2,
-      "unrealized_pnl": -2189.4,
+      "unrealized_pnl": -2152.5,
       "entry_day": "2026-12-03"
     },
     {
@@ -56,9 +56,9 @@
       "name": "高力",
       "shares": 11,
       "avg_cost": 1340.0,
-      "current_price": 1225.0,
+      "current_price": 1220.0,
       "highest_px": 1395.0,
-      "unrealized_pnl": -1265.0,
+      "unrealized_pnl": -1320.0,
       "entry_day": "2026-12-03"
     }
   ]

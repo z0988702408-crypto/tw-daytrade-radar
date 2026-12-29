@@ -1,0 +1,56 @@
+{
+  "bot_name": "Intraday-Sim-Bot",
+  "started_on": "2026-12-29",
+  "updated_at": "2026-12-29 10:43:29",
+  "initial_cash": 1000000.0,
+  "cash": 701164.77,
+  "realized_pnl": 0.0,
+  "unrealized_pnl": 0.0,
+  "total_trades_count": 2,
+  "positions": {
+    "2330": {
+      "code": "2330",
+      "name": "台積電",
+      "shares": 70,
+      "avg_cost": 2135.0,
+      "current_price": 2135.0,
+      "highest_px": 2135.0,
+      "unrealized_pnl": 0.0,
+      "entry_time": "2026-12-29 10:43:29"
+    },
+    "3491": {
+      "code": "3491",
+      "name": "昇達科",
+      "shares": 98,
+      "avg_cost": 1520.0,
+      "current_price": 1520.0,
+      "highest_px": 1520.0,
+      "unrealized_pnl": 0.0,
+      "entry_time": "2026-12-29 10:43:29"
+    }
+  },
+  "trades": [
+    {
+      "time": "2026-12-29 10:43:29",
+      "date": "2026-12-29",
+      "side": "BUY",
+      "code": "2330",
+      "name": "台積電",
+      "shares": 70,
+      "price": 2135.0,
+      "realized_pnl": 0.0,
+      "reason": "BUY"
+    },
+    {
+      "time": "2026-12-29 10:43:29",
+      "date": "2026-12-29",
+      "side": "BUY",
+      "code": "3491",
+      "name": "昇達科",
+      "shares": 98,
+      "price": 1520.0,
+      "realized_pnl": 0.0,
+      "reason": "BUY"
+    }
+  ]
+}
