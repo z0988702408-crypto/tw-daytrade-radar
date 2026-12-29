@@ -16,11 +16,12 @@ on:
         required: false
         default: "true"
   schedule:
-    - cron: "0 0 * * 1-5"    # 08:00 TST 盤前
-    - cron: "30 1 * * 1-5"   # 09:30 TST 盤中監控
-    - cron: "15 5 * * 1-5"   # 13:15 TST 盤中尾盤檢查
-    - cron: "30 9 * * 1-5"   # 17:30 TST 盤後投研
-    - cron: "0 10 * * 0"     # 週日 18:00 TST 3Y/5Y 回測
+    - cron: "0 0 * * 1-5"     # 08:00 TST 盤前
+    - cron: "30 1 * * 1-5"    # 09:30 TST 盤中開盤後
+    - cron: "30 3 * * 1-5"    # 11:30 TST 盤中中段補位
+    - cron: "15 5 * * 1-5"    # 13:15 TST 盤中尾盤檢查
+    - cron: "30 9 * * 1-5"    # 17:30 TST 盤後投研
+    - cron: "0 10 * * 0"      # 週日 18:00 TST 3Y/5Y 回測
 
 concurrency:
   group: swing-pipeline-${{ github.ref }}
@@ -32,37 +33,106 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests
-      - run: |
-          MODE="${{ github.event.inputs.mode }}"
-          CAP="${{ github.event.inputs.initial_capital }}"
-          ODD="${{ github.event.inputs.allow_odd_lot }}"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install --disable-pip-version-check requests
+
+      - name: Resolve mode and run pipeline
+        id: pipeline
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          INPUT_CAP: ${{ github.event.inputs.initial_capital }}
+          INPUT_ODD: ${{ github.event.inputs.allow_odd_lot }}
+        run: |
+          set -euo pipefail
+          MODE="${INPUT_MODE:-}"
+          CAP="${INPUT_CAP:-1000000}"
+          ODD="${INPUT_ODD:-true}"
           [ -z "$CAP" ] && CAP="1000000"
           [ -z "$ODD" ] && ODD="true"
 
           if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "0 10 * * 0" ]; then MODE="backtest";
-            elif [ "${{ github.event.schedule }}" = "0 0 * * 1-5" ]; then MODE="premarket";
-            elif [ "${{ github.event.schedule }}" = "30 9 * * 1-5" ]; then MODE="postmarket";
-            elif [ "${{ github.event.schedule }}" = "30 1 * * 1-5" ] || [ "${{ github.event.schedule }}" = "15 5 * * 1-5" ]; then MODE="intraday";
-            else MODE="postmarket"; fi
+            case "$EVENT_SCHEDULE" in
+              "0 10 * * 0") MODE="backtest" ;;
+              "0 0 * * 1-5") MODE="premarket" ;;
+              "30 9 * * 1-5") MODE="postmarket" ;;
+              "30 1 * * 1-5"|"30 3 * * 1-5"|"15 5 * * 1-5") MODE="intraday" ;;
+              *) MODE="postmarket" ;;
+            esac
           fi
+
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Running mode=$MODE (capital=$CAP, odd_lot=$ODD)"
 
           if [ "$MODE" = "backtest" ]; then
             python backtest_swing.py --interval 1d --range 3y --initial-capital "$CAP" --allow-odd-lot "$ODD" --out-path docs/data/backtest_swing_3y.json
             python backtest_swing.py --interval 1wk --range 5y --initial-capital "$CAP" --allow-odd-lot "$ODD" --out-path docs/data/backtest_swing_5y.json
           else
-            python run_swing_pipeline.py --mode "$MODE"
+            FORCE_FLAG=""
+            if [ "${EVENT_NAME:-}" = "workflow_dispatch" ]; then
+              FORCE_FLAG="--force"
+            fi
+            python run_swing_pipeline.py --mode "$MODE" $FORCE_FLAG
           fi
-      - run: |
+
+      - name: Commit and push updated data with retry
+        id: push
+        env:
+          RUN_MODE: ${{ steps.pipeline.outputs.mode }}
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/
-          git diff --staged --quiet || git commit -m "chore: update swing reports"
-          git pull --rebase --autostash origin HEAD || true
-          git push
+
+          if git diff --staged --quiet; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes in docs/data/ to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: update swing reports (${RUN_MODE})"
+
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            echo "Push attempt $attempt failed, rebasing onto origin/main..."
+            git fetch origin main
+            git rebase --autostash origin/main
+          done
+
+          if [ "$pushed" -ne 1 ]; then
+            echo "Failed to push docs/data/ after 3 attempts"
+            exit 1
+          fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Write job summary
+        if: always()
+        env:
+          RUN_MODE: ${{ steps.pipeline.outputs.mode }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
+        run: |
+          {
+            echo "### Swing Pipeline Summary"
+            echo "- Event: \`${{ github.event_name }}\`"
+            echo "- Mode: \`${RUN_MODE:-unknown}\`"
+            echo "- Data pushed: \`${PUSHED:-false}\`"
+            echo "- Timestamp (UTC): \`$(date -u '+%Y-%m-%d %H:%M:%S')\`"
+          } >> "$GITHUB_STEP_SUMMARY"
