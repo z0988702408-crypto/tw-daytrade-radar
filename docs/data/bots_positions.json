@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 10:30:36",
+  "updated_at": "2026-12-29 10:32:26",
   "positions": [
     {
       "bot_id": "bot_c",
@@ -8,9 +8,9 @@
       "name": "台積電",
       "shares": 13,
       "avg_cost": 950.0,
-      "current_price": 2135.0,
+      "current_price": 2140.0,
       "highest_px": 2585.0,
-      "unrealized_pnl": 15405.0,
+      "unrealized_pnl": 15470.0,
       "entry_day": "2025-05-02"
     },
     {
@@ -32,9 +32,9 @@
       "name": "聯發科",
       "shares": 4,
       "avg_cost": 4120.0,
-      "current_price": 3605.0,
+      "current_price": 3610.0,
       "highest_px": 4160.0,
-      "unrealized_pnl": -2060.0,
+      "unrealized_pnl": -2040.0,
       "entry_day": "2026-11-13"
     },
     {
@@ -44,9 +44,9 @@
       "name": "元大台灣50",
       "shares": 246,
       "avg_cost": 99.2,
-      "current_price": 90.25,
+      "current_price": 90.3,
       "highest_px": 99.2,
-      "unrealized_pnl": -2201.7,
+      "unrealized_pnl": -2189.4,
       "entry_day": "2026-12-03"
     },
     {
