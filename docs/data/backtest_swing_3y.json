@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29 13:21:37",
+  "generated_at": "2026-12-29 14:27:48",
   "mode": "swing_1d_3y",
   "initial_capital": 1000000.0,
   "allow_odd_lot": true,
@@ -46,8 +46,8 @@
       "open_positions": 5,
       "win_rate": 41.9,
       "profit_factor": 2.2,
-      "total_pnl": 540326.28,
-      "return_pct": 54.03,
+      "total_pnl": 540856.13,
+      "return_pct": 54.09,
       "max_drawdown_pct": 37.16
     }
   ]

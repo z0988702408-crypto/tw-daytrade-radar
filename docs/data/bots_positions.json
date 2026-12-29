@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 13:24:39",
+  "updated_at": "2026-12-29 14:27:48",
   "horizon": "1d_3y",
   "source_mode": "swing_1d_3y",
   "initial_capital": 1000000.0,
@@ -36,9 +36,9 @@
       "name": "聯發科",
       "shares": 47,
       "avg_cost": 4120.0,
-      "current_price": 3680.0,
+      "current_price": 3675.0,
       "highest_px": 4160.0,
-      "unrealized_pnl": -20680.0,
+      "unrealized_pnl": -20915.0,
       "entry_day": "2026-11-13"
     },
     {
@@ -48,9 +48,9 @@
       "name": "元大台灣50",
       "shares": 2372,
       "avg_cost": 99.2,
-      "current_price": 90.75,
+      "current_price": 90.8,
       "highest_px": 99.2,
-      "unrealized_pnl": -20043.4,
+      "unrealized_pnl": -19924.79,
       "entry_day": "2026-12-03"
     },
     {
