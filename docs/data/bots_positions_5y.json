@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 14:27:49",
+  "updated_at": "2026-12-29 14:29:57",
   "horizon": "1wk_5y",
   "source_mode": "swing_1wk_5y",
   "initial_capital": 1000000.0,
@@ -26,7 +26,7 @@
       "avg_cost": 92.4,
       "current_price": 90.8,
       "highest_px": 96.4,
-      "unrealized_pnl": -5678.39,
+      "unrealized_pnl": -5678.4,
       "entry_day": "2026-11-23"
     },
     {
@@ -62,7 +62,7 @@
       "avg_cost": 91.5,
       "current_price": 84.8,
       "highest_px": 91.5,
-      "unrealized_pnl": -14820.39,
+      "unrealized_pnl": -14820.4,
       "entry_day": "2026-11-30"
     },
     {
@@ -98,7 +98,7 @@
       "avg_cost": 40.13,
       "current_price": 38.14,
       "highest_px": 44.8,
-      "unrealized_pnl": -19332.87,
+      "unrealized_pnl": -19332.85,
       "entry_day": "2026-11-02"
     },
     {
@@ -110,7 +110,7 @@
       "avg_cost": 84.45,
       "current_price": 90.8,
       "highest_px": 96.4,
-      "unrealized_pnl": 37350.74,
+      "unrealized_pnl": 37350.7,
       "entry_day": "2026-11-16"
     },
     {
@@ -122,7 +122,7 @@
       "avg_cost": 87.5,
       "current_price": 84.8,
       "highest_px": 91.5,
-      "unrealized_pnl": -9954.89,
+      "unrealized_pnl": -9954.9,
       "entry_day": "2026-11-23"
     },
     {
