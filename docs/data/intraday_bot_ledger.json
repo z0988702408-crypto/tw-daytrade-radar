@@ -1,11 +1,11 @@
 {
   "bot_name": "Intraday-Sim-Bot",
   "started_on": "2026-12-29",
-  "updated_at": "2026-12-29 11:11:22",
+  "updated_at": "2026-12-29 12:45:33",
   "initial_cash": 1000000.0,
   "cash": 701164.77,
   "realized_pnl": 0.0,
-  "unrealized_pnl": 1680.0,
+  "unrealized_pnl": -490.0,
   "total_trades_count": 2,
   "positions": {
     "2330": {
@@ -13,9 +13,9 @@
       "name": "台積電",
       "shares": 70,
       "avg_cost": 2135.0,
-      "current_price": 2145.0,
+      "current_price": 2135.0,
       "highest_px": 2145.0,
-      "unrealized_pnl": 700.0,
+      "unrealized_pnl": 0.0,
       "entry_time": "2026-12-29 10:43:29"
     },
     "3491": {
@@ -23,9 +23,9 @@
       "name": "昇達科",
       "shares": 98,
       "avg_cost": 1520.0,
-      "current_price": 1530.0,
+      "current_price": 1515.0,
       "highest_px": 1530.0,
-      "unrealized_pnl": 980.0,
+      "unrealized_pnl": -490.0,
       "entry_time": "2026-12-29 10:43:29"
     }
   },
