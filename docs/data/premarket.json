@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-29 09:39:39",
+  "generated_at": "2026-12-29 09:55:45",
   "summary": "盤前策略更新：追蹤 9 檔中長期候選，優先留意 MA60 與 Fib 0.618 低接區。",
   "candidates": [
     {
       "code": "0050",
       "name": "元大台灣50",
-      "price": 90.4,
+      "price": 90.35,
       "regime": "neutral",
       "cio_rating": "EXIT",
       "target_weight_pct": 0.0,
       "buy_zone": [
-        85.88,
+        85.83,
         98.84
       ],
-      "invalidation_price": 79.55,
+      "invalidation_price": 79.51,
       "thesis": "元大台灣50 綜合投研分數 45.7，建議評級 EXIT。",
       "catalysts": [
         "月營收與法說更新"
       ],
       "risks": [
-        "跌破 79.55 視為結構／論點失效"
+        "跌破 79.51 視為結構／論點失效"
       ],
       "dimensions": {
         "volume": {
@@ -72,21 +72,21 @@
     {
       "code": "00881",
       "name": "國泰台灣5G+",
-      "price": 37.9,
+      "price": 37.91,
       "regime": "neutral",
       "cio_rating": "EXIT",
       "target_weight_pct": 0.0,
       "buy_zone": [
-        36.0,
+        36.01,
         43.81
       ],
-      "invalidation_price": 33.35,
+      "invalidation_price": 33.36,
       "thesis": "國泰台灣5G+ 綜合投研分數 45.7，建議評級 EXIT。",
       "catalysts": [
         "月營收與法說更新"
       ],
       "risks": [
-        "跌破 33.35 視為結構／論點失效"
+        "跌破 33.36 視為結構／論點失效"
       ],
       "dimensions": {
         "volume": {
@@ -206,21 +206,21 @@
     {
       "code": "2454",
       "name": "聯發科",
-      "price": 3600.0,
+      "price": 3590.0,
       "regime": "neutral",
       "cio_rating": "HOLD",
       "target_weight_pct": 8.0,
       "buy_zone": [
-        3420.0,
-        3932.17
+        3410.5,
+        3932.0
       ],
-      "invalidation_price": 3168.0,
+      "invalidation_price": 3159.2,
       "thesis": "聯發科 綜合投研分數 49.6，建議評級 HOLD。",
       "catalysts": [
         "月營收與法說更新"
       ],
       "risks": [
-        "跌破 3168.00 視為結構／論點失效"
+        "跌破 3159.20 視為結構／論點失效"
       ],
       "dimensions": {
         "volume": {
@@ -254,7 +254,7 @@
           "name": "K線與結構",
           "score": 40.0,
           "rating": "BEARISH",
-          "summary": "MA60 3932.17 · Fib 0.618 4043.33",
+          "summary": "MA60 3932.00 · Fib 0.618 4043.33",
           "key_points": [
             "跌破季線，等待重新站回或低接"
           ]
@@ -273,21 +273,21 @@
     {
       "code": "2303",
       "name": "聯電",
-      "price": 84.3,
+      "price": 84.2,
       "regime": "neutral",
       "cio_rating": "HOLD",
       "target_weight_pct": 8.0,
       "buy_zone": [
-        80.08,
+        79.99,
         105.0
       ],
-      "invalidation_price": 74.18,
+      "invalidation_price": 74.1,
       "thesis": "聯電 綜合投研分數 49.9，建議評級 HOLD。",
       "catalysts": [
         "月營收與法說更新"
       ],
       "risks": [
-        "跌破 74.18 視為結構／論點失效"
+        "跌破 74.10 視為結構／論點失效"
       ],
       "dimensions": {
         "volume": {
@@ -541,21 +541,21 @@
     {
       "code": "8996",
       "name": "高力",
-      "price": 1205.0,
+      "price": 1220.0,
       "regime": "neutral",
       "cio_rating": "BUY",
       "target_weight_pct": 10.0,
       "buy_zone": [
-        1144.75,
-        1324.77
+        1159.0,
+        1325.02
       ],
-      "invalidation_price": 1060.4,
+      "invalidation_price": 1073.6,
       "thesis": "高力 綜合投研分數 62.9，建議評級 BUY。",
       "catalysts": [
         "月營收與法說更新"
       ],
       "risks": [
-        "跌破 1060.40 視為結構／論點失效"
+        "跌破 1073.60 視為結構／論點失效"
       ],
       "dimensions": {
         "volume": {
@@ -589,7 +589,7 @@
           "name": "K線與結構",
           "score": 40.0,
           "rating": "BEARISH",
-          "summary": "MA60 1324.77 · Fib 0.618 1187.28",
+          "summary": "MA60 1325.02 · Fib 0.618 1187.28",
           "key_points": [
             "跌破季線，等待重新站回或低接"
           ]
