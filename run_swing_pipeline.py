@@ -43,8 +43,38 @@ def _http_get_json(url: str, timeout: int = 12) -> Optional[Dict[str, Any]]:
         return None
 
 
+def fetch_live_quote_yf(code: str) -> Dict[str, Any]:
+    """抓取台股最新盤中／收盤價與 60 日均線參考（Yahoo chart API）。"""
+    code = code.strip()
+    for suffix in (".TW", ".TWO"):
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(code + suffix)}?interval=1d&range=6mo"
+        payload = _http_get_json(url, timeout=10)
+        try:
+            result = payload["chart"]["result"][0]
+            meta = result.get("meta") or {}
+            closes = [float(x) for x in (result.get("indicators", {}).get("quote", [{}])[0].get("close") or []) if x is not None]
+            if not closes:
+                continue
+            price = float(meta.get("regularMarketPrice") or closes[-1])
+            prev_close = float(meta.get("chartPreviousClose") or (closes[-2] if len(closes) >= 2 else price))
+            pct_change = ((price - prev_close) / prev_close * 100.0) if prev_close > 0 else 0.0
+            ma60 = sum(closes[-60:]) / len(closes[-60:]) if closes else price
+            win_slice = closes[-60:] if len(closes) >= 60 else closes
+            hi, lo = max(win_slice), min(win_slice)
+            fib_618 = hi - (hi - lo) * 0.618 if hi > lo else price * 0.92
+            return {
+                "price": round(price, 2),
+                "close": round(price, 2),
+                "pct_change": round(pct_change, 2),
+                "ma60": round(ma60, 2),
+                "fib_618": round(fib_618, 2),
+            }
+        except Exception:
+            continue
+    return {}
+
+
 def fetch_revenue_yoy_finmind(code: str, token: str = "") -> Optional[float]:
-    """抓取台股月營收並計算 YoY (%)；無資料回傳 None。"""
     start_date = (datetime.now(TZ_TW) - timedelta(days=460)).strftime("%Y-%m-01")
     url = (
         "https://api.finmindtrade.com/api/v4/data"
@@ -58,7 +88,6 @@ def fetch_revenue_yoy_finmind(code: str, token: str = "") -> Optional[float]:
     if not isinstance(rows, list) or len(rows) < 13:
         return None
 
-    # 依 revenue_year, revenue_month 排序
     rows_sorted = sorted(
         rows,
         key=lambda r: (int(r.get("revenue_year") or 0), int(r.get("revenue_month") or 0)),
@@ -87,7 +116,6 @@ def fetch_revenue_yoy_finmind(code: str, token: str = "") -> Optional[float]:
 
 
 def fetch_pe_ratio(code: str, token: str = "") -> Optional[float]:
-    """優先從 FinMind 抓最新本益比，失敗則改用 Yahoo quote 備援。"""
     start_date = (datetime.now(TZ_TW) - timedelta(days=30)).strftime("%Y-%m-%d")
     url = (
         "https://api.finmindtrade.com/api/v4/data"
@@ -104,15 +132,10 @@ def fetch_pe_ratio(code: str, token: str = "") -> Optional[float]:
             if pe is not None and float(pe) > 0:
                 return round(float(pe), 2)
 
-    # 備援：Yahoo Finance chart/quote 欄位較少，改查 v7 quote
     for suffix in (".TW", ".TWO"):
         q_url = f"https://query1.finance.yahoo.com/v7/finance/quote?symbols={quote(code + suffix)}"
         q_data = _http_get_json(q_url)
-        result = (
-            q_data.get("quoteResponse", {}).get("result", [])
-            if isinstance(q_data, dict)
-            else []
-        )
+        result = q_data.get("quoteResponse", {}).get("result", []) if isinstance(q_data, dict) else []
         if result:
             pe = result[0].get("trailingPE")
             if pe is not None and float(pe) > 0:
@@ -121,7 +144,6 @@ def fetch_pe_ratio(code: str, token: str = "") -> Optional[float]:
 
 
 def fetch_news_summary(code: str, name: str = "", limit: int = 3) -> Dict[str, Any]:
-    """從 Google News RSS 抓近況標題並做簡易風險標記。"""
     query = f"{code} {name} 台股".strip()
     url = f"https://news.google.com/rss/search?q={quote(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     req = Request(url, headers={"User-Agent": USER_AGENT})
@@ -156,12 +178,26 @@ def fetch_news_summary(code: str, name: str = "", limit: int = 3) -> Dict[str, A
     }
 
 
+def enrich_stocks_quotes(stocks: List[Dict[str, Any]], max_fetch: int = 30) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for i, raw in enumerate(stocks):
+        s = dict(raw)
+        code = str(s.get("code") or "").strip()
+        if code and i < max_fetch:
+            q = fetch_live_quote_yf(code)
+            for k, v in q.items():
+                if v is not None:
+                    s[k] = v
+            time.sleep(0.15)
+        out.append(s)
+    return out
+
+
 def enrich_stocks_fundamentals(
     stocks: List[Dict[str, Any]],
     max_fetch: int = 20,
     cache_ttl_hours: float = 24.0,
 ) -> List[Dict[str, Any]]:
-    """為候選股票補齊 revenue_yoy_pct、pe_ratio、headline 與 news_risk（含快取）。"""
     token = os.getenv("FINMIND_TOKEN", "").strip()
     cache = load_json(CACHE_PATH, {"updated_ts": 0.0, "items": {}})
     items_cache: Dict[str, Dict[str, Any]] = cache.get("items") if isinstance(cache.get("items"), dict) else {}
@@ -170,7 +206,7 @@ def enrich_stocks_fundamentals(
     enriched_list: List[Dict[str, Any]] = []
     fetched_count = 0
 
-    for idx, raw in enumerate(stocks):
+    for raw in stocks:
         stock = dict(raw)
         code = str(stock.get("code") or "").strip()
         name = str(stock.get("name") or code).strip()
@@ -178,10 +214,7 @@ def enrich_stocks_fundamentals(
             continue
 
         cached = items_cache.get(code)
-        cache_ok = (
-            isinstance(cached, dict)
-            and (now_ts - float(cached.get("ts") or 0.0)) <= cache_ttl_hours * 3600.0
-        )
+        cache_ok = isinstance(cached, dict) and (now_ts - float(cached.get("ts") or 0.0)) <= cache_ttl_hours * 3600.0
 
         if cache_ok:
             meta = cached
@@ -225,6 +258,28 @@ def enrich_stocks_fundamentals(
     return enriched_list
 
 
+def sync_positions_snapshot(reviews: List[Dict[str, Any]], now_str: str) -> None:
+    """若已有 bots_positions.json，依最新報價更新現價與未實現損益；否則寫入空快照結構。"""
+    existing = load_json(DATA_DIR / "bots_positions.json", {"updated_at": now_str, "positions": []})
+    positions = existing.get("positions") if isinstance(existing, dict) else []
+    if not isinstance(positions, list):
+        positions = []
+    price_map = {str(r.get("code")): float(r.get("price") or 0.0) for r in reviews if r.get("code")}
+    updated_pos = []
+    for p in positions:
+        item = dict(p)
+        code = str(item.get("code") or "")
+        if price_map.get(code, 0.0) > 0:
+            cur = price_map[code]
+            avg = float(item.get("avg_cost") or cur)
+            shares = int(item.get("shares") or 0)
+            item["current_price"] = cur
+            item["highest_px"] = max(float(item.get("highest_px") or cur), cur)
+            item["unrealized_pnl"] = round((cur - avg) * shares, 2)
+        updated_pos.append(item)
+    save_json("bots_positions.json", {"updated_at": now_str, "positions": updated_pos})
+
+
 def load_stocks() -> List[Dict[str, Any]]:
     p = DATA_DIR / "data.json"
     if not p.exists():
@@ -236,17 +291,19 @@ def load_stocks() -> List[Dict[str, Any]]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["premarket", "intraday", "postmarket"], required=True)
-    parser.add_argument("--max-fetch", type=int, default=20, help="單次最多即時補抓幾檔基本面/新聞")
-    parser.add_argument("--skip-enrich", action="store_true", help="略過外部抓取，僅用既有欄位")
+    parser.add_argument("--max-fetch", type=int, default=20)
+    parser.add_argument("--skip-enrich", action="store_true")
     args = parser.parse_args()
 
     now = datetime.now(TZ_TW).strftime("%Y-%m-%d %H:%M:%S")
     stocks = load_stocks()[:30]
-    if not args.skip_enrich:
+    stocks = enrich_stocks_quotes(stocks, max_fetch=len(stocks))
+    if not args.skip_enrich and args.mode != "intraday":
         stocks = enrich_stocks_fundamentals(stocks, max_fetch=args.max_fetch)
 
     engine = SwingCommitteeEngine()
     reviews = engine.review_portfolio(stocks, regime="neutral")
+    sync_positions_snapshot(reviews, now)
 
     if args.mode == "premarket":
         save_json("premarket.json", {
@@ -255,10 +312,10 @@ def main() -> None:
             "candidates": reviews,
         })
     elif args.mode == "intraday":
-        alerts = [r for r in reviews if r["cio_rating"] in ("STRONG_BUY", "EXIT")]
+        alerts = [r for r in reviews if r["cio_rating"] in ("STRONG_BUY", "BUY", "EXIT", "REDUCE")]
         save_json("intraday_alerts.json", {
             "generated_at": now,
-            "summary": f"盤中價位監控：觸及強勢佈局或失效警示共 {len(alerts)} 檔。",
+            "summary": f"盤中價位監控（{now}）：已更新 {len(reviews)} 檔報價，觸及佈局／減碼／失效警示共 {len(alerts)} 檔。",
             "alerts": alerts,
         })
     else:
