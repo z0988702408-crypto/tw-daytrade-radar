@@ -1,136 +1,199 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Dict, List
-from schemas_swing import DimensionScore, SwingResearchReport
 
 
-def _rating_from_score(score: float) -> str:
-    if score >= 62:
-        return "BULLISH"
-    if score <= 42:
-        return "BEARISH"
-    return "NEUTRAL"
+def _clamp(val: float, lo: float = 0.0, hi: float = 100.0) -> float:
+    return max(lo, min(hi, val))
 
 
+def _round_px(val: float) -> float:
+    if val <= 0:
+        return 0.0
+    if val >= 1000:
+        return round(val / 5.0) * 5.0
+    if val >= 500:
+        return round(val, 0)
+    if val >= 100:
+        return round(val * 2.0) / 2.0
+    if val >= 50:
+        return round(val, 1)
+    return round(val, 2)
+
+
+@dataclass
 class SwingCommitteeEngine:
-    """5 維度中長期投研委員會（價量、財報、法說、K線、時事）+ CIO 裁決。"""
+    """中長線（Swing / 存股）5 維度 AI 投研委員會引擎"""
 
-    def analyze_stock(self, stock: Dict[str, Any], regime: str = "neutral") -> SwingResearchReport:
-        code = str(stock.get("code") or "")
-        name = str(stock.get("name") or code)
-        price = float(stock.get("close") or stock.get("price") or 0.0)
+    def evaluate_stock(self, stock: Dict[str, Any], regime: str = "neutral") -> Dict[str, Any]:
+        code = str(stock.get("code") or "").strip()
+        name = str(stock.get("name") or code).strip()
+        is_etf = code.startswith("00")
 
-        # 1. 價量與籌碼
-        vol_ratio = float(stock.get("vol_ratio") or 1.0)
-        inst_net = float(stock.get("inst_net_m") or 0.0)
-        vol_score = max(0.0, min(100.0, 50.0 + (vol_ratio - 1.0) * 20.0 + (12.0 if inst_net > 0 else -8.0)))
-        dims_volume = DimensionScore(
-            name="價量與籌碼",
-            score=round(vol_score, 1),
-            rating=_rating_from_score(vol_score),
-            summary=f"量比 {vol_ratio:.2f}x，法人淨流向 {inst_net:+.1f}M",
-            key_points=[
-                "量能溫和放大且法人連買有利波段續抱" if inst_net > 0 else "留意法人調節與量縮回測",
-            ],
-        )
+        price = float(stock.get("price") or stock.get("close") or 0.0)
+        ma60 = float(stock.get("ma60") or price)
+        fib_618 = float(stock.get("fib_618") or (price * 0.92 if price > 0 else 0.0))
+        pct_change = float(stock.get("pct_change") or 0.0)
 
-        # 2. 財報與估值
-        yoy = float(stock.get("revenue_yoy_pct") or 0.0)
-        gm = float(stock.get("gross_margin_pct") or 0.0)
-        pe = float(stock.get("pe_ratio") or 18.0)
-        fund_score = max(0.0, min(100.0, 50.0 + yoy * 0.8 + (gm - 25.0) * 0.6 - max(0.0, pe - 25.0) * 0.7))
-        dims_earnings = DimensionScore(
-            name="財報與估值",
-            score=round(fund_score, 1),
-            rating=_rating_from_score(fund_score),
-            summary=f"營收 YoY {yoy:+.1f}% · 毛利率 {gm:.1f}% · PE {pe:.1f}",
-            key_points=[
-                "基本面成長支撐中長期估值" if yoy >= 10 else "營收動能普通，需追蹤季報毛利",
-            ],
-        )
-
-        # 3. 法說與產業展望
-        guidance = str(stock.get("guidance_tone") or "neutral").lower()
-        call_score = 72.0 if guidance == "positive" else (35.0 if guidance == "negative" else 52.0)
-        dims_call = DimensionScore(
-            name="法說與展望",
-            score=call_score,
-            rating=_rating_from_score(call_score),
-            summary=f"法說口徑：{guidance}",
-            key_points=[str(stock.get("catalyst") or "追蹤下季產能利用率與資本支出")],
-        )
-
-        # 4. K 線與結構（MA60 / Fib 0.618）
-        ma60 = float(stock.get("ma60") or price or 1.0)
-        fib_618 = float(stock.get("fib_618") or price * 0.92)
-        above_ma60 = price >= ma60
-        chart_score = 70.0 if above_ma60 else 40.0
-        dims_chart = DimensionScore(
-            name="K線與結構",
-            score=chart_score,
-            rating=_rating_from_score(chart_score),
-            summary=f"MA60 {ma60:.2f} · Fib 0.618 {fib_618:.2f}",
-            key_points=[
-                "站上季線維持多頭結構" if above_ma60 else "跌破季線，等待重新站回或低接",
-            ],
-        )
-
-        # 5. 時事與總經
+        rev_yoy = stock.get("revenue_yoy_pct")
+        pe = stock.get("pe_ratio")
         news_risk = str(stock.get("news_risk") or "medium").lower()
-        news_score = 70.0 if news_risk == "low" else (35.0 if news_risk == "high" else 55.0)
-        dims_news = DimensionScore(
-            name="時事與總經",
-            score=news_score,
-            rating=_rating_from_score(news_score),
-            summary=f"事件風險：{news_risk} · 市場 Regime：{regime}",
-            key_points=[str(stock.get("headline") or "留意匯率、美股科技與政策公告")],
+        headline = str(stock.get("headline") or "近期無重大新聞標題").strip()
+
+        reasons: List[str] = []
+
+        # 1. 財報面（營收 YoY + P/E 估值）
+        fin_score = 55.0
+        if is_etf:
+            fin_score = 65.0
+            reasons.append("財報：ETF 具分散持股特性，基本面給中性偏正基準分")
+        else:
+            if rev_yoy is not None:
+                ry = float(rev_yoy)
+                if ry >= 20:
+                    fin_score += 22
+                    reasons.append(f"財報：月營收 YoY +{ry:.1f}%（強勁成長）")
+                elif ry >= 5:
+                    fin_score += 12
+                    reasons.append(f"財報：月營收 YoY +{ry:.1f}%（溫和成長）")
+                elif ry <= -10:
+                    fin_score -= 22
+                    reasons.append(f"財報：月營收 YoY {ry:.1f}%（明顯衰退警示）")
+                else:
+                    fin_score -= 5
+                    reasons.append(f"財報：月營收 YoY {ry:.1f}%（動能持平）")
+            else:
+                reasons.append("財報：暫無最新月營收 YoY 資料")
+
+            if pe is not None and float(pe) > 0:
+                pe_v = float(pe)
+                if pe_v <= 16:
+                    fin_score += 12
+                    reasons.append(f"估值：本益比 {pe_v:.1f} 倍（合理偏低）")
+                elif pe_v >= 32:
+                    fin_score -= 14
+                    reasons.append(f"估值：本益比 {pe_v:.1f} 倍（評價偏高，留意回檔）")
+                else:
+                    reasons.append(f"估值：本益比 {pe_v:.1f} 倍（中性區間）")
+
+        # 2. 法說會／時事新聞面
+        news_score = 55.0
+        if news_risk == "low":
+            news_score = 78.0
+            reasons.append(f"法說/時事：正向題材（{headline[:26]}）")
+        elif news_risk == "high":
+            news_score = 28.0
+            reasons.append(f"法說/時事：出現風險關鍵字（{headline[:26]}）")
+        else:
+            reasons.append(f"法說/時事：中性觀察（{headline[:26]}）")
+
+        # 3. 歷史 K 線位階（MA60 與 Fib 0.618）
+        kline_score = 50.0
+        bias_ma60 = ((price - ma60) / ma60 * 100.0) if (price > 0 and ma60 > 0) else 0.0
+        if price > 0 and ma60 > 0:
+            if -6.0 <= bias_ma60 <= 4.0:
+                kline_score = 78.0
+                reasons.append(f"K線：股價貼近季線（乖離 {bias_ma60:+.1f}%），具中長線低接價值")
+            elif 4.0 < bias_ma60 <= 12.0:
+                kline_score = 68.0
+                reasons.append(f"K線：站穩季線上方（乖離 {bias_ma60:+.1f}%），多頭結構健康")
+            elif bias_ma60 > 12.0:
+                kline_score = 42.0
+                reasons.append(f"K線：季線正乖離過大（{bias_ma60:+.1f}%），不宜追高、留意獲利調節")
+            else:
+                kline_score = 32.0
+                reasons.append(f"K線：跌破季線下方（乖離 {bias_ma60:+.1f}%），中長線趨勢轉弱")
+        else:
+            reasons.append("K線：報價不足，暫以中性計分")
+
+        # 4. 價量動能
+        pv_score = 55.0
+        if pct_change >= 3.0:
+            pv_score = 72.0 if bias_ma60 <= 12.0 else 48.0
+            reasons.append(f"價量：短線強勢上漲 {pct_change:+.2f}%")
+        elif pct_change <= -3.0:
+            pv_score = 42.0 if bias_ma60 < -6.0 else 60.0
+            reasons.append(f"價量：短線拉回 {pct_change:+.2f}%")
+        else:
+            reasons.append(f"價量：當日波動溫和（{pct_change:+.2f}%）")
+
+        # 5. 市場環境調節
+        regime_adj = 4.0 if regime == "bull" else (-6.0 if regime == "bear" else 0.0)
+
+        # 加權總分
+        total_score = _clamp(
+            fin_score * 0.30
+            + news_score * 0.20
+            + kline_score * 0.30
+            + pv_score * 0.20
+            + regime_adj
         )
 
-        dimensions = {
-            "volume": dims_volume,
-            "earnings": dims_earnings,
-            "earnings_call": dims_call,
-            "chart": dims_chart,
-            "news": dims_news,
+        # 計算中長線關鍵價位
+        support_base = min(ma60, fib_618) if (ma60 > 0 and fib_618 > 0) else (price * 0.94 if price > 0 else 0.0)
+        entry_low = _round_px(support_base * 0.99)
+        entry_high = _round_px(max(support_base * 1.015, min(price, ma60 * 1.02))) if price > 0 else 0.0
+        entry_price = _round_px((entry_low + entry_high) / 2.0) if (entry_low > 0 and entry_high > 0) else _round_px(price)
+        add_on_price = _round_px(max(price * 1.03, ma60 * 1.05)) if price > 0 else 0.0
+        reduce_price = _round_px(max(price * 1.12, ma60 * 1.15)) if price > 0 else 0.0
+        exit_price = _round_px(min(support_base * 0.94, ma60 * 0.92)) if price > 0 else 0.0
+
+        # 評級與分組
+        if total_score >= 70.0 and bias_ma60 <= 12.0:
+            rating = "STRONG_BUY"
+            action_group = "ENTRY_POTENTIAL"
+        elif total_score >= 60.0 and bias_ma60 <= 10.0:
+            rating = "BUY"
+            action_group = "ENTRY_POTENTIAL"
+        elif total_score < 42.0 or (bias_ma60 < -8.0 and news_risk == "high"):
+            rating = "EXIT"
+            action_group = "REDUCE_WATCH"
+        elif total_score < 50.0 or bias_ma60 > 15.0:
+            rating = "REDUCE"
+            action_group = "REDUCE_WATCH"
+        else:
+            rating = "HOLD"
+            action_group = "HOLD_CORE"
+
+        thesis = (
+            f"{name} 綜合評分 {total_score:.1f}（{rating}）｜"
+            f"建倉 {entry_price:.2f} / 增倉 {add_on_price:.2f} / "
+            f"減倉 {reduce_price:.2f} / 平倉 {exit_price:.2f}"
+        )
+
+        return {
+            "code": code,
+            "name": name,
+            "price": round(price, 2),
+            "ma60": round(ma60, 2),
+            "fib_618": round(fib_618, 2),
+            "bias_ma60_pct": round(bias_ma60, 2),
+            "pct_change": round(pct_change, 2),
+            "revenue_yoy_pct": rev_yoy,
+            "pe_ratio": pe,
+            "news_risk": news_risk,
+            "headline": headline,
+            "scores": {
+                "financial": round(fin_score, 1),
+                "news": round(news_score, 1),
+                "kline": round(kline_score, 1),
+                "price_volume": round(pv_score, 1),
+            },
+            "total_score": round(total_score, 1),
+            "cio_rating": rating,
+            "action_group": action_group,
+            "entry_price": entry_price,
+            "buy_zone": [entry_low, entry_high],
+            "add_on_price": add_on_price,
+            "reduce_price": reduce_price,
+            "exit_price": exit_price,
+            "invalidation_price": exit_price,
+            "reasons": reasons,
+            "thesis": thesis,
         }
 
-        weighted = (
-            dims_earnings.score * 0.30
-            + dims_call.score * 0.20
-            + dims_chart.score * 0.20
-            + dims_volume.score * 0.15
-            + dims_news.score * 0.15
-        )
-
-        if regime == "bear" and weighted < 75:
-            cio_rating, weight = "REDUCE", 5.0
-        elif weighted >= 72:
-            cio_rating, weight = "STRONG_BUY", 15.0
-        elif weighted >= 60:
-            cio_rating, weight = "BUY", 10.0
-        elif weighted >= 46:
-            cio_rating, weight = "HOLD", 8.0
-        else:
-            cio_rating, weight = "EXIT", 0.0
-
-        low_buy = round(min(price * 0.95, fib_618), 2) if price > 0 else 0.0
-        high_buy = round(max(price * 0.99, ma60), 2) if price > 0 else 0.0
-        invalidation = round(min(ma60 * 0.93, price * 0.88), 2) if price > 0 else 0.0
-
-        return SwingResearchReport(
-            code=code,
-            name=name,
-            price=price,
-            regime=regime,
-            dimensions=dimensions,
-            cio_rating=cio_rating,
-            target_weight_pct=weight,
-            buy_zone=[low_buy, high_buy],
-            invalidation_price=invalidation,
-            thesis=f"{name} 綜合投研分數 {weighted:.1f}，建議評級 {cio_rating}。",
-            catalysts=[str(stock.get("catalyst") or "月營收與法說更新")],
-            risks=[f"跌破 {invalidation:.2f} 視為結構／論點失效"],
-        )
-
     def review_portfolio(self, stocks: List[Dict[str, Any]], regime: str = "neutral") -> List[Dict[str, Any]]:
-        return [self.analyze_stock(s, regime=regime).to_dict() for s in stocks]
+        reviews = [self.evaluate_stock(s, regime=regime) for s in stocks if s.get("code")]
+        reviews.sort(key=lambda x: x["total_score"], reverse=True)
+        return reviews
