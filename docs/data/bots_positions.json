@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 12:25:36",
+  "updated_at": "2026-12-30 13:56:38",
   "horizon": "1d_3y",
   "source_mode": "swing_1d_3y",
   "initial_capital": 1000000.0,
@@ -12,9 +12,9 @@
       "name": "台積電",
       "shares": 136,
       "avg_cost": 950.0,
-      "current_price": 2150.0,
+      "current_price": 2175.0,
       "highest_px": 2585.0,
-      "unrealized_pnl": 163200.0,
+      "unrealized_pnl": 166600.0,
       "entry_day": "2025-05-02"
     },
     {
@@ -36,9 +36,9 @@
       "name": "聯發科",
       "shares": 47,
       "avg_cost": 4120.0,
-      "current_price": 3680.0,
+      "current_price": 3720.0,
       "highest_px": 4160.0,
-      "unrealized_pnl": -20680.0,
+      "unrealized_pnl": -18800.0,
       "entry_day": "2026-11-13"
     },
     {
@@ -48,9 +48,9 @@
       "name": "元大台灣50",
       "shares": 2372,
       "avg_cost": 99.2,
-      "current_price": 90.65,
+      "current_price": 91.5,
       "highest_px": 99.2,
-      "unrealized_pnl": -20280.6,
+      "unrealized_pnl": -18264.4,
       "entry_day": "2026-12-03"
     },
     {
@@ -60,9 +60,9 @@
       "name": "高力",
       "shares": 114,
       "avg_cost": 1340.0,
-      "current_price": 1225.0,
+      "current_price": 1265.0,
       "highest_px": 1395.0,
-      "unrealized_pnl": -13110.0,
+      "unrealized_pnl": -8550.0,
       "entry_day": "2026-12-03"
     }
   ]
