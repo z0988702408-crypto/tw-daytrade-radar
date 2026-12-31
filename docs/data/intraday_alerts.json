@@ -1,84 +1,84 @@
 {
-  "generated_at": "2026-12-30 13:56:38",
-  "summary": "盤中價位監控（2026-12-30 13:56:38）：已更新 9 檔報價｜可入場 0 檔、警示減倉/平倉 0 檔｜模擬機器人累計 2 筆（已實現 +0）。",
+  "generated_at": "2026-12-31 10:16:32",
+  "summary": "盤中價位監控（2026-12-31 10:16:32）：已更新 9 檔報價｜可入場 0 檔、警示減倉/平倉 0 檔｜模擬機器人累計 2 筆（已實現 +0）。",
   "entry_candidates": [],
   "reduce_watchlist": [],
   "decision_log": [
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "3491",
       "name": "昇達科",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 74.3,
-      "risk_reward_ratio": 0.84,
+      "total_score": 71.2,
+      "risk_reward_ratio": 0.73,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(0.84)"
+        "CHARTS_RR(0.73)"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "2330",
       "name": "台積電",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 58.9,
-      "risk_reward_ratio": 4.47,
+      "total_score": 58.1,
+      "risk_reward_ratio": 6.43,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "2454",
       "name": "聯發科",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 57.3,
-      "risk_reward_ratio": 6.5,
+      "total_score": 57.4,
+      "risk_reward_ratio": 5.14,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "8996",
       "name": "高力",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "total_score": 57.2,
-      "risk_reward_ratio": 1.7,
+      "risk_reward_ratio": 1.35,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(1.70)"
+        "CHARTS_RR(1.35)"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "0050",
       "name": "元大台灣50",
       "decision": "REJECTED",
       "cio_rating": "HOLD",
       "total_score": 45.4,
-      "risk_reward_ratio": 36.67,
+      "risk_reward_ratio": 0.0,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(36.67)"
+        "CHARTS_RR(0.00)"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "00881",
       "name": "國泰台灣5G+",
@@ -93,7 +93,7 @@
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "2303",
       "name": "聯電",
@@ -108,33 +108,33 @@
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "2313",
       "name": "華通",
       "decision": "REJECTED",
       "cio_rating": "HOLD",
       "total_score": 42.9,
-      "risk_reward_ratio": 6.71,
+      "risk_reward_ratio": 20.2,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(6.71)"
+        "CHARTS_RR(20.20)"
       ]
     },
     {
-      "time": "2026-12-30 13:56:38",
+      "time": "2026-12-31 10:16:32",
       "mode": "intraday",
       "code": "2646",
       "name": "星宇航空",
       "decision": "REJECTED",
       "cio_rating": "HOLD",
       "total_score": 42.9,
-      "risk_reward_ratio": 0.0,
+      "risk_reward_ratio": 46.2,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(0.00)"
+        "CHARTS_RR(46.20)"
       ]
     }
   ],
