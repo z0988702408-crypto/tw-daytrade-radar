@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-12-30 18:12:35",
+  "generated_at": "2026-12-31 18:12:45",
   "summary": "盤後投研報告：完成 9 檔 6 角色閘門審查｜適合入場潛力股 0 檔、該注意減倉標的 1 檔。",
   "entry_candidates": [],
   "reduce_watchlist": [
     {
       "code": "2313",
       "name": "華通",
-      "price": 186.0,
-      "ma60": 202.77,
+      "price": 183.0,
+      "ma60": 201.68,
       "fib_618": 190.51,
-      "bias_ma60_pct": -8.27,
-      "pct_change": -20.0,
-      "vol_ratio": 0.73,
-      "revenue_yoy_pct": 22.71,
-      "pe_ratio": 31.46,
+      "bias_ma60_pct": -9.26,
+      "pct_change": -21.29,
+      "vol_ratio": 0.58,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
       "news_risk": "high",
-      "headline": "【即時新聞】華通列億元級違約交割名單，今年股價逆勢飆漲逾104%！",
-      "risk_reward_ratio": 6.71,
+      "headline": "華通（2313）做什麼？SpaceX 利多不斷，股價為何持續下探？從 HDI 板龍頭到太空衛星供應鏈，資本支出加碼全解析",
+      "risk_reward_ratio": 12.25,
       "suggested_weight_pct": 0.0,
       "failed_gates": [
         "NEWS",
         "SENTIMENT_HYPE",
-        "CHARTS_RR(6.71)"
+        "CHARTS_RR(12.25)"
       ],
       "team_reports": {
         "scout": {
@@ -29,7 +29,7 @@
           "pass": false
         },
         "news": {
-          "score": 49.0,
+          "score": 27.0,
           "pass": false
         },
         "sentiment": {
@@ -40,7 +40,7 @@
         "charts": {
           "score": 32.0,
           "pass": false,
-          "rr_ratio": 6.71
+          "rr_ratio": 12.25
         },
         "risk": {
           "status": "APPROVE",
@@ -50,12 +50,12 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 49.0,
+        "news": 27.0,
         "sentiment": 0.0,
         "kline": 32.0,
-        "financial": 49.0
+        "financial": 27.0
       },
-      "total_score": 41.4,
+      "total_score": 35.9,
       "decision": "REJECTED",
       "cio_rating": "EXIT",
       "action_group": "REDUCE_WATCH",
@@ -64,113 +64,97 @@
         188.5,
         193.5
       ],
-      "add_on_price": 213.0,
-      "reduce_price": 233.0,
+      "add_on_price": 212.0,
+      "reduce_price": 232.0,
       "exit_price": 179.0,
       "invalidation_price": 179.0,
       "reasons": [
-        "Scout：量能平穩（0.7 倍）",
-        "Scout：偵測價格異動 -20.00%",
-        "News/財報：月營收 YoY +22.7%（強勁成長）",
-        "News：利空/風險事件（【即時新聞】華通列億元級違約交割名單，今年股價逆）",
+        "Scout：量能平穩（0.6 倍）",
+        "Scout：偵測價格異動 -21.29%",
+        "News：利空/風險事件（華通（2313）做什麼？SpaceX 利多不斷，）",
         "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -8.3%），結構轉弱",
+        "Charts：跌破季線（乖離 -9.3%），結構轉弱",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "華通 [REJECTED] 總分 41.4｜RR 1:6.71｜建議倉位 0.0%｜建倉 191.00 / 增倉 213.00 / 減倉 233.00 / 平倉 179.00"
+      "thesis": "華通 [REJECTED] 總分 35.9｜RR 1:12.25｜建議倉位 0.0%｜建倉 191.00 / 增倉 212.00 / 減倉 232.00 / 平倉 179.00"
     }
   ],
   "decision_log": [
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "3491",
       "name": "昇達科",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 76.8,
-      "risk_reward_ratio": 0.84,
+      "total_score": 71.2,
+      "risk_reward_ratio": 0.73,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(0.84)"
+        "CHARTS_RR(0.73)"
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "2330",
       "name": "台積電",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 64.4,
-      "risk_reward_ratio": 4.47,
+      "total_score": 63.8,
+      "risk_reward_ratio": 5.93,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "2454",
       "name": "聯發科",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 59.8,
-      "risk_reward_ratio": 6.5,
+      "total_score": 57.6,
+      "risk_reward_ratio": 4.59,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "8996",
       "name": "高力",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 59.8,
-      "risk_reward_ratio": 1.7,
+      "total_score": 57.2,
+      "risk_reward_ratio": 1.67,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(1.70)"
+        "CHARTS_RR(1.67)"
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
-      "mode": "postmarket",
-      "code": "2303",
-      "name": "聯電",
-      "decision": "REDUCED",
-      "cio_rating": "HOLD",
-      "total_score": 52.1,
-      "risk_reward_ratio": 0.0,
-      "suggested_weight_pct": 15.0,
-      "failed_gates": [
-        "SENTIMENT_HYPE",
-        "CHARTS_RR(0.00)"
-      ]
-    },
-    {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "0050",
       "name": "元大台灣50",
       "decision": "REDUCED",
       "cio_rating": "HOLD",
-      "total_score": 49.3,
-      "risk_reward_ratio": 24.44,
+      "total_score": 49.1,
+      "risk_reward_ratio": 31.57,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(24.44)"
+        "CHARTS_RR(31.57)"
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "00881",
       "name": "國泰台灣5G+",
@@ -185,13 +169,13 @@
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
-      "code": "2646",
-      "name": "星宇航空",
-      "decision": "REDUCED",
+      "code": "2303",
+      "name": "聯電",
+      "decision": "REJECTED",
       "cio_rating": "HOLD",
-      "total_score": 48.4,
+      "total_score": 46.6,
       "risk_reward_ratio": 0.0,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
@@ -200,19 +184,34 @@
       ]
     },
     {
-      "time": "2026-12-30 18:12:35",
+      "time": "2026-12-31 18:12:45",
+      "mode": "postmarket",
+      "code": "2646",
+      "name": "星宇航空",
+      "decision": "REJECTED",
+      "cio_rating": "HOLD",
+      "total_score": 42.9,
+      "risk_reward_ratio": 30.47,
+      "suggested_weight_pct": 15.0,
+      "failed_gates": [
+        "SENTIMENT_HYPE",
+        "CHARTS_RR(30.47)"
+      ]
+    },
+    {
+      "time": "2026-12-31 18:12:45",
       "mode": "postmarket",
       "code": "2313",
       "name": "華通",
       "decision": "REJECTED",
       "cio_rating": "EXIT",
-      "total_score": 41.4,
-      "risk_reward_ratio": 6.71,
+      "total_score": 35.9,
+      "risk_reward_ratio": 12.25,
       "suggested_weight_pct": 0.0,
       "failed_gates": [
         "NEWS",
         "SENTIMENT_HYPE",
-        "CHARTS_RR(6.71)"
+        "CHARTS_RR(12.25)"
       ]
     }
   ],
@@ -220,21 +219,21 @@
     {
       "code": "3491",
       "name": "昇達科",
-      "price": 1490.0,
-      "ma60": 1444.42,
+      "price": 1530.0,
+      "ma60": 1442.75,
       "fib_618": 1356.22,
-      "bias_ma60_pct": 3.16,
-      "pct_change": 11.61,
-      "vol_ratio": 0.44,
-      "revenue_yoy_pct": 21.82,
-      "pe_ratio": 99.8,
+      "bias_ma60_pct": 6.05,
+      "pct_change": 14.61,
+      "vol_ratio": 0.73,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
       "news_risk": "medium",
-      "headline": "同樣做低軌衛星，財報差很多：昇達科、華通、啟碁獲利與現金流比較",
-      "risk_reward_ratio": 0.84,
+      "headline": "3491 昇達科 - 2026 年 12 月 28 日，FCC 發布了更新指令 (... - 股市爆料同學會",
+      "risk_reward_ratio": 0.73,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(0.84)"
+        "CHARTS_RR(0.73)"
       ],
       "team_reports": {
         "scout": {
@@ -242,18 +241,18 @@
           "pass": true
         },
         "news": {
-          "score": 65.0,
+          "score": 55.0,
           "pass": true
         },
         "sentiment": {
-          "score": 96.4,
+          "score": 100.0,
           "pass": false,
           "is_hype": true
         },
         "charts": {
-          "score": 80.0,
+          "score": 68.0,
           "pass": false,
-          "rr_ratio": 0.84
+          "rr_ratio": 0.73
         },
         "risk": {
           "status": "APPROVE",
@@ -263,50 +262,48 @@
       },
       "scores": {
         "scout": 67.0,
-        "news": 65.0,
-        "sentiment": 96.4,
-        "kline": 80.0,
-        "financial": 65.0
+        "news": 55.0,
+        "sentiment": 100.0,
+        "kline": 68.0,
+        "financial": 55.0
       },
-      "total_score": 76.8,
+      "total_score": 71.2,
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
       "entry_price": 1410.0,
       "buy_zone": [
         1345.0,
-        1475.0
+        1470.0
       ],
-      "add_on_price": 1535.0,
-      "reduce_price": 1670.0,
+      "add_on_price": 1575.0,
+      "reduce_price": 1715.0,
       "exit_price": 1275.0,
       "invalidation_price": 1275.0,
       "reasons": [
-        "Scout：量能平穩（0.4 倍）",
-        "Scout：偵測價格異動 +11.61%",
-        "News/財報：月營收 YoY +21.8%（強勁成長）",
-        "News/估值：本益比 99.8 倍（偏高）",
-        "News：中性觀察（同樣做低軌衛星，財報差很多：昇達科、華通、啟碁獲）",
-        "Sentiment：情緒 96 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：貼近季線（乖離 +3.2%），具低接優勢",
+        "Scout：量能平穩（0.7 倍）",
+        "Scout：偵測價格異動 +14.61%",
+        "News：中性觀察（3491 昇達科 - 2026 年 12 月 2）",
+        "Sentiment：情緒 100 但量能未跟上，標記為 HYPE（炒作警示）",
+        "Charts：站穩季線（乖離 +6.0%），趨勢健康",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "昇達科 [REDUCED] 總分 76.8｜RR 1:0.84｜建議倉位 15.0%｜建倉 1410.00 / 增倉 1535.00 / 減倉 1670.00 / 平倉 1275.00"
+      "thesis": "昇達科 [REDUCED] 總分 71.2｜RR 1:0.73｜建議倉位 15.0%｜建倉 1410.00 / 增倉 1575.00 / 減倉 1715.00 / 平倉 1275.00"
     },
     {
       "code": "2330",
       "name": "台積電",
-      "price": 2175.0,
-      "ma60": 2262.67,
+      "price": 2150.0,
+      "ma60": 2255.58,
       "fib_618": 2223.47,
-      "bias_ma60_pct": -3.87,
-      "pct_change": -9.75,
-      "vol_ratio": 0.56,
-      "revenue_yoy_pct": 63.53,
-      "pe_ratio": 21.78,
-      "news_risk": "medium",
-      "headline": "2330 台積電 - 中華郵政要加碼台股300億明年鎖定AI、高息股布局- 股市爆料同學會",
-      "risk_reward_ratio": 4.47,
+      "bias_ma60_pct": -4.68,
+      "pct_change": -10.79,
+      "vol_ratio": 0.66,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
+      "news_risk": "low",
+      "headline": "2330 台積電 - 台股晨報12/31 - 股市爆料同學會",
+      "risk_reward_ratio": 5.93,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
@@ -317,18 +314,18 @@
           "pass": false
         },
         "news": {
-          "score": 77.0,
+          "score": 70.0,
           "pass": true
         },
         "sentiment": {
-          "score": 11.0,
+          "score": 18.8,
           "pass": false,
           "is_hype": true
         },
         "charts": {
           "score": 80.0,
           "pass": true,
-          "rr_ratio": 4.47
+          "rr_ratio": 5.93
         },
         "risk": {
           "status": "APPROVE",
@@ -338,12 +335,12 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 77.0,
-        "sentiment": 11.0,
+        "news": 70.0,
+        "sentiment": 18.8,
         "kline": 80.0,
-        "financial": 77.0
+        "financial": 70.0
       },
-      "total_score": 64.4,
+      "total_score": 63.8,
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
@@ -352,35 +349,34 @@
         2200.0,
         2255.0
       ],
-      "add_on_price": 2375.0,
-      "reduce_price": 2600.0,
-      "exit_price": 2080.0,
-      "invalidation_price": 2080.0,
+      "add_on_price": 2370.0,
+      "reduce_price": 2595.0,
+      "exit_price": 2075.0,
+      "invalidation_price": 2075.0,
       "reasons": [
-        "Scout：量能平穩（0.6 倍）",
-        "Scout：偵測價格異動 -9.75%",
-        "News/財報：月營收 YoY +63.5%（強勁成長）",
-        "News：中性觀察（2330 台積電 - 中華郵政要加碼台股300億）",
-        "Sentiment：情緒 11 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：貼近季線（乖離 -3.9%），具低接優勢",
+        "Scout：量能平穩（0.7 倍）",
+        "Scout：偵測價格異動 -10.79%",
+        "News：正向催化劑（2330 台積電 - 台股晨報12/31 - 股）",
+        "Sentiment：情緒 19 但量能未跟上，標記為 HYPE（炒作警示）",
+        "Charts：貼近季線（乖離 -4.7%），具低接優勢",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "台積電 [REDUCED] 總分 64.4｜RR 1:4.47｜建議倉位 7.5%｜建倉 2230.00 / 增倉 2375.00 / 減倉 2600.00 / 平倉 2080.00"
+      "thesis": "台積電 [REDUCED] 總分 63.8｜RR 1:5.93｜建議倉位 7.5%｜建倉 2230.00 / 增倉 2370.00 / 減倉 2595.00 / 平倉 2075.00"
     },
     {
       "code": "2454",
       "name": "聯發科",
-      "price": 3720.0,
-      "ma60": 3912.92,
-      "fib_618": 4043.33,
-      "bias_ma60_pct": -4.93,
-      "pct_change": -12.37,
-      "vol_ratio": 0.4,
-      "revenue_yoy_pct": 52.48,
-      "pe_ratio": 59.11,
+      "price": 3740.0,
+      "ma60": 3889.17,
+      "fib_618": 3949.74,
+      "bias_ma60_pct": -3.84,
+      "pct_change": -11.9,
+      "vol_ratio": 0.49,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
       "news_risk": "medium",
-      "headline": "快訊／台股漲904點穩住3萬8！台積電收2140元 聯發科、台達電雙雙飆逾5％",
-      "risk_reward_ratio": 6.5,
+      "headline": "近期無重大新聞標題",
+      "risk_reward_ratio": 4.59,
       "suggested_weight_pct": 7.5,
       "failed_gates": [
         "SENTIMENT_HYPE"
@@ -391,18 +387,18 @@
           "pass": false
         },
         "news": {
-          "score": 65.0,
+          "score": 55.0,
           "pass": true
         },
         "sentiment": {
-          "score": 0.5,
+          "score": 2.4,
           "pass": false,
           "is_hype": true
         },
         "charts": {
           "score": 80.0,
           "pass": true,
-          "rr_ratio": 6.5
+          "rr_ratio": 4.59
         },
         "risk": {
           "status": "APPROVE",
@@ -412,54 +408,52 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 65.0,
-        "sentiment": 0.5,
+        "news": 55.0,
+        "sentiment": 2.4,
         "kline": 80.0,
-        "financial": 65.0
+        "financial": 55.0
       },
-      "total_score": 59.8,
+      "total_score": 57.6,
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
-      "entry_price": 3920.0,
+      "entry_price": 3900.0,
       "buy_zone": [
-        3875.0,
-        3970.0
+        3850.0,
+        3950.0
       ],
-      "add_on_price": 4110.0,
-      "reduce_price": 4500.0,
-      "exit_price": 3600.0,
-      "invalidation_price": 3600.0,
+      "add_on_price": 4085.0,
+      "reduce_price": 4475.0,
+      "exit_price": 3580.0,
+      "invalidation_price": 3580.0,
       "reasons": [
-        "Scout：量能平穩（0.4 倍）",
-        "Scout：偵測價格異動 -12.37%",
-        "News/財報：月營收 YoY +52.5%（強勁成長）",
-        "News/估值：本益比 59.1 倍（偏高）",
-        "News：中性觀察（快訊／台股漲904點穩住3萬8！台積電收2140）",
-        "Sentiment：情緒 1 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：貼近季線（乖離 -4.9%），具低接優勢",
+        "Scout：量能平穩（0.5 倍）",
+        "Scout：偵測價格異動 -11.90%",
+        "News：中性觀察（近期無重大新聞標題）",
+        "Sentiment：情緒 2 但量能未跟上，標記為 HYPE（炒作警示）",
+        "Charts：貼近季線（乖離 -3.8%），具低接優勢",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "聯發科 [REDUCED] 總分 59.8｜RR 1:6.50｜建議倉位 7.5%｜建倉 3920.00 / 增倉 4110.00 / 減倉 4500.00 / 平倉 3600.00"
+      "thesis": "聯發科 [REDUCED] 總分 57.6｜RR 1:4.59｜建議倉位 7.5%｜建倉 3900.00 / 增倉 4085.00 / 減倉 4475.00 / 平倉 3580.00"
     },
     {
       "code": "8996",
       "name": "高力",
       "price": 1265.0,
-      "ma60": 1321.35,
+      "ma60": 1315.85,
       "fib_618": 1187.28,
-      "bias_ma60_pct": -4.26,
+      "bias_ma60_pct": -3.86,
       "pct_change": -18.39,
-      "vol_ratio": 1.09,
-      "revenue_yoy_pct": 158.93,
-      "pe_ratio": 70.18,
+      "vol_ratio": 0.81,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
       "news_risk": "medium",
-      "headline": "8996 高力- 【12/29盤後】《高力》出現「低檔長紅」，收盤 +9.69% - 股市爆料同學會",
-      "risk_reward_ratio": 1.7,
+      "headline": "SpaceX 曝燃料電池大單，Bloom Energy 飆 18%、台廠高力、康舒、宏致概念股同步漲停｜股市話題",
+      "risk_reward_ratio": 1.67,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(1.70)"
+        "CHARTS_RR(1.67)"
       ],
       "team_reports": {
         "scout": {
@@ -467,7 +461,7 @@
           "pass": false
         },
         "news": {
-          "score": 65.0,
+          "score": 55.0,
           "pass": true
         },
         "sentiment": {
@@ -478,7 +472,7 @@
         "charts": {
           "score": 80.0,
           "pass": false,
-          "rr_ratio": 1.7
+          "rr_ratio": 1.67
         },
         "risk": {
           "status": "APPROVE",
@@ -488,12 +482,12 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 65.0,
+        "news": 55.0,
         "sentiment": 0.0,
         "kline": 80.0,
-        "financial": 65.0
+        "financial": 55.0
       },
-      "total_score": 59.8,
+      "total_score": 57.2,
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
@@ -502,115 +496,38 @@
         1175.0,
         1265.0
       ],
-      "add_on_price": 1385.0,
-      "reduce_price": 1520.0,
+      "add_on_price": 1380.0,
+      "reduce_price": 1515.0,
       "exit_price": 1115.0,
       "invalidation_price": 1115.0,
       "reasons": [
-        "Scout：量能平穩（1.1 倍）",
+        "Scout：量能平穩（0.8 倍）",
         "Scout：偵測價格異動 -18.39%",
-        "News/財報：月營收 YoY +158.9%（強勁成長）",
-        "News/估值：本益比 70.2 倍（偏高）",
-        "News：中性觀察（8996 高力- 【12/29盤後】《高力》出現）",
+        "News：中性觀察（SpaceX 曝燃料電池大單，Bloom Ene）",
         "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：貼近季線（乖離 -4.3%），具低接優勢",
+        "Charts：貼近季線（乖離 -3.9%），具低接優勢",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "高力 [REDUCED] 總分 59.8｜RR 1:1.70｜建議倉位 15.0%｜建倉 1220.00 / 增倉 1385.00 / 減倉 1520.00 / 平倉 1115.00"
-    },
-    {
-      "code": "2303",
-      "name": "聯電",
-      "price": 84.0,
-      "ma60": 103.72,
-      "fib_618": 107.51,
-      "bias_ma60_pct": -19.01,
-      "pct_change": -48.94,
-      "vol_ratio": 0.43,
-      "revenue_yoy_pct": 17.5,
-      "pe_ratio": 12.53,
-      "news_risk": "low",
-      "headline": "【即時新聞】聯電等電子指標股盤中強勢助攻，帶動台股一度大漲逾1058點！",
-      "risk_reward_ratio": 0.0,
-      "suggested_weight_pct": 15.0,
-      "failed_gates": [
-        "SENTIMENT_HYPE",
-        "CHARTS_RR(0.00)"
-      ],
-      "team_reports": {
-        "scout": {
-          "score": 50.0,
-          "pass": false
-        },
-        "news": {
-          "score": 92.0,
-          "pass": true
-        },
-        "sentiment": {
-          "score": 0.0,
-          "pass": false,
-          "is_hype": true
-        },
-        "charts": {
-          "score": 32.0,
-          "pass": false,
-          "rr_ratio": 0.0
-        },
-        "risk": {
-          "status": "APPROVE",
-          "pass": true,
-          "weight_pct": 15.0
-        }
-      },
-      "scores": {
-        "scout": 50.0,
-        "news": 92.0,
-        "sentiment": 0.0,
-        "kline": 32.0,
-        "financial": 92.0
-      },
-      "total_score": 52.1,
-      "decision": "REDUCED",
-      "cio_rating": "HOLD",
-      "action_group": "HOLD_CORE",
-      "entry_price": 104.0,
-      "buy_zone": [
-        102.5,
-        105.5
-      ],
-      "add_on_price": 109.0,
-      "reduce_price": 119.5,
-      "exit_price": 95.4,
-      "invalidation_price": 95.4,
-      "reasons": [
-        "Scout：量能平穩（0.4 倍）",
-        "Scout：偵測價格異動 -48.94%",
-        "News/財報：月營收 YoY +17.5%（溫和成長）",
-        "News：正向催化劑（【即時新聞】聯電等電子指標股盤中強勢助攻，帶動台）",
-        "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -19.0%），結構轉弱",
-        "Risk：通過（單筆建議上限 15.0%）"
-      ],
-      "thesis": "聯電 [REDUCED] 總分 52.1｜RR 1:0.00｜建議倉位 15.0%｜建倉 104.00 / 增倉 109.00 / 減倉 119.50 / 平倉 95.40"
+      "thesis": "高力 [REDUCED] 總分 57.2｜RR 1:1.67｜建議倉位 15.0%｜建倉 1220.00 / 增倉 1380.00 / 減倉 1515.00 / 平倉 1115.00"
     },
     {
       "code": "0050",
       "name": "元大台灣50",
-      "price": 91.5,
-      "ma60": 98.49,
+      "price": 90.9,
+      "ma60": 98.08,
       "fib_618": 96.69,
-      "bias_ma60_pct": -7.1,
-      "pct_change": -15.12,
-      "vol_ratio": 0.56,
+      "bias_ma60_pct": -7.32,
+      "pct_change": -15.68,
+      "vol_ratio": 0.4,
       "revenue_yoy_pct": null,
       "pe_ratio": null,
       "news_risk": "low",
-      "headline": "元大台灣50(0050) 成分股、配息、折溢價｜台股 ETF",
-      "risk_reward_ratio": 24.44,
+      "headline": "【零股排行榜】 盤中零股成交量TOP 20｜0050 元大台灣50、00406A 主動中信台灣收益、0056 元大高股息、2330 台積電、00919 群益台灣精選高息(1230)｜豐雲學堂2026 年 12 月",
+      "risk_reward_ratio": 31.57,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
         "SENTIMENT_HYPE",
-        "CHARTS_RR(24.44)"
+        "CHARTS_RR(31.57)"
       ],
       "team_reports": {
         "scout": {
@@ -622,14 +539,14 @@
           "pass": true
         },
         "sentiment": {
-          "score": 1.5,
+          "score": 0.0,
           "pass": false,
           "is_hype": true
         },
         "charts": {
           "score": 32.0,
           "pass": false,
-          "rr_ratio": 24.44
+          "rr_ratio": 31.57
         },
         "risk": {
           "status": "APPROVE",
@@ -640,11 +557,11 @@
       "scores": {
         "scout": 50.0,
         "news": 80.0,
-        "sentiment": 1.5,
+        "sentiment": 0.0,
         "kline": 32.0,
         "financial": 80.0
       },
-      "total_score": 49.3,
+      "total_score": 49.1,
       "decision": "REDUCED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
@@ -653,30 +570,30 @@
         95.7,
         98.1
       ],
-      "add_on_price": 103.5,
-      "reduce_price": 113.5,
-      "exit_price": 90.6,
-      "invalidation_price": 90.6,
+      "add_on_price": 103.0,
+      "reduce_price": 113.0,
+      "exit_price": 90.2,
+      "invalidation_price": 90.2,
       "reasons": [
-        "Scout：量能平穩（0.6 倍）",
-        "Scout：偵測價格異動 -15.12%",
+        "Scout：量能平穩（0.4 倍）",
+        "Scout：偵測價格異動 -15.68%",
         "News：ETF 具分散風險特性，事件風險中性偏低",
-        "News：正向催化劑（元大台灣50(0050) 成分股、配息、折溢價｜）",
-        "Sentiment：情緒 2 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -7.1%），結構轉弱",
+        "News：正向催化劑（【零股排行榜】 盤中零股成交量TOP 20｜00）",
+        "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
+        "Charts：跌破季線（乖離 -7.3%），結構轉弱",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "元大台灣50 [REDUCED] 總分 49.3｜RR 1:24.44｜建議倉位 15.0%｜建倉 96.90 / 增倉 103.50 / 減倉 113.50 / 平倉 90.60"
+      "thesis": "元大台灣50 [REDUCED] 總分 49.1｜RR 1:31.57｜建議倉位 15.0%｜建倉 96.90 / 增倉 103.00 / 減倉 113.00 / 平倉 90.20"
     },
     {
       "code": "00881",
       "name": "國泰台灣5G+",
-      "price": 38.33,
-      "ma60": 43.58,
+      "price": 38.35,
+      "ma60": 43.31,
       "fib_618": 43.11,
-      "bias_ma60_pct": -12.05,
-      "pct_change": -30.12,
-      "vol_ratio": 0.42,
+      "bias_ma60_pct": -11.45,
+      "pct_change": -30.08,
+      "vol_ratio": 0.31,
       "revenue_yoy_pct": null,
       "pe_ratio": null,
       "news_risk": "low",
@@ -728,34 +645,34 @@
         42.68,
         43.76
       ],
-      "add_on_price": 45.76,
-      "reduce_price": 50.1,
-      "exit_price": 40.09,
-      "invalidation_price": 40.09,
+      "add_on_price": 45.48,
+      "reduce_price": 49.81,
+      "exit_price": 39.85,
+      "invalidation_price": 39.85,
       "reasons": [
-        "Scout：量能平穩（0.4 倍）",
-        "Scout：偵測價格異動 -30.12%",
+        "Scout：量能平穩（0.3 倍）",
+        "Scout：偵測價格異動 -30.08%",
         "News：ETF 具分散風險特性，事件風險中性偏低",
         "News：正向催化劑（00881 國泰台灣科技龍頭ETF｜成分股？配息）",
         "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -12.0%），結構轉弱",
+        "Charts：跌破季線（乖離 -11.5%），結構轉弱",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "國泰台灣5G+ [REDUCED] 總分 49.1｜RR 1:0.00｜建議倉位 15.0%｜建倉 43.22 / 增倉 45.76 / 減倉 50.10 / 平倉 40.09"
+      "thesis": "國泰台灣5G+ [REDUCED] 總分 49.1｜RR 1:0.00｜建議倉位 15.0%｜建倉 43.22 / 增倉 45.48 / 減倉 49.81 / 平倉 39.85"
     },
     {
-      "code": "2646",
-      "name": "星宇航空",
-      "price": 17.1,
-      "ma60": 19.02,
-      "fib_618": 18.19,
-      "bias_ma60_pct": -10.09,
-      "pct_change": -18.96,
-      "vol_ratio": 0.83,
-      "revenue_yoy_pct": 71.13,
+      "code": "2303",
+      "name": "聯電",
+      "price": 83.0,
+      "ma60": 102.56,
+      "fib_618": 105.98,
+      "bias_ma60_pct": -19.07,
+      "pct_change": -49.54,
+      "vol_ratio": 0.8,
+      "revenue_yoy_pct": null,
       "pe_ratio": null,
-      "news_risk": "medium",
-      "headline": "星宇航空現增申購熱度降溫！4.1萬人參與、中籤率逾3成",
+      "news_risk": "low",
+      "headline": "聯電（2303）做什麼？重訊記者會：砸1,389億擴充產能！成熟製程到矽光子，資本支出與擴產計畫一次掌握",
       "risk_reward_ratio": 0.0,
       "suggested_weight_pct": 15.0,
       "failed_gates": [
@@ -768,7 +685,7 @@
           "pass": false
         },
         "news": {
-          "score": 77.0,
+          "score": 70.0,
           "pass": true
         },
         "sentiment": {
@@ -789,54 +706,52 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 77.0,
+        "news": 70.0,
         "sentiment": 0.0,
         "kline": 32.0,
-        "financial": 77.0
+        "financial": 70.0
       },
-      "total_score": 48.4,
-      "decision": "REDUCED",
+      "total_score": 46.6,
+      "decision": "REJECTED",
       "cio_rating": "HOLD",
       "action_group": "HOLD_CORE",
-      "entry_price": 18.23,
+      "entry_price": 103.0,
       "buy_zone": [
-        18.01,
-        18.46
+        101.5,
+        104.0
       ],
-      "add_on_price": 19.97,
-      "reduce_price": 21.87,
-      "exit_price": 17.1,
-      "invalidation_price": 17.1,
+      "add_on_price": 107.5,
+      "reduce_price": 118.0,
+      "exit_price": 94.4,
+      "invalidation_price": 94.4,
       "reasons": [
         "Scout：量能平穩（0.8 倍）",
-        "Scout：偵測價格異動 -18.96%",
-        "News/財報：月營收 YoY +71.1%（強勁成長）",
-        "News：中性觀察（星宇航空現增申購熱度降溫！4.1萬人參與、中籤率）",
+        "Scout：偵測價格異動 -49.54%",
+        "News：正向催化劑（聯電（2303）做什麼？重訊記者會：砸1,389）",
         "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -10.1%），結構轉弱",
+        "Charts：跌破季線（乖離 -19.1%），結構轉弱",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "星宇航空 [REDUCED] 總分 48.4｜RR 1:0.00｜建議倉位 15.0%｜建倉 18.23 / 增倉 19.97 / 減倉 21.87 / 平倉 17.10"
+      "thesis": "聯電 [REJECTED] 總分 46.6｜RR 1:0.00｜建議倉位 15.0%｜建倉 103.00 / 增倉 107.50 / 減倉 118.00 / 平倉 94.40"
     },
     {
-      "code": "2313",
-      "name": "華通",
-      "price": 186.0,
-      "ma60": 202.77,
-      "fib_618": 190.51,
-      "bias_ma60_pct": -8.27,
-      "pct_change": -20.0,
-      "vol_ratio": 0.73,
-      "revenue_yoy_pct": 22.71,
-      "pe_ratio": 31.46,
-      "news_risk": "high",
-      "headline": "【即時新聞】華通列億元級違約交割名單，今年股價逆勢飆漲逾104%！",
-      "risk_reward_ratio": 6.71,
-      "suggested_weight_pct": 0.0,
+      "code": "2646",
+      "name": "星宇航空",
+      "price": 17.25,
+      "ma60": 18.97,
+      "fib_618": 18.19,
+      "bias_ma60_pct": -9.07,
+      "pct_change": -18.25,
+      "vol_ratio": 0.6,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
+      "news_risk": "medium",
+      "headline": "2027 航空股有哪些？成台股資金避風港？國際油價回落、AI 伺服器空運需求升溫，華航、長榮航與星宇航空等概念股一次看",
+      "risk_reward_ratio": 30.47,
+      "suggested_weight_pct": 15.0,
       "failed_gates": [
-        "NEWS",
         "SENTIMENT_HYPE",
-        "CHARTS_RR(6.71)"
+        "CHARTS_RR(30.47)"
       ],
       "team_reports": {
         "scout": {
@@ -844,7 +759,82 @@
           "pass": false
         },
         "news": {
-          "score": 49.0,
+          "score": 55.0,
+          "pass": true
+        },
+        "sentiment": {
+          "score": 0.0,
+          "pass": false,
+          "is_hype": true
+        },
+        "charts": {
+          "score": 32.0,
+          "pass": false,
+          "rr_ratio": 30.47
+        },
+        "risk": {
+          "status": "APPROVE",
+          "pass": true,
+          "weight_pct": 15.0
+        }
+      },
+      "scores": {
+        "scout": 50.0,
+        "news": 55.0,
+        "sentiment": 0.0,
+        "kline": 32.0,
+        "financial": 55.0
+      },
+      "total_score": 42.9,
+      "decision": "REJECTED",
+      "cio_rating": "HOLD",
+      "action_group": "HOLD_CORE",
+      "entry_price": 18.23,
+      "buy_zone": [
+        18.01,
+        18.46
+      ],
+      "add_on_price": 19.92,
+      "reduce_price": 21.82,
+      "exit_price": 17.1,
+      "invalidation_price": 17.1,
+      "reasons": [
+        "Scout：量能平穩（0.6 倍）",
+        "Scout：偵測價格異動 -18.25%",
+        "News：中性觀察（2027 航空股有哪些？成台股資金避風港？國際油）",
+        "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
+        "Charts：跌破季線（乖離 -9.1%），結構轉弱",
+        "Risk：通過（單筆建議上限 15.0%）"
+      ],
+      "thesis": "星宇航空 [REJECTED] 總分 42.9｜RR 1:30.47｜建議倉位 15.0%｜建倉 18.23 / 增倉 19.92 / 減倉 21.82 / 平倉 17.10"
+    },
+    {
+      "code": "2313",
+      "name": "華通",
+      "price": 183.0,
+      "ma60": 201.68,
+      "fib_618": 190.51,
+      "bias_ma60_pct": -9.26,
+      "pct_change": -21.29,
+      "vol_ratio": 0.58,
+      "revenue_yoy_pct": null,
+      "pe_ratio": null,
+      "news_risk": "high",
+      "headline": "華通（2313）做什麼？SpaceX 利多不斷，股價為何持續下探？從 HDI 板龍頭到太空衛星供應鏈，資本支出加碼全解析",
+      "risk_reward_ratio": 12.25,
+      "suggested_weight_pct": 0.0,
+      "failed_gates": [
+        "NEWS",
+        "SENTIMENT_HYPE",
+        "CHARTS_RR(12.25)"
+      ],
+      "team_reports": {
+        "scout": {
+          "score": 50.0,
+          "pass": false
+        },
+        "news": {
+          "score": 27.0,
           "pass": false
         },
         "sentiment": {
@@ -855,7 +845,7 @@
         "charts": {
           "score": 32.0,
           "pass": false,
-          "rr_ratio": 6.71
+          "rr_ratio": 12.25
         },
         "risk": {
           "status": "APPROVE",
@@ -865,12 +855,12 @@
       },
       "scores": {
         "scout": 50.0,
-        "news": 49.0,
+        "news": 27.0,
         "sentiment": 0.0,
         "kline": 32.0,
-        "financial": 49.0
+        "financial": 27.0
       },
-      "total_score": 41.4,
+      "total_score": 35.9,
       "decision": "REJECTED",
       "cio_rating": "EXIT",
       "action_group": "REDUCE_WATCH",
@@ -879,20 +869,19 @@
         188.5,
         193.5
       ],
-      "add_on_price": 213.0,
-      "reduce_price": 233.0,
+      "add_on_price": 212.0,
+      "reduce_price": 232.0,
       "exit_price": 179.0,
       "invalidation_price": 179.0,
       "reasons": [
-        "Scout：量能平穩（0.7 倍）",
-        "Scout：偵測價格異動 -20.00%",
-        "News/財報：月營收 YoY +22.7%（強勁成長）",
-        "News：利空/風險事件（【即時新聞】華通列億元級違約交割名單，今年股價逆）",
+        "Scout：量能平穩（0.6 倍）",
+        "Scout：偵測價格異動 -21.29%",
+        "News：利空/風險事件（華通（2313）做什麼？SpaceX 利多不斷，）",
         "Sentiment：情緒 0 但量能未跟上，標記為 HYPE（炒作警示）",
-        "Charts：跌破季線（乖離 -8.3%），結構轉弱",
+        "Charts：跌破季線（乖離 -9.3%），結構轉弱",
         "Risk：通過（單筆建議上限 15.0%）"
       ],
-      "thesis": "華通 [REJECTED] 總分 41.4｜RR 1:6.71｜建議倉位 0.0%｜建倉 191.00 / 增倉 213.00 / 減倉 233.00 / 平倉 179.00"
+      "thesis": "華通 [REJECTED] 總分 35.9｜RR 1:12.25｜建議倉位 0.0%｜建倉 191.00 / 增倉 212.00 / 減倉 232.00 / 平倉 179.00"
     }
   ]
 }
